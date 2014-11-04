@@ -10,10 +10,10 @@ namespace LDCornici
     {
         private string pathCornice;
         private string pathGiocatore;
-        private Image Cornice;
-        private Image Giocatore;
+        private Bitmap Cornice;
+        private Bitmap Giocatore;
         private Color coloreSfondo = Color.FromArgb(0,Color.White);
-        private double ratioCornice = 1.0f;
+        private float ratioCornice = 1.0f;
         private float ratioEsportazione = 1.0f;
         private Size dimensioneEsportazione = new Size();
         private Timer t;
@@ -93,13 +93,17 @@ namespace LDCornici
         {
             try
             {
-                Cornice = Image.FromFile(pathCornice);
+                Cornice = (Bitmap)Bitmap.FromFile(pathCornice);
+                Cornice.SetResolution(96.0f, 96.0f);
 
-                ratioCornice = Convert.ToDouble(PictBox.Height) / Convert.ToDouble(Cornice.Height);
+                ratioCornice = (Convert.ToSingle(PictBox.Height) / Convert.ToSingle(Cornice.Height));
+
+                //proporzione senza considerare i dpi
+                double ratioVista = (Convert.ToDouble(PictBox.Height) / Convert.ToDouble(Cornice.Height));
 
                 //adatto la form alla cornice
-                int deltaX = Convert.ToInt32(PictBox.Width - Cornice.Width * ratioCornice);
-                PictBox.Width = Convert.ToInt32(Cornice.Width * ratioCornice);
+                int deltaX = Convert.ToInt32(PictBox.Width - Cornice.Width * ratioVista);
+                PictBox.Width = Convert.ToInt32(Cornice.Width * ratioVista);
 
                 this.Width -= deltaX;
 
@@ -118,7 +122,8 @@ namespace LDCornici
         {
             try
             {
-                Giocatore = Image.FromFile(pathGiocatore);
+                Giocatore = (Bitmap)Bitmap.FromFile(pathGiocatore);
+                Giocatore.SetResolution(96.0f, 96.0f);
 
                 //aggiorno la picturebox
                 PictBox.Invalidate();
@@ -228,8 +233,8 @@ namespace LDCornici
                 float deltaX = p1.X - p2.X;
                 float deltaY = p1.Y - p2.Y;
 
-                v2w.Translate(deltaX, deltaY);
-                w2v.Translate(-deltaX, -deltaY, MatrixOrder.Append);
+                //v2w.Translate(deltaX, deltaY);
+                //w2v.Translate(-deltaX, -deltaY, MatrixOrder.Append);
 
                 PictBox.Invalidate();       
             }); 
@@ -245,6 +250,7 @@ namespace LDCornici
             startTimer(() => {
                 //centro del box immagine
                 PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
+
                 PointF p1 = transformPoint(v2w, p);
 
                 //zoom
@@ -256,8 +262,8 @@ namespace LDCornici
                 float deltaX = p1.X - p2.X;
                 float deltaY = p1.Y - p2.Y;
 
-                v2w.Translate(deltaX, deltaY);
-                w2v.Translate(-deltaX, -deltaY, MatrixOrder.Append);
+                //v2w.Translate(deltaX, deltaY);
+                //w2v.Translate(-deltaX, -deltaY, MatrixOrder.Append);
 
                 PictBox.Invalidate();
             }); 
@@ -357,10 +363,11 @@ namespace LDCornici
                 if(sfd.ShowDialog() == DialogResult.OK)
                 {
                     Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
+                    bmp.SetResolution(96.0f, 96.0f);
                     Graphics g = Graphics.FromImage(bmp);
 
                     Matrix m = new Matrix();
-                    m.Scale(ratioEsportazione,ratioEsportazione);
+                    m.Scale(ratioEsportazione / ratioCornice,ratioEsportazione / ratioCornice);
 
                     paint(g, false, dimensioneEsportazione, m);
 
@@ -392,7 +399,7 @@ namespace LDCornici
         {
             if(Cornice != null)
             {
-                ratioEsportazione = Convert.ToSingle(NUD_PercentualeEsportazione.Value) / 100.0f;
+                ratioEsportazione = (Convert.ToSingle(NUD_PercentualeEsportazione.Value) / 100.0f);
                 dimensioneEsportazione = new Size(Convert.ToInt32(Convert.ToSingle(Cornice.Width) * ratioEsportazione), Convert.ToInt32(Convert.ToSingle(Cornice.Height) * ratioEsportazione));
                 LBL_Altezza.Text = "Altezza: " + dimensioneEsportazione.Height;
                 LBL_Larghezza.Text = "Larghezza: " + dimensioneEsportazione.Width;
