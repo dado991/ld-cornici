@@ -36,6 +36,9 @@
             this.BTN_FileGiocatore = new System.Windows.Forms.Button();
             this.TBX_FileGiocatore = new System.Windows.Forms.TextBox();
             this.Esporta = new System.Windows.Forms.GroupBox();
+            this.LBL_Larghezza = new System.Windows.Forms.Label();
+            this.LBL_Altezza = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
             this.NUD_PercentualeEsportazione = new System.Windows.Forms.NumericUpDown();
             this.BTN_Esporta = new System.Windows.Forms.Button();
             this.BTN_ColoreSfondo = new System.Windows.Forms.Button();
@@ -46,9 +49,6 @@
             this.BTN_ZoomOut = new System.Windows.Forms.Button();
             this.BTN_ZoomIN = new System.Windows.Forms.Button();
             this.PictBox = new System.Windows.Forms.PictureBox();
-            this.label1 = new System.Windows.Forms.Label();
-            this.LBL_Altezza = new System.Windows.Forms.Label();
-            this.LBL_Larghezza = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.Esporta.SuspendLayout();
@@ -79,6 +79,7 @@
             // 
             // TBX_FileCornice
             // 
+            this.TBX_FileCornice.BackColor = System.Drawing.SystemColors.Window;
             this.TBX_FileCornice.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.TBX_FileCornice.Location = new System.Drawing.Point(6, 17);
             this.TBX_FileCornice.Name = "TBX_FileCornice";
@@ -109,6 +110,7 @@
             // 
             // TBX_FileGiocatore
             // 
+            this.TBX_FileGiocatore.BackColor = System.Drawing.SystemColors.Window;
             this.TBX_FileGiocatore.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.TBX_FileGiocatore.Location = new System.Drawing.Point(6, 17);
             this.TBX_FileGiocatore.Name = "TBX_FileGiocatore";
@@ -129,6 +131,36 @@
             this.Esporta.TabIndex = 3;
             this.Esporta.TabStop = false;
             this.Esporta.Text = "Esporta Immagine";
+            // 
+            // LBL_Larghezza
+            // 
+            this.LBL_Larghezza.AutoSize = true;
+            this.LBL_Larghezza.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.LBL_Larghezza.Location = new System.Drawing.Point(6, 76);
+            this.LBL_Larghezza.Name = "LBL_Larghezza";
+            this.LBL_Larghezza.Size = new System.Drawing.Size(73, 16);
+            this.LBL_Larghezza.TabIndex = 5;
+            this.LBL_Larghezza.Text = "Larghezza:";
+            // 
+            // LBL_Altezza
+            // 
+            this.LBL_Altezza.AutoSize = true;
+            this.LBL_Altezza.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.LBL_Altezza.Location = new System.Drawing.Point(6, 60);
+            this.LBL_Altezza.Name = "LBL_Altezza";
+            this.LBL_Altezza.Size = new System.Drawing.Size(54, 16);
+            this.LBL_Altezza.TabIndex = 4;
+            this.LBL_Altezza.Text = "Altezza:";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(89, 21);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(24, 20);
+            this.label1.TabIndex = 3;
+            this.label1.Text = "%";
             // 
             // NUD_PercentualeEsportazione
             // 
@@ -274,36 +306,6 @@
             this.PictBox.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseMove);
             this.PictBox.MouseUp += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseUp);
             // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(89, 21);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(24, 20);
-            this.label1.TabIndex = 3;
-            this.label1.Text = "%";
-            // 
-            // LBL_Altezza
-            // 
-            this.LBL_Altezza.AutoSize = true;
-            this.LBL_Altezza.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.LBL_Altezza.Location = new System.Drawing.Point(6, 60);
-            this.LBL_Altezza.Name = "LBL_Altezza";
-            this.LBL_Altezza.Size = new System.Drawing.Size(54, 16);
-            this.LBL_Altezza.TabIndex = 4;
-            this.LBL_Altezza.Text = "Altezza:";
-            // 
-            // LBL_Larghezza
-            // 
-            this.LBL_Larghezza.AutoSize = true;
-            this.LBL_Larghezza.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.LBL_Larghezza.Location = new System.Drawing.Point(6, 76);
-            this.LBL_Larghezza.Name = "LBL_Larghezza";
-            this.LBL_Larghezza.Size = new System.Drawing.Size(73, 16);
-            this.LBL_Larghezza.TabIndex = 5;
-            this.LBL_Larghezza.Text = "Larghezza:";
-            // 
             // InserimentoCornice_Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -321,11 +323,12 @@
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.PictBox);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "InserimentoCornice_Form";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Inserimento Cornice";
+            this.Text = "LD - Cornici";
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.groupBox2.ResumeLayout(false);

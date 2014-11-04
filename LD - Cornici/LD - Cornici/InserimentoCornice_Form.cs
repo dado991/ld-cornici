@@ -21,6 +21,9 @@ namespace LDCornici
         public InserimentoCornice_Form()
         {
             InitializeComponent();
+
+            this.Text += " - v." + Application.ProductVersion;
+
             Cornice = null;
             Giocatore = null;
             pathCornice = "";
