@@ -125,7 +125,7 @@
             this.BTN_FileGiocatore.TabIndex = 1;
             this.BTN_FileGiocatore.Text = "...";
             this.BTN_FileGiocatore.UseVisualStyleBackColor = true;
-            this.BTN_FileGiocatore.Click += new System.EventHandler(this.BTN_FileSfondo_Click);
+            this.BTN_FileGiocatore.Click += new System.EventHandler(this.BTN_FileGiocatore_Click);
             // 
             // TBX_FileGiocatore
             // 
