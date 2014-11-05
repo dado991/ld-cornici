@@ -135,6 +135,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="icona.ico" />
+    <None Include="Resources\indietro.png" />
+    <None Include="Resources\avanti.png" />
     <None Include="Resources\in.png" />
     <None Include="Resources\reset.png" />
     <None Include="Resources\out.png" />

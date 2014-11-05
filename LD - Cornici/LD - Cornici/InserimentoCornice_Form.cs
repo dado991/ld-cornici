@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.IO;
 using System.Drawing.Text;
+using System.Text.RegularExpressions;
 
 namespace LDCornici
 {
@@ -12,6 +13,8 @@ namespace LDCornici
     {
         private string pathCornice;
         private string pathGiocatore;
+        private string[] elencoPathGiocatori = new string[0];
+        private int selectedGiocatore;
         private Bitmap Cornice;
         private Bitmap Giocatore;
         private Color coloreSfondo = Color.FromArgb(0,Color.White);
@@ -31,7 +34,7 @@ namespace LDCornici
             pathCornice = "";
             pathGiocatore = "";
 
-            fontNome = this.Font;
+            CBX_FormatoEsportazioneBatch.SelectedIndex = 0;
 
             ToolTip tp = new ToolTip();
             tp.SetToolTip(BTN_FileCornice, "Selezione il file da usare come cornice");
@@ -48,6 +51,8 @@ namespace LDCornici
             tp.SetToolTip(BTN_FontNome, "Scegli il font del nome del giocatore");
             tp.SetToolTip(BTN_MoveNome, "Abilita la modalità di spostamento del nome, disabilitarla per muovere la foto del giocatore");
             tp.SetToolTip(NUD_PercentualeEsportazione, "Specifica la dimensione di esportazione in percentuale sulla dimensione della cornice di partenza");
+            tp.SetToolTip(BTN_Avanti, "Passa alla prossima foto senza salvare");
+            tp.SetToolTip(BTN_SalvaEAvanti, "Salva la foto corrente e passa alla successiva");
         }
 
         //CARICAMENTO CORNICE E GIOCATORE
@@ -77,24 +82,56 @@ namespace LDCornici
 
         private void BTN_FileGiocatore_Click(object sender, EventArgs e)
         {
-            try
+            if (RDB_Singola.Checked)
             {
-                OpenFileDialog ofd = new OpenFileDialog();
-                ofd.CheckFileExists = true;
-                ofd.CheckPathExists = true;
-                ofd.Multiselect = false;
-                ofd.Filter = "file immagine|*.jpg; *.jpeg; *.png; *.gif; *.tiff;";
-
-                if (ofd.ShowDialog() == DialogResult.OK)
+                try
                 {
-                    pathGiocatore = ofd.FileName;
-                    TBX_FileGiocatore.Text = ofd.FileName;
-                    loadGiocatore();
+                    OpenFileDialog ofd = new OpenFileDialog();
+                    ofd.CheckFileExists = true;
+                    ofd.CheckPathExists = true;
+                    ofd.Multiselect = false;
+                    ofd.Title = "Seleziona la foto del giocatore";
+                    ofd.Filter = "file immagine|*.jpg; *.jpeg; *.png; *.gif; *.tiff;";
+
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        pathGiocatore = ofd.FileName;
+                        TBX_FileGiocatore.Text = ofd.FileName;
+                        loadGiocatore(ofd.FileName);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileSfondo_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
-            catch (Exception ex)
+            
+            if(RDB_Cartella.Checked)
             {
-                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileSfondo_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                try
+                {
+                    OpenFileDialog ofd = new OpenFileDialog();
+                    ofd.CheckFileExists = true;
+                    ofd.CheckPathExists = true;
+                    ofd.Multiselect = true;
+                    ofd.Title = "Seleziona più foto dei giocatori";
+                    ofd.Filter = "file immagine|*.jpg; *.jpeg; *.png; *.gif; *.tiff;";
+
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        elencoPathGiocatori = ofd.FileNames;
+                        if (elencoPathGiocatori.Length > 0)
+                        {
+                            selectedGiocatore = 0;
+                            TBX_FileGiocatore.Text = elencoPathGiocatori[0];
+                            loadGiocatore(elencoPathGiocatori[0]);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileSfondo_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
@@ -132,18 +169,16 @@ namespace LDCornici
             }
         }
 
-        private void loadGiocatore()
+        private void loadGiocatore(string path)
         {
             try
             {
-                Giocatore = (Bitmap)Bitmap.FromFile(pathGiocatore);
+                Giocatore = (Bitmap)Bitmap.FromFile(path);
                 Graphics g = this.CreateGraphics();
                 Giocatore.SetResolution(g.DpiX, g.DpiY);
 
                 //estraggo il nome del file
-                TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(pathGiocatore);
-
-                resetPosizioneNome();
+                TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(path);
 
                 //imposto la posizione e lo zoom del giocatore per farlo stare perfettamente nel riquadro
                 resetPosizioneGiocatore();
@@ -470,24 +505,15 @@ namespace LDCornici
 
                     if (sfd.ShowDialog() == DialogResult.OK)
                     {
-                        Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
-                        bmp.SetResolution(96.0f, 96.0f);
-                        Graphics g = Graphics.FromImage(bmp);
-
-                        Matrix m = new Matrix();
-                        m.Scale(ratioEsportazione / ratioCornice, ratioEsportazione / ratioCornice);
-
-                        paint(g, false, dimensioneEsportazione, m);
-
                         switch (sfd.FilterIndex)
                         {
-                            case 1: bmp.Save(sfd.FileName, ImageFormat.Png);
+                            case 1: EsportaFile(sfd.FileName, ImageFormat.Png);
                                 break;
-                            case 2: bmp.Save(sfd.FileName, ImageFormat.Jpeg);
+                            case 2: EsportaFile(sfd.FileName, ImageFormat.Jpeg);
                                 break;
-                            case 3: bmp.Save(sfd.FileName, ImageFormat.Bmp);
+                            case 3: EsportaFile(sfd.FileName, ImageFormat.Bmp);
                                 break;
-                            default: bmp.Save(sfd.FileName, ImageFormat.Png);
+                            default: EsportaFile(sfd.FileName, ImageFormat.Png);
                                 break;
                         }
                     }
@@ -496,6 +522,27 @@ namespace LDCornici
                 {
                     MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_Esporta_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
+            }
+        }
+
+        private void EsportaFile(String path, ImageFormat imgForm)
+        {
+            try
+            { 
+                Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
+                bmp.SetResolution(96.0f, 96.0f);
+                Graphics g = Graphics.FromImage(bmp);
+
+                Matrix m = new Matrix();
+                m.Scale(ratioEsportazione / ratioCornice, ratioEsportazione / ratioCornice);
+
+                paint(g, false, dimensioneEsportazione, m);
+
+                bmp.Save(path, imgForm);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [EsportaFile]", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -540,7 +587,7 @@ namespace LDCornici
 
         //GESTIONE NOME GICATORE
 
-        private Font fontNome;
+        private Font fontNome = new Font("Arial", 24);
         private Color colorNome = Color.Black;
         private PointF posizioneNome = new PointF();
         SizeF dimTxt = new SizeF();
@@ -589,7 +636,7 @@ namespace LDCornici
         private void RBN_NomeGiocatoreFile_CheckedChanged(object sender, EventArgs e)
         {
             //selezionato il nome del giocatore in base al nome del file
-            if(RBN_NomeGiocatoreFile.Checked)
+            if(RDB_NomeGiocatoreFile.Checked)
             {
                 if (Giocatore != null)
                     TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(pathGiocatore);
@@ -598,7 +645,7 @@ namespace LDCornici
                 TBX_NomeGiocatore.ReadOnly = true;
             }
             //selezionato il nome del giocatore personalizzato
-            if(RBN_NomeGiocatorePersonalizzato.Checked)
+            if(RDB_NomeGiocatorePersonalizzato.Checked)
             {
                 TBX_NomeGiocatore.ReadOnly = false;
             }
@@ -625,6 +672,82 @@ namespace LDCornici
         {
             calcolaDimTesto();
             PictBox.Invalidate();            
+        }
+
+        //GESTIONE MODALITA' BATCH
+
+        private void CBX_Singola_CheckedChanged(object sender, EventArgs e)
+        {
+            if(RDB_Singola.Checked)
+                elencoPathGiocatori = new string[0];
+
+            BTN_Esporta.Visible = RDB_Singola.Checked;                
+            BTN_Avanti.Visible = RDB_Cartella.Checked;
+            BTN_SalvaEAvanti.Visible = RDB_Cartella.Checked;
+            GBX_OpzioniBatch.Enabled = RDB_Cartella.Checked;
+        }
+
+        private void BTN_Avanti_Click(object sender, EventArgs e)
+        {
+            ProssimoGiocatore();
+        }
+
+        private void BTN_SalvaEAvanti_Click(object sender, EventArgs e)
+        {
+            if (selectedGiocatore + 1 < elencoPathGiocatori.Length)
+            {
+                if (TBX_AggiuntaNomeFile.Text.Length == 0)
+                    MessageBox.Show("Nessun testo da aggiungere al nome del file esportato", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else
+                {
+                    //path di salvataggio
+                    string pathSalvataggio = Path.GetDirectoryName(elencoPathGiocatori[selectedGiocatore]) + "\\";
+
+                    string aggiunta = TBX_AggiuntaNomeFile.Text;
+
+                    //tolgo i caratteri illegali dalla parte aggiunta dall'utente
+                    string regexSearch = new string(Path.GetInvalidFileNameChars()) + new string(Path.GetInvalidPathChars());
+                    Regex r = new Regex(string.Format("[{0}]", Regex.Escape(regexSearch)));
+                    aggiunta = r.Replace(aggiunta, "_");
+
+                    //aggiungo la parte del nome per riconoscere  file modificati
+                    if (RDB_Prima.Checked)
+                        pathSalvataggio += aggiunta + Path.GetFileNameWithoutExtension(elencoPathGiocatori[selectedGiocatore]);
+                    if (RDB_Dopo.Checked)
+                        pathSalvataggio += Path.GetFileNameWithoutExtension(elencoPathGiocatori[selectedGiocatore]) + aggiunta;
+
+
+
+                    //salvo il file nel formato scelto
+                    switch (CBX_FormatoEsportazioneBatch.SelectedIndex)
+                    {
+                        case 0: EsportaFile(pathSalvataggio + ".png", ImageFormat.Png);
+                            break;
+                        case 1: EsportaFile(pathSalvataggio + ".jpg", ImageFormat.Jpeg);
+                            break;
+                        case 2: EsportaFile(pathSalvataggio + ".bmp", ImageFormat.Bmp);
+                            break;
+                        default: EsportaFile(pathSalvataggio + ".png", ImageFormat.Png);
+                            break;
+                    }
+
+                    //vado al prossimo giocatore
+                    ProssimoGiocatore();
+                }
+            }         
+            else
+                MessageBox.Show("Nessun file ancora da modificare", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void ProssimoGiocatore()
+        {
+            if (selectedGiocatore + 1 < elencoPathGiocatori.Length)
+            {
+                selectedGiocatore++;
+                loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
+            }
+            else
+                MessageBox.Show("Nessun file ancora da modificare", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 
