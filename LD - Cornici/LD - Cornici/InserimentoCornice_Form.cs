@@ -98,7 +98,8 @@ namespace LDCornici
             try
             {
                 Cornice = (Bitmap)Bitmap.FromFile(pathCornice);
-                Cornice.SetResolution(96.0f, 96.0f);
+                Graphics g = this.CreateGraphics();
+                Cornice.SetResolution(g.DpiX, g.DpiY);
 
                 ratioCornice = (Convert.ToSingle(PictBox.Height) / Convert.ToSingle(Cornice.Height));
 
@@ -129,7 +130,8 @@ namespace LDCornici
             try
             {
                 Giocatore = (Bitmap)Bitmap.FromFile(pathGiocatore);
-                Giocatore.SetResolution(96.0f, 96.0f);
+                Graphics g = this.CreateGraphics();
+                Giocatore.SetResolution(g.DpiX, g.DpiY);
 
                 //estraggo il nome del file
                 TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(pathGiocatore);
@@ -200,8 +202,7 @@ namespace LDCornici
             //se devo scrivere il nome del giocatore
             if(CBX_NomeGiocatore.Checked)
             {
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo
-                dimTxt = g.MeasureString(TBX_NomeGiocatore.Text, fontNome);
+                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF p = new PointF(posizioneNome.X - dimTxt.Width / 2.0f, posizioneNome.Y);
                 g.DrawString(TBX_NomeGiocatore.Text, fontNome, new SolidBrush(colorNome), p);
             }
@@ -218,12 +219,12 @@ namespace LDCornici
 
                 case tipoMovimentoMouse.SpostaNome:
                         //hit test del nome
-                        Point p = transformPoint(v2w, e.Location);
+                        Point p = e.Location;
                         Rectangle r = new Rectangle(new Point(Convert.ToInt32(posizioneNome.X - dimTxt.Width / 2.0f), Convert.ToInt32(posizioneNome.Y)), dimTxt.ToSize());
                         if (r.Contains(p))
                         {
                             mouseDown = true;
-                            mousePosition = transformPoint(v2w, e.Location);
+                            mousePosition = p;
                         }
                     break;
             }
@@ -439,7 +440,7 @@ namespace LDCornici
                 if(sfd.ShowDialog() == DialogResult.OK)
                 {
                     Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
-                    bmp.SetResolution(96.0f, 96.0f);
+                    bmp.SetResolution(300f, 300f);
                     Graphics g = Graphics.FromImage(bmp);
 
                     Matrix m = new Matrix();
@@ -517,7 +518,8 @@ namespace LDCornici
             FontDialog fd = new FontDialog();
             if(fd.ShowDialog() == DialogResult.OK)
             {
-                fontNome = fd.Font;                
+                fontNome = fd.Font;
+                calcolaDimTesto();
                 PictBox.Invalidate();
             }
         }
@@ -569,11 +571,24 @@ namespace LDCornici
 
         private void CBX_NomeGiocatore_CheckedChanged(object sender, EventArgs e)
         {
+            resetPosizioneNome();
             PictBox.Invalidate();
+        }
+
+        private void resetPosizioneNome()
+        {
+            calcolaDimTesto();
+            posizioneNome = new Point((PictBox.Width + Convert.ToInt32(dimTxt.Width))/2, (PictBox.Height - Convert.ToInt32(dimTxt.Height) - 10));
+        }
+
+        private void calcolaDimTesto()
+        {
+            dimTxt = this.CreateGraphics().MeasureString(TBX_NomeGiocatore.Text, fontNome);
         }
 
         private void TBX_NomeGiocatore_TextChanged(object sender, EventArgs e)
         {
+            calcolaDimTesto();
             PictBox.Invalidate();            
         }
     }
