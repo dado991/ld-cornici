@@ -44,6 +44,10 @@ namespace LDCornici
             tp.SetToolTip(BTN_Esporta, "Esporta il file immagine così composto");
             tp.SetToolTip(BTN_ColoreSfondo, "Inserisce un colore di sfondo");
             tp.SetToolTip(BTN_CancellaSfondo, "Toglie il colore di sfondo");
+            tp.SetToolTip(BTN_ColoreNome, "Scegli il colore del nome del giocatore");
+            tp.SetToolTip(BTN_FontNome, "Scegli il font del nome del giocatore");
+            tp.SetToolTip(BTN_MoveNome, "Abilita la modalità di spostamento del nome, disabilitarla per muovere la foto del giocatore");
+            tp.SetToolTip(NUD_PercentualeEsportazione, "Specifica la dimensione di esportazione in percentuale sulla dimensione della cornice di partenza");
         }
 
         //CARICAMENTO CORNICE E GIOCATORE
@@ -199,12 +203,12 @@ namespace LDCornici
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             //colore di sfondo
-            g.FillRectangle(new SolidBrush(coloreSfondo), new Rectangle(0, 0, areaDisegno.Width, areaDisegno.Height));
+            g.FillRectangle(new SolidBrush(coloreSfondo), new Rectangle(-1, -1, areaDisegno.Width + 2, areaDisegno.Height + 2));
 
             //se non c'è ne un sfondo, ne una cornice e è un evento di disegno della finestra
             if (paintEvent && Cornice == null && Giocatore == null)
             {
-                g.DrawString("Aggiungere una foto e una cornice", new Font("Arial", 20), Brushes.Black, new PointF(0f, 0f));
+                g.DrawString("Aggiungere una foto e una cornice", new Font("Arial", 20), new SolidBrush(ColorInstrument.ContrastColor(coloreSfondo)), new PointF(0f, 0f));
             }
 
             //se c'è uno sfondo la disegno
@@ -331,39 +335,45 @@ namespace LDCornici
 
         private void ZoomCentrato(float ratio)
         {
-            //centro del centro dell'immagine del giocatore nel mondo
-            PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
+            if (Giocatore != null)
+            {
+                //centro del centro dell'immagine del giocatore nel mondo
+                PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
 
-            //trovo il punto della vista che corrisponde al centro dell'immagine
-            PointF p1 = transformPoint(w2v, p);
+                //trovo il punto della vista che corrisponde al centro dell'immagine
+                PointF p1 = transformPoint(w2v, p);
 
-            //zoom
-            v2w.Scale(1.0f / ratio, 1.0f / ratio);
-            w2v.Scale(ratio, ratio, MatrixOrder.Append);
+                //zoom
+                v2w.Scale(1.0f / ratio, 1.0f / ratio);
+                w2v.Scale(ratio, ratio, MatrixOrder.Append);
 
-            //trovo il punto del mondo in cui deve essere spostato il centro dell'immagine
-            PointF p2 = transformPoint(v2w, p);
+                //trovo il punto del mondo in cui deve essere spostato il centro dell'immagine
+                PointF p2 = transformPoint(v2w, p);
 
-            float deltaX = p1.X - p2.X;
-            float deltaY = p1.Y - p2.Y;
+                float deltaX = p1.X - p2.X;
+                float deltaY = p1.Y - p2.Y;
 
-            PointF[] vect = { new PointF(deltaX, deltaY) };
+                PointF[] vect = { new PointF(deltaX, deltaY) };
 
-            w2v.TransformVectors(vect);
+                w2v.TransformVectors(vect);
 
-            v2w.Translate(vect[0].X, vect[0].Y);
-            w2v.Translate(-vect[0].X, -vect[0].Y, MatrixOrder.Append);
+                v2w.Translate(vect[0].X, vect[0].Y);
+                w2v.Translate(-vect[0].X, -vect[0].Y, MatrixOrder.Append);
 
-            PictBox.Invalidate();
+                PictBox.Invalidate();
+            }
         }
 
         private void BTN_Orario_MouseDown(object sender, MouseEventArgs e)
         {
             startTimer(() => {
-                w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
-                w2v.Rotate(rotationRatio);
-                w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
-                PictBox.Invalidate();
+                if (Giocatore != null)
+                {
+                    w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
+                    w2v.Rotate(rotationRatio);
+                    w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
+                    PictBox.Invalidate();
+                }
             });            
         }
 
@@ -375,10 +385,13 @@ namespace LDCornici
         private void BTN_Antiorario_MouseDown(object sender, MouseEventArgs e)
         {
             startTimer(() => {
-                w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
-                w2v.Rotate(-rotationRatio);
-                w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
-                PictBox.Invalidate();
+                if (Giocatore != null)
+                {
+                    w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
+                    w2v.Rotate(-rotationRatio);
+                    w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
+                    PictBox.Invalidate();
+                }
             });
         }
 
@@ -444,42 +457,45 @@ namespace LDCornici
 
         private void BTN_Esporta_Click(object sender, EventArgs e)
         {
-            try
+            if (Giocatore != null && Cornice != null)
             {
-                SaveFileDialog sfd = new SaveFileDialog();
-
-                sfd.AddExtension = true;
-                sfd.DefaultExt = "png";
-                sfd.OverwritePrompt = true;
-                sfd.Filter = "PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg|BMP (*.bmp)|*.bmp";
-               
-                if(sfd.ShowDialog() == DialogResult.OK)
+                try
                 {
-                    Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
-                    bmp.SetResolution(96.0f, 96.0f);
-                    Graphics g = Graphics.FromImage(bmp);
+                    SaveFileDialog sfd = new SaveFileDialog();
 
-                    Matrix m = new Matrix();
-                    m.Scale(ratioEsportazione / ratioCornice,ratioEsportazione / ratioCornice);
+                    sfd.AddExtension = true;
+                    sfd.DefaultExt = "png";
+                    sfd.OverwritePrompt = true;
+                    sfd.Filter = "PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg|BMP (*.bmp)|*.bmp";
 
-                    paint(g, false, dimensioneEsportazione, m);
-
-                    switch(sfd.FilterIndex)
+                    if (sfd.ShowDialog() == DialogResult.OK)
                     {
-                        case 1: bmp.Save(sfd.FileName, ImageFormat.Png);
-                            break;
-                        case 2: bmp.Save(sfd.FileName, ImageFormat.Jpeg);
-                            break;
-                        case 3: bmp.Save(sfd.FileName, ImageFormat.Bmp);
-                            break;
-                        default: bmp.Save(sfd.FileName, ImageFormat.Png);
-                            break;
-                    }                    
-                }                
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_Esporta_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
+                        bmp.SetResolution(96.0f, 96.0f);
+                        Graphics g = Graphics.FromImage(bmp);
+
+                        Matrix m = new Matrix();
+                        m.Scale(ratioEsportazione / ratioCornice, ratioEsportazione / ratioCornice);
+
+                        paint(g, false, dimensioneEsportazione, m);
+
+                        switch (sfd.FilterIndex)
+                        {
+                            case 1: bmp.Save(sfd.FileName, ImageFormat.Png);
+                                break;
+                            case 2: bmp.Save(sfd.FileName, ImageFormat.Jpeg);
+                                break;
+                            case 3: bmp.Save(sfd.FileName, ImageFormat.Bmp);
+                                break;
+                            default: bmp.Save(sfd.FileName, ImageFormat.Png);
+                                break;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_Esporta_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
