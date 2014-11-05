@@ -3,6 +3,8 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using System.IO;
+using System.Drawing.Text;
 
 namespace LDCornici
 {
@@ -28,6 +30,8 @@ namespace LDCornici
             Giocatore = null;
             pathCornice = "";
             pathGiocatore = "";
+
+            fontNome = this.Font;
 
             ToolTip tp = new ToolTip();
             tp.SetToolTip(BTN_FileCornice, "Selezione il file da usare come cornice");
@@ -80,7 +84,7 @@ namespace LDCornici
                     pathGiocatore = ofd.FileName;
                     TBX_FileGiocatore.Text = ofd.FileName;
                     reset();
-                    loadSfondo();
+                    loadGiocatore();
                 }
             }
             catch (Exception ex)
@@ -109,6 +113,8 @@ namespace LDCornici
 
                 CalcoloDimensioniEsportazione();
 
+                GBX_Giocatore.Enabled = true;
+
                 //aggiorno la picturebox
                 PictBox.Invalidate();
             }
@@ -118,12 +124,15 @@ namespace LDCornici
             }
         }
 
-        private void loadSfondo()
+        private void loadGiocatore()
         {
             try
             {
                 Giocatore = (Bitmap)Bitmap.FromFile(pathGiocatore);
                 Giocatore.SetResolution(96.0f, 96.0f);
+
+                //estraggo il nome del file
+                TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(pathGiocatore);
 
                 //aggiorno la picturebox
                 PictBox.Invalidate();
@@ -141,6 +150,7 @@ namespace LDCornici
         private Point posizioneGiocatore = new Point(0, 0);
         private Point mousePosition = new Point();
         private bool mouseDown = false;
+        private tipoMovimentoMouse tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
 
         private const float zoomRatio = 1.1f;
         private const float rotationRatio = 1.0f;
@@ -155,6 +165,7 @@ namespace LDCornici
             g.Transform = startMatrix;
             GraphicsState s = g.Save();            
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             //colore di sfondo
             g.FillRectangle(new SolidBrush(coloreSfondo), new Rectangle(0, 0, areaDisegno.Width, areaDisegno.Height));
@@ -185,33 +196,77 @@ namespace LDCornici
                 g.DrawImage(Cornice, new Point(0, 0));
                 g.Restore(s);
             }           
+ 
+            //se devo scrivere il nome del giocatore
+            if(CBX_NomeGiocatore.Checked)
+            {
+                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo
+                dimTxt = g.MeasureString(TBX_NomeGiocatore.Text, fontNome);
+                PointF p = new PointF(posizioneNome.X - dimTxt.Width / 2.0f, posizioneNome.Y);
+                g.DrawString(TBX_NomeGiocatore.Text, fontNome, new SolidBrush(colorNome), p);
+            }
         }
 
         private void PictBox_MouseDown(object sender, MouseEventArgs e)
         {
-            mouseDown = true;
+            switch (tipoSpostamento)
+            {
+                case tipoMovimentoMouse.SpostaGiocatore:
+                        mouseDown = true;
+                        mousePosition = transformPoint(v2w, e.Location);
+                    break;
 
-            Point p = transformPoint(v2w,e.Location);
-
-            mousePosition.X = p.X - posizioneGiocatore.X;
-            mousePosition.Y = p.Y - posizioneGiocatore.Y;
+                case tipoMovimentoMouse.SpostaNome:
+                        //hit test del nome
+                        Point p = transformPoint(v2w, e.Location);
+                        Rectangle r = new Rectangle(new Point(Convert.ToInt32(posizioneNome.X - dimTxt.Width / 2.0f), Convert.ToInt32(posizioneNome.Y)), dimTxt.ToSize());
+                        if (r.Contains(p))
+                        {
+                            mouseDown = true;
+                            mousePosition = transformPoint(v2w, e.Location);
+                        }
+                    break;
+            }
         }
 
         private void PictBox_MouseUp(object sender, MouseEventArgs e)
         {
-            mouseDown = false;
+            mouseDown = false;          
         }
 
         private void PictBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if(mouseDown)
+            switch (tipoSpostamento)
             {
-                Point p = transformPoint(v2w, e.Location);
+                case tipoMovimentoMouse.SpostaGiocatore:
+                        if (mouseDown)
+                        {
+                            Point p = transformPoint(v2w, e.Location);
 
-                posizioneGiocatore.X = p.X - mousePosition.X;
-                posizioneGiocatore.Y = p.Y - mousePosition.Y;
-                PictBox.Invalidate();
+                            posizioneGiocatore.X += p.X - mousePosition.X;
+                            posizioneGiocatore.Y += p.Y - mousePosition.Y;
+
+                            mousePosition = p;
+
+                            PictBox.Invalidate();
+                        }
+                    break;
+                case tipoMovimentoMouse.SpostaNome:
+                    if (mouseDown)
+                    {
+                        Point p = transformPoint(v2w, e.Location);
+
+                        posizioneNome.X += p.X - mousePosition.X;
+                        posizioneNome.Y += p.Y - mousePosition.Y;
+
+                        mousePosition = p;
+
+                        PictBox.Invalidate();
+                    }
+                    break;
             }
+
+            
         }
 
         //GESTIONE PULSANTI ZOOM E ROTAZIONE
@@ -219,24 +274,30 @@ namespace LDCornici
         private void BTN_ZoomOut_MouseDown(object sender, MouseEventArgs e)
         {
             startTimer(() => {
-                //centro del box immagine
+                //centro del centro dell'immagine del giocatore nel mondo
                 PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
 
-                PointF p1 = transformPoint(v2w, p);
+                //trovo il punto della vista che corrisponde al centro dell'immagine
+                PointF p1 = transformPoint(w2v, p);
 
                 //zoom
                 v2w.Scale(zoomRatio, zoomRatio);
                 w2v.Scale(1.0f / zoomRatio, 1.0f / zoomRatio, MatrixOrder.Append);
 
+                //trovo il punto del mondo in cui deve essere spostato il centro dell'immagine
                 PointF p2 = transformPoint(v2w, p);
 
                 float deltaX = p1.X - p2.X;
                 float deltaY = p1.Y - p2.Y;
 
-                //v2w.Translate(deltaX, deltaY);
-                //w2v.Translate(-deltaX, -deltaY, MatrixOrder.Append);
+                PointF[] vect = { new PointF(deltaX, deltaY) };
 
-                PictBox.Invalidate();       
+                w2v.TransformVectors(vect);
+
+                v2w.Translate(vect[0].X, vect[0].Y);
+                w2v.Translate(-vect[0].X, -vect[0].Y, MatrixOrder.Append);
+
+                PictBox.Invalidate(); 
             }); 
         }
 
@@ -248,22 +309,28 @@ namespace LDCornici
         private void BTN_ZoomIN_MouseDown(object sender, MouseEventArgs e)
         {
             startTimer(() => {
-                //centro del box immagine
+                //centro del centro dell'immagine del giocatore nel mondo
                 PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
 
-                PointF p1 = transformPoint(v2w, p);
+                //trovo il punto della vista che corrisponde al centro dell'immagine
+                PointF p1 = transformPoint(w2v, p);
 
                 //zoom
                 v2w.Scale(1.0f / zoomRatio, 1.0f / zoomRatio);
                 w2v.Scale(zoomRatio, zoomRatio, MatrixOrder.Append);
 
+                //trovo il punto del mondo in cui deve essere spostato il centro dell'immagine
                 PointF p2 = transformPoint(v2w, p);
 
                 float deltaX = p1.X - p2.X;
                 float deltaY = p1.Y - p2.Y;
 
-                //v2w.Translate(deltaX, deltaY);
-                //w2v.Translate(-deltaX, -deltaY, MatrixOrder.Append);
+                PointF[] vect = {new PointF(deltaX, deltaY)};
+
+                w2v.TransformVectors(vect);
+
+                v2w.Translate(vect[0].X, vect[0].Y);
+                w2v.Translate(-vect[0].X, -vect[0].Y, MatrixOrder.Append);
 
                 PictBox.Invalidate();
             }); 
@@ -304,6 +371,8 @@ namespace LDCornici
             stopTimer();
         }
 
+        //UTILITA' PER LAVORO SU MATRICI
+
         private Point transformPoint(Matrix m, Point pt)
         {
             Point[] p = new Point[] { new Point(pt.X, pt.Y) };
@@ -317,6 +386,8 @@ namespace LDCornici
             v2w.TransformPoints(p);
             return p[0];
         }
+
+        //COLORE SFONDO
 
         private void BTN_CancellaSfondo_Click(object sender, EventArgs e)
         {
@@ -336,6 +407,8 @@ namespace LDCornici
             }
         }
 
+        //RESET FOTO GIOCATORE
+
         private void BTN_Reset_Click(object sender, EventArgs e)
         {
             reset();
@@ -347,7 +420,10 @@ namespace LDCornici
             v2w = new Matrix();
             posizioneGiocatore = new Point(0, 0);
             PictBox.Invalidate();
+            stopTimer();
         }
+
+        //ESPORTAZIONIE
 
         private void BTN_Esporta_Click(object sender, EventArgs e)
         {
@@ -411,6 +487,8 @@ namespace LDCornici
             }
         }
 
+        //TIMER PER AZIONI RIPETUTE
+
         private void startTimer(Action my_tick)
         {
             t = new Timer();
@@ -423,7 +501,80 @@ namespace LDCornici
 
         private void stopTimer()
         {
-            t.Stop();
+            if(t != null)
+                t.Stop();
+        }
+
+        //GESTIONE NOME GICATORE
+
+        private Font fontNome;
+        private Color colorNome = Color.Black;
+        private PointF posizioneNome = new PointF();
+        SizeF dimTxt = new SizeF();
+
+        private void BTN_FontNome_Click(object sender, EventArgs e)
+        {
+            FontDialog fd = new FontDialog();
+            if(fd.ShowDialog() == DialogResult.OK)
+            {
+                fontNome = fd.Font;                
+                PictBox.Invalidate();
+            }
+        }
+
+        private void BTN_MoveNome_Click(object sender, EventArgs e)
+        {
+            //ABILITA O DISABILITA LO SPOSTAMENTO DEL NOME
+            switch (tipoSpostamento)
+            {
+                case tipoMovimentoMouse.SpostaGiocatore:
+                        BTN_MoveNome.BackColor = Color.Lime;
+                        tipoSpostamento = tipoMovimentoMouse.SpostaNome;
+                    break;
+
+                case tipoMovimentoMouse.SpostaNome:
+                        BTN_MoveNome.BackColor = SystemColors.Control;
+                        tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
+                    break;
+            }   
+        }
+
+        private void BTN_ColoreNome_Click(object sender, EventArgs e)
+        {
+            ColorDialog cd = new ColorDialog();
+            if(cd.ShowDialog() == DialogResult.OK)
+            {
+                colorNome = cd.Color;
+                PictBox.Invalidate();
+            }
+        }
+
+        private void RBN_NomeGiocatoreFile_CheckedChanged(object sender, EventArgs e)
+        {
+            //selezionato il nome del giocatore in base al nome del file
+            if(RBN_NomeGiocatoreFile.Checked)
+            {
+                if (Giocatore != null)
+                    TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(pathGiocatore);
+                else
+                    TBX_NomeGiocatore.Text = "";
+                TBX_NomeGiocatore.ReadOnly = true;
+            }
+            //selezionato il nome del giocatore personalizzato
+            if(RBN_NomeGiocatorePersonalizzato.Checked)
+            {
+                TBX_NomeGiocatore.ReadOnly = false;
+            }
+        }
+
+        private void CBX_NomeGiocatore_CheckedChanged(object sender, EventArgs e)
+        {
+            PictBox.Invalidate();
+        }
+
+        private void TBX_NomeGiocatore_TextChanged(object sender, EventArgs e)
+        {
+            PictBox.Invalidate();            
         }
     }
 
@@ -444,5 +595,10 @@ namespace LDCornici
 
             return Color.FromArgb(d, d, d);
         }
+    }
+
+    enum tipoMovimentoMouse
+    {
+        SpostaGiocatore, SpostaNome
     }
 }
