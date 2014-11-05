@@ -38,27 +38,15 @@
             this.BTN_FileGiocatore = new System.Windows.Forms.Button();
             this.TBX_FileGiocatore = new System.Windows.Forms.TextBox();
             this.BTN_ColoreSfondo = new System.Windows.Forms.Button();
-            this.BTN_Reset = new System.Windows.Forms.Button();
-            this.BTN_CancellaSfondo = new System.Windows.Forms.Button();
-            this.BTN_Antiorario = new System.Windows.Forms.Button();
-            this.BTN_Orario = new System.Windows.Forms.Button();
-            this.BTN_ZoomOut = new System.Windows.Forms.Button();
-            this.BTN_ZoomIN = new System.Windows.Forms.Button();
-            this.PictBox = new System.Windows.Forms.PictureBox();
             this.GBX_NomeGiocatore = new System.Windows.Forms.GroupBox();
             this.TBX_NomeGiocatore = new System.Windows.Forms.TextBox();
             this.BTN_ColoreNome = new System.Windows.Forms.Button();
-            this.BTN_MoveNome = new System.Windows.Forms.Button();
-            this.BTN_FontNome = new System.Windows.Forms.Button();
             this.RDB_NomeGiocatorePersonalizzato = new System.Windows.Forms.RadioButton();
             this.RDB_NomeGiocatoreFile = new System.Windows.Forms.RadioButton();
             this.CBX_NomeGiocatore = new System.Windows.Forms.CheckBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.BTN_SalvaEAvanti = new System.Windows.Forms.Button();
-            this.BTN_Avanti = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.LBL_Larghezza = new System.Windows.Forms.Label();
-            this.BTN_Esporta = new System.Windows.Forms.Button();
             this.LBL_Altezza = new System.Windows.Forms.Label();
             this.NUD_PercentualeEsportazione = new System.Windows.Forms.NumericUpDown();
             this.GBX_OpzioniBatch = new System.Windows.Forms.GroupBox();
@@ -67,13 +55,26 @@
             this.RDB_Dopo = new System.Windows.Forms.RadioButton();
             this.RDB_Prima = new System.Windows.Forms.RadioButton();
             this.TBX_AggiuntaNomeFile = new System.Windows.Forms.TextBox();
+            this.BTN_Indietro = new System.Windows.Forms.Button();
+            this.BTN_SalvaEAvanti = new System.Windows.Forms.Button();
+            this.BTN_Avanti = new System.Windows.Forms.Button();
+            this.BTN_Esporta = new System.Windows.Forms.Button();
+            this.BTN_MoveNome = new System.Windows.Forms.Button();
+            this.BTN_FontNome = new System.Windows.Forms.Button();
+            this.BTN_Reset = new System.Windows.Forms.Button();
+            this.BTN_CancellaSfondo = new System.Windows.Forms.Button();
+            this.BTN_Antiorario = new System.Windows.Forms.Button();
+            this.BTN_Orario = new System.Windows.Forms.Button();
+            this.BTN_ZoomOut = new System.Windows.Forms.Button();
+            this.BTN_ZoomIN = new System.Windows.Forms.Button();
+            this.PictBox = new System.Windows.Forms.PictureBox();
             this.GBX_Cornice.SuspendLayout();
             this.GBX_Giocatore.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.PictBox)).BeginInit();
             this.GBX_NomeGiocatore.SuspendLayout();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.NUD_PercentualeEsportazione)).BeginInit();
             this.GBX_OpzioniBatch.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.PictBox)).BeginInit();
             this.SuspendLayout();
             // 
             // GBX_Cornice
@@ -184,112 +185,6 @@
             this.BTN_ColoreSfondo.UseVisualStyleBackColor = true;
             this.BTN_ColoreSfondo.Click += new System.EventHandler(this.BTN_ColoreSfondo_Click);
             // 
-            // BTN_Reset
-            // 
-            this.BTN_Reset.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_Reset.BackgroundImage")));
-            this.BTN_Reset.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_Reset.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_Reset.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_Reset.Location = new System.Drawing.Point(18, 255);
-            this.BTN_Reset.Name = "BTN_Reset";
-            this.BTN_Reset.Size = new System.Drawing.Size(50, 50);
-            this.BTN_Reset.TabIndex = 10;
-            this.BTN_Reset.TabStop = false;
-            this.BTN_Reset.UseVisualStyleBackColor = true;
-            this.BTN_Reset.Click += new System.EventHandler(this.BTN_Reset_Click);
-            // 
-            // BTN_CancellaSfondo
-            // 
-            this.BTN_CancellaSfondo.BackgroundImage = global::LDCornici.Properties.Resources.squares;
-            this.BTN_CancellaSfondo.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_CancellaSfondo.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_CancellaSfondo.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.BTN_CancellaSfondo.Location = new System.Drawing.Point(156, 143);
-            this.BTN_CancellaSfondo.Name = "BTN_CancellaSfondo";
-            this.BTN_CancellaSfondo.Size = new System.Drawing.Size(50, 50);
-            this.BTN_CancellaSfondo.TabIndex = 9;
-            this.BTN_CancellaSfondo.TabStop = false;
-            this.BTN_CancellaSfondo.Text = "No Back";
-            this.BTN_CancellaSfondo.UseVisualStyleBackColor = true;
-            this.BTN_CancellaSfondo.Click += new System.EventHandler(this.BTN_CancellaSfondo_Click);
-            // 
-            // BTN_Antiorario
-            // 
-            this.BTN_Antiorario.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_Antiorario.BackgroundImage")));
-            this.BTN_Antiorario.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_Antiorario.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_Antiorario.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_Antiorario.Location = new System.Drawing.Point(100, 255);
-            this.BTN_Antiorario.Name = "BTN_Antiorario";
-            this.BTN_Antiorario.Size = new System.Drawing.Size(50, 50);
-            this.BTN_Antiorario.TabIndex = 7;
-            this.BTN_Antiorario.TabStop = false;
-            this.BTN_Antiorario.UseVisualStyleBackColor = true;
-            this.BTN_Antiorario.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_Antiorario_MouseDown);
-            this.BTN_Antiorario.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_Antiorario_MouseUp);
-            // 
-            // BTN_Orario
-            // 
-            this.BTN_Orario.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_Orario.BackgroundImage")));
-            this.BTN_Orario.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_Orario.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_Orario.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_Orario.Location = new System.Drawing.Point(100, 199);
-            this.BTN_Orario.Name = "BTN_Orario";
-            this.BTN_Orario.Size = new System.Drawing.Size(50, 50);
-            this.BTN_Orario.TabIndex = 6;
-            this.BTN_Orario.TabStop = false;
-            this.BTN_Orario.UseVisualStyleBackColor = true;
-            this.BTN_Orario.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_Orario_MouseDown);
-            this.BTN_Orario.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_Orario_MouseUp);
-            // 
-            // BTN_ZoomOut
-            // 
-            this.BTN_ZoomOut.BackgroundImage = global::LDCornici.Properties.Resources._out;
-            this.BTN_ZoomOut.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_ZoomOut.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_ZoomOut.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_ZoomOut.Location = new System.Drawing.Point(156, 255);
-            this.BTN_ZoomOut.Name = "BTN_ZoomOut";
-            this.BTN_ZoomOut.Size = new System.Drawing.Size(50, 50);
-            this.BTN_ZoomOut.TabIndex = 5;
-            this.BTN_ZoomOut.TabStop = false;
-            this.BTN_ZoomOut.UseVisualStyleBackColor = true;
-            this.BTN_ZoomOut.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomOut_MouseDown);
-            this.BTN_ZoomOut.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomOut_MouseUp);
-            // 
-            // BTN_ZoomIN
-            // 
-            this.BTN_ZoomIN.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_ZoomIN.BackgroundImage")));
-            this.BTN_ZoomIN.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_ZoomIN.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_ZoomIN.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_ZoomIN.Location = new System.Drawing.Point(156, 199);
-            this.BTN_ZoomIN.Name = "BTN_ZoomIN";
-            this.BTN_ZoomIN.Size = new System.Drawing.Size(50, 50);
-            this.BTN_ZoomIN.TabIndex = 4;
-            this.BTN_ZoomIN.TabStop = false;
-            this.BTN_ZoomIN.UseVisualStyleBackColor = true;
-            this.BTN_ZoomIN.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomIN_MouseDown);
-            this.BTN_ZoomIN.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomIN_MouseUp);
-            // 
-            // PictBox
-            // 
-            this.PictBox.BackColor = System.Drawing.SystemColors.Window;
-            this.PictBox.BackgroundImage = global::LDCornici.Properties.Resources.squares;
-            this.PictBox.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.PictBox.Cursor = System.Windows.Forms.Cursors.SizeAll;
-            this.PictBox.InitialImage = null;
-            this.PictBox.Location = new System.Drawing.Point(218, 12);
-            this.PictBox.Name = "PictBox";
-            this.PictBox.Size = new System.Drawing.Size(554, 687);
-            this.PictBox.TabIndex = 0;
-            this.PictBox.TabStop = false;
-            this.PictBox.Paint += new System.Windows.Forms.PaintEventHandler(this.PictBox_Paint);
-            this.PictBox.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseDown);
-            this.PictBox.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseMove);
-            this.PictBox.MouseUp += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseUp);
-            // 
             // GBX_NomeGiocatore
             // 
             this.GBX_NomeGiocatore.Controls.Add(this.TBX_NomeGiocatore);
@@ -329,34 +224,6 @@
             this.BTN_ColoreNome.TabStop = false;
             this.BTN_ColoreNome.UseVisualStyleBackColor = false;
             this.BTN_ColoreNome.Click += new System.EventHandler(this.BTN_ColoreNome_Click);
-            // 
-            // BTN_MoveNome
-            // 
-            this.BTN_MoveNome.BackgroundImage = global::LDCornici.Properties.Resources.drag;
-            this.BTN_MoveNome.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_MoveNome.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_MoveNome.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_MoveNome.Location = new System.Drawing.Point(144, 75);
-            this.BTN_MoveNome.Name = "BTN_MoveNome";
-            this.BTN_MoveNome.Size = new System.Drawing.Size(50, 50);
-            this.BTN_MoveNome.TabIndex = 13;
-            this.BTN_MoveNome.TabStop = false;
-            this.BTN_MoveNome.UseVisualStyleBackColor = true;
-            this.BTN_MoveNome.Click += new System.EventHandler(this.BTN_MoveNome_Click);
-            // 
-            // BTN_FontNome
-            // 
-            this.BTN_FontNome.BackgroundImage = global::LDCornici.Properties.Resources.font;
-            this.BTN_FontNome.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.BTN_FontNome.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_FontNome.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_FontNome.Location = new System.Drawing.Point(144, 19);
-            this.BTN_FontNome.Name = "BTN_FontNome";
-            this.BTN_FontNome.Size = new System.Drawing.Size(50, 50);
-            this.BTN_FontNome.TabIndex = 12;
-            this.BTN_FontNome.TabStop = false;
-            this.BTN_FontNome.UseVisualStyleBackColor = true;
-            this.BTN_FontNome.Click += new System.EventHandler(this.BTN_FontNome_Click);
             // 
             // RDB_NomeGiocatorePersonalizzato
             // 
@@ -398,49 +265,20 @@
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.BTN_Indietro);
             this.groupBox1.Controls.Add(this.BTN_SalvaEAvanti);
             this.groupBox1.Controls.Add(this.BTN_Avanti);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Controls.Add(this.LBL_Larghezza);
-            this.groupBox1.Controls.Add(this.BTN_Esporta);
             this.groupBox1.Controls.Add(this.LBL_Altezza);
             this.groupBox1.Controls.Add(this.NUD_PercentualeEsportazione);
+            this.groupBox1.Controls.Add(this.BTN_Esporta);
             this.groupBox1.Location = new System.Drawing.Point(12, 566);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(200, 133);
             this.groupBox1.TabIndex = 12;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Esporta";
-            // 
-            // BTN_SalvaEAvanti
-            // 
-            this.BTN_SalvaEAvanti.BackColor = System.Drawing.Color.Lime;
-            this.BTN_SalvaEAvanti.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_SalvaEAvanti.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_SalvaEAvanti.Location = new System.Drawing.Point(108, 82);
-            this.BTN_SalvaEAvanti.Name = "BTN_SalvaEAvanti";
-            this.BTN_SalvaEAvanti.Size = new System.Drawing.Size(85, 43);
-            this.BTN_SalvaEAvanti.TabIndex = 12;
-            this.BTN_SalvaEAvanti.TabStop = false;
-            this.BTN_SalvaEAvanti.Text = "Salva e\r\nAvanti";
-            this.BTN_SalvaEAvanti.UseVisualStyleBackColor = false;
-            this.BTN_SalvaEAvanti.Visible = false;
-            this.BTN_SalvaEAvanti.Click += new System.EventHandler(this.BTN_SalvaEAvanti_Click);
-            // 
-            // BTN_Avanti
-            // 
-            this.BTN_Avanti.BackColor = System.Drawing.Color.Gold;
-            this.BTN_Avanti.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_Avanti.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_Avanti.Location = new System.Drawing.Point(6, 82);
-            this.BTN_Avanti.Name = "BTN_Avanti";
-            this.BTN_Avanti.Size = new System.Drawing.Size(85, 43);
-            this.BTN_Avanti.TabIndex = 11;
-            this.BTN_Avanti.TabStop = false;
-            this.BTN_Avanti.Text = "Avanti";
-            this.BTN_Avanti.UseVisualStyleBackColor = false;
-            this.BTN_Avanti.Visible = false;
-            this.BTN_Avanti.Click += new System.EventHandler(this.BTN_Avanti_Click);
             // 
             // label1
             // 
@@ -461,20 +299,6 @@
             this.LBL_Larghezza.Size = new System.Drawing.Size(73, 16);
             this.LBL_Larghezza.TabIndex = 10;
             this.LBL_Larghezza.Text = "Larghezza:";
-            // 
-            // BTN_Esporta
-            // 
-            this.BTN_Esporta.BackColor = System.Drawing.Color.Lime;
-            this.BTN_Esporta.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BTN_Esporta.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_Esporta.Location = new System.Drawing.Point(6, 82);
-            this.BTN_Esporta.Name = "BTN_Esporta";
-            this.BTN_Esporta.Size = new System.Drawing.Size(187, 43);
-            this.BTN_Esporta.TabIndex = 6;
-            this.BTN_Esporta.TabStop = false;
-            this.BTN_Esporta.Text = "Esporta Immagine";
-            this.BTN_Esporta.UseVisualStyleBackColor = false;
-            this.BTN_Esporta.Click += new System.EventHandler(this.BTN_Esporta_Click);
             // 
             // LBL_Altezza
             // 
@@ -585,6 +409,203 @@
             this.TBX_AggiuntaNomeFile.TabIndex = 0;
             this.TBX_AggiuntaNomeFile.Text = "FRAMED_";
             // 
+            // BTN_Indietro
+            // 
+            this.BTN_Indietro.BackColor = System.Drawing.SystemColors.Control;
+            this.BTN_Indietro.BackgroundImage = global::LDCornici.Properties.Resources.indietro;
+            this.BTN_Indietro.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_Indietro.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_Indietro.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_Indietro.Location = new System.Drawing.Point(6, 82);
+            this.BTN_Indietro.Name = "BTN_Indietro";
+            this.BTN_Indietro.Size = new System.Drawing.Size(43, 43);
+            this.BTN_Indietro.TabIndex = 13;
+            this.BTN_Indietro.TabStop = false;
+            this.BTN_Indietro.UseVisualStyleBackColor = false;
+            this.BTN_Indietro.Visible = false;
+            this.BTN_Indietro.Click += new System.EventHandler(this.BTN_Indietro_Click);
+            // 
+            // BTN_SalvaEAvanti
+            // 
+            this.BTN_SalvaEAvanti.BackColor = System.Drawing.SystemColors.Control;
+            this.BTN_SalvaEAvanti.BackgroundImage = global::LDCornici.Properties.Resources.salva_e_avanti;
+            this.BTN_SalvaEAvanti.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_SalvaEAvanti.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_SalvaEAvanti.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_SalvaEAvanti.Location = new System.Drawing.Point(108, 82);
+            this.BTN_SalvaEAvanti.Name = "BTN_SalvaEAvanti";
+            this.BTN_SalvaEAvanti.Size = new System.Drawing.Size(85, 43);
+            this.BTN_SalvaEAvanti.TabIndex = 12;
+            this.BTN_SalvaEAvanti.TabStop = false;
+            this.BTN_SalvaEAvanti.UseVisualStyleBackColor = false;
+            this.BTN_SalvaEAvanti.Visible = false;
+            this.BTN_SalvaEAvanti.Click += new System.EventHandler(this.BTN_SalvaEAvanti_Click);
+            // 
+            // BTN_Avanti
+            // 
+            this.BTN_Avanti.BackColor = System.Drawing.SystemColors.Control;
+            this.BTN_Avanti.BackgroundImage = global::LDCornici.Properties.Resources.avanti;
+            this.BTN_Avanti.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_Avanti.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_Avanti.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_Avanti.Location = new System.Drawing.Point(55, 82);
+            this.BTN_Avanti.Name = "BTN_Avanti";
+            this.BTN_Avanti.Size = new System.Drawing.Size(43, 43);
+            this.BTN_Avanti.TabIndex = 11;
+            this.BTN_Avanti.TabStop = false;
+            this.BTN_Avanti.UseVisualStyleBackColor = false;
+            this.BTN_Avanti.Visible = false;
+            this.BTN_Avanti.Click += new System.EventHandler(this.BTN_Avanti_Click);
+            // 
+            // BTN_Esporta
+            // 
+            this.BTN_Esporta.BackColor = System.Drawing.SystemColors.Control;
+            this.BTN_Esporta.BackgroundImage = global::LDCornici.Properties.Resources.save;
+            this.BTN_Esporta.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_Esporta.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_Esporta.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_Esporta.Location = new System.Drawing.Point(6, 82);
+            this.BTN_Esporta.Name = "BTN_Esporta";
+            this.BTN_Esporta.Size = new System.Drawing.Size(187, 43);
+            this.BTN_Esporta.TabIndex = 6;
+            this.BTN_Esporta.TabStop = false;
+            this.BTN_Esporta.UseVisualStyleBackColor = false;
+            this.BTN_Esporta.Click += new System.EventHandler(this.BTN_Esporta_Click);
+            // 
+            // BTN_MoveNome
+            // 
+            this.BTN_MoveNome.BackgroundImage = global::LDCornici.Properties.Resources.drag;
+            this.BTN_MoveNome.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_MoveNome.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_MoveNome.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_MoveNome.Location = new System.Drawing.Point(144, 75);
+            this.BTN_MoveNome.Name = "BTN_MoveNome";
+            this.BTN_MoveNome.Size = new System.Drawing.Size(50, 50);
+            this.BTN_MoveNome.TabIndex = 13;
+            this.BTN_MoveNome.TabStop = false;
+            this.BTN_MoveNome.UseVisualStyleBackColor = true;
+            this.BTN_MoveNome.Click += new System.EventHandler(this.BTN_MoveNome_Click);
+            // 
+            // BTN_FontNome
+            // 
+            this.BTN_FontNome.BackgroundImage = global::LDCornici.Properties.Resources.font;
+            this.BTN_FontNome.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_FontNome.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_FontNome.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_FontNome.Location = new System.Drawing.Point(144, 19);
+            this.BTN_FontNome.Name = "BTN_FontNome";
+            this.BTN_FontNome.Size = new System.Drawing.Size(50, 50);
+            this.BTN_FontNome.TabIndex = 12;
+            this.BTN_FontNome.TabStop = false;
+            this.BTN_FontNome.UseVisualStyleBackColor = true;
+            this.BTN_FontNome.Click += new System.EventHandler(this.BTN_FontNome_Click);
+            // 
+            // BTN_Reset
+            // 
+            this.BTN_Reset.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_Reset.BackgroundImage")));
+            this.BTN_Reset.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_Reset.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_Reset.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_Reset.Location = new System.Drawing.Point(18, 255);
+            this.BTN_Reset.Name = "BTN_Reset";
+            this.BTN_Reset.Size = new System.Drawing.Size(50, 50);
+            this.BTN_Reset.TabIndex = 10;
+            this.BTN_Reset.TabStop = false;
+            this.BTN_Reset.UseVisualStyleBackColor = true;
+            this.BTN_Reset.Click += new System.EventHandler(this.BTN_Reset_Click);
+            // 
+            // BTN_CancellaSfondo
+            // 
+            this.BTN_CancellaSfondo.BackgroundImage = global::LDCornici.Properties.Resources.squares;
+            this.BTN_CancellaSfondo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_CancellaSfondo.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_CancellaSfondo.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.BTN_CancellaSfondo.Location = new System.Drawing.Point(156, 143);
+            this.BTN_CancellaSfondo.Name = "BTN_CancellaSfondo";
+            this.BTN_CancellaSfondo.Size = new System.Drawing.Size(50, 50);
+            this.BTN_CancellaSfondo.TabIndex = 9;
+            this.BTN_CancellaSfondo.TabStop = false;
+            this.BTN_CancellaSfondo.Text = "No Back";
+            this.BTN_CancellaSfondo.UseVisualStyleBackColor = true;
+            this.BTN_CancellaSfondo.Click += new System.EventHandler(this.BTN_CancellaSfondo_Click);
+            // 
+            // BTN_Antiorario
+            // 
+            this.BTN_Antiorario.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_Antiorario.BackgroundImage")));
+            this.BTN_Antiorario.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_Antiorario.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_Antiorario.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_Antiorario.Location = new System.Drawing.Point(100, 255);
+            this.BTN_Antiorario.Name = "BTN_Antiorario";
+            this.BTN_Antiorario.Size = new System.Drawing.Size(50, 50);
+            this.BTN_Antiorario.TabIndex = 7;
+            this.BTN_Antiorario.TabStop = false;
+            this.BTN_Antiorario.UseVisualStyleBackColor = true;
+            this.BTN_Antiorario.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_Antiorario_MouseDown);
+            this.BTN_Antiorario.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_Antiorario_MouseUp);
+            // 
+            // BTN_Orario
+            // 
+            this.BTN_Orario.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_Orario.BackgroundImage")));
+            this.BTN_Orario.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_Orario.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_Orario.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_Orario.Location = new System.Drawing.Point(100, 199);
+            this.BTN_Orario.Name = "BTN_Orario";
+            this.BTN_Orario.Size = new System.Drawing.Size(50, 50);
+            this.BTN_Orario.TabIndex = 6;
+            this.BTN_Orario.TabStop = false;
+            this.BTN_Orario.UseVisualStyleBackColor = true;
+            this.BTN_Orario.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_Orario_MouseDown);
+            this.BTN_Orario.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_Orario_MouseUp);
+            // 
+            // BTN_ZoomOut
+            // 
+            this.BTN_ZoomOut.BackgroundImage = global::LDCornici.Properties.Resources._out;
+            this.BTN_ZoomOut.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_ZoomOut.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_ZoomOut.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_ZoomOut.Location = new System.Drawing.Point(156, 255);
+            this.BTN_ZoomOut.Name = "BTN_ZoomOut";
+            this.BTN_ZoomOut.Size = new System.Drawing.Size(50, 50);
+            this.BTN_ZoomOut.TabIndex = 5;
+            this.BTN_ZoomOut.TabStop = false;
+            this.BTN_ZoomOut.UseVisualStyleBackColor = true;
+            this.BTN_ZoomOut.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomOut_MouseDown);
+            this.BTN_ZoomOut.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomOut_MouseUp);
+            // 
+            // BTN_ZoomIN
+            // 
+            this.BTN_ZoomIN.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BTN_ZoomIN.BackgroundImage")));
+            this.BTN_ZoomIN.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.BTN_ZoomIN.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BTN_ZoomIN.Font = new System.Drawing.Font("Microsoft Sans Serif", 26.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_ZoomIN.Location = new System.Drawing.Point(156, 199);
+            this.BTN_ZoomIN.Name = "BTN_ZoomIN";
+            this.BTN_ZoomIN.Size = new System.Drawing.Size(50, 50);
+            this.BTN_ZoomIN.TabIndex = 4;
+            this.BTN_ZoomIN.TabStop = false;
+            this.BTN_ZoomIN.UseVisualStyleBackColor = true;
+            this.BTN_ZoomIN.MouseDown += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomIN_MouseDown);
+            this.BTN_ZoomIN.MouseUp += new System.Windows.Forms.MouseEventHandler(this.BTN_ZoomIN_MouseUp);
+            // 
+            // PictBox
+            // 
+            this.PictBox.BackColor = System.Drawing.SystemColors.Window;
+            this.PictBox.BackgroundImage = global::LDCornici.Properties.Resources.squares;
+            this.PictBox.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.PictBox.Cursor = System.Windows.Forms.Cursors.SizeAll;
+            this.PictBox.InitialImage = null;
+            this.PictBox.Location = new System.Drawing.Point(218, 12);
+            this.PictBox.Name = "PictBox";
+            this.PictBox.Size = new System.Drawing.Size(554, 687);
+            this.PictBox.TabIndex = 0;
+            this.PictBox.TabStop = false;
+            this.PictBox.Paint += new System.Windows.Forms.PaintEventHandler(this.PictBox_Paint);
+            this.PictBox.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseDown);
+            this.PictBox.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseMove);
+            this.PictBox.MouseUp += new System.Windows.Forms.MouseEventHandler(this.PictBox_MouseUp);
+            // 
             // InserimentoCornice_Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -614,7 +635,6 @@
             this.GBX_Cornice.PerformLayout();
             this.GBX_Giocatore.ResumeLayout(false);
             this.GBX_Giocatore.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.PictBox)).EndInit();
             this.GBX_NomeGiocatore.ResumeLayout(false);
             this.GBX_NomeGiocatore.PerformLayout();
             this.groupBox1.ResumeLayout(false);
@@ -622,6 +642,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.NUD_PercentualeEsportazione)).EndInit();
             this.GBX_OpzioniBatch.ResumeLayout(false);
             this.GBX_OpzioniBatch.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.PictBox)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -666,6 +687,7 @@
         private System.Windows.Forms.TextBox TBX_AggiuntaNomeFile;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ComboBox CBX_FormatoEsportazioneBatch;
+        private System.Windows.Forms.Button BTN_Indietro;
     }
 }
 

@@ -683,6 +683,7 @@ namespace LDCornici
 
             BTN_Esporta.Visible = RDB_Singola.Checked;                
             BTN_Avanti.Visible = RDB_Cartella.Checked;
+            BTN_Indietro.Visible = RDB_Cartella.Checked;
             BTN_SalvaEAvanti.Visible = RDB_Cartella.Checked;
             GBX_OpzioniBatch.Enabled = RDB_Cartella.Checked;
         }
@@ -694,7 +695,7 @@ namespace LDCornici
 
         private void BTN_SalvaEAvanti_Click(object sender, EventArgs e)
         {
-            if (selectedGiocatore + 1 < elencoPathGiocatori.Length)
+            if (selectedGiocatore < elencoPathGiocatori.Length)
             {
                 if (TBX_AggiuntaNomeFile.Text.Length == 0)
                     MessageBox.Show("Nessun testo da aggiungere al nome del file esportato", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -739,16 +740,31 @@ namespace LDCornici
                 MessageBox.Show("Nessun file ancora da modificare", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        private void BTN_Indietro_Click(object sender, EventArgs e)
+        {
+            PrecedenteGiocatore();
+        }
+
         private void ProssimoGiocatore()
         {
-            if (selectedGiocatore + 1 < elencoPathGiocatori.Length)
+            if (elencoPathGiocatori.Length > 0)
             {
-                selectedGiocatore++;
+                if(selectedGiocatore == elencoPathGiocatori.Length -1)
+                    MessageBox.Show("Lista terminata, riparto dal primo elemento", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                selectedGiocatore = (selectedGiocatore + 1) % elencoPathGiocatori.Length;
                 loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
             }
-            else
-                MessageBox.Show("Nessun file ancora da modificare", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+
+        private void PrecedenteGiocatore()
+        {
+            if (elencoPathGiocatori.Length > 0)
+            {
+                selectedGiocatore = (selectedGiocatore == 0) ? elencoPathGiocatori.Length - 1 : selectedGiocatore - 1 ;
+
+                loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
+            }
+        }   
     }
 
     class ColorInstrument
