@@ -279,9 +279,9 @@ namespace LDCornici
             {
                 g.Transform = startMatrix.Clone();
                 //ruoto la matrice per scrivere in verticale
-                g.TranslateTransform((posizioneStatistiche.X + (dimStatistiche.Height / 2.0f)), posizioneStatistiche.Y );
+                g.TranslateTransform(posizioneStatistiche.X, posizioneStatistiche.Y );
                 g.RotateTransform(-90);
-                g.TranslateTransform(-(posizioneStatistiche.X + (dimStatistiche.Height / 2.0f)), -posizioneStatistiche.Y);
+                g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF p = new PointF(posizioneStatistiche.X - dimStatistiche.Width / 2.0f, posizioneStatistiche.Y);
                 g.DrawString(TBX_Statistiche.Text, fontStatistiche, new SolidBrush(coloreStatistiche), p);

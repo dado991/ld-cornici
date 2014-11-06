@@ -465,6 +465,7 @@
             this.LBL_FormatoEsportazione.Size = new System.Drawing.Size(65, 16);
             this.LBL_FormatoEsportazione.TabIndex = 4;
             this.LBL_FormatoEsportazione.Text = "Formato";
+            this.LBL_FormatoEsportazione.Visible = false;
             // 
             // CBX_FormatoEsportazioneBatch
             // 
@@ -480,6 +481,7 @@
             this.CBX_FormatoEsportazioneBatch.Size = new System.Drawing.Size(161, 24);
             this.CBX_FormatoEsportazioneBatch.TabIndex = 3;
             this.CBX_FormatoEsportazioneBatch.TabStop = false;
+            this.CBX_FormatoEsportazioneBatch.Visible = false;
             // 
             // RDB_Dopo
             // 
