@@ -178,7 +178,8 @@ namespace LDCornici
                 Giocatore.SetResolution(g.DpiX, g.DpiY);
 
                 //estraggo il nome del file
-                TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(path);
+                TBX_NomeGiocatore.Text = calculateNomeGiocatore(pathGiocatore);
+                TBX_Statistiche.Text = calculateStatistiche(pathGiocatore);
 
                 //imposto la posizione e lo zoom del giocatore per farlo stare perfettamente nel riquadro
                 resetPosizioneGiocatore();
@@ -232,8 +233,7 @@ namespace LDCornici
 
         private void paint(Graphics g, bool paintEvent, Size areaDisegno, Matrix startMatrix)
         {
-            g.Transform = startMatrix;
-            GraphicsState s = g.Save();            
+            g.Transform = startMatrix.Clone();
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
@@ -249,31 +249,42 @@ namespace LDCornici
             //se c'è uno sfondo la disegno
             if (Giocatore != null)
             {
-                Matrix m = g.Transform.Clone();
+                Matrix m = startMatrix.Clone();
                 m.Multiply(w2v);
 
                 g.Transform = m;
 
                 g.DrawImage(Giocatore, posizioneGiocatore);
-
-                g.Restore(s);
             }
 
             //se c'è una cornice la disegno
             if (Cornice != null)
             {
+                g.Transform = startMatrix.Clone();
                 g.ScaleTransform(Convert.ToSingle(ratioCornice), Convert.ToSingle(ratioCornice));
                 g.DrawImage(Cornice, new Point(0, 0));
-                g.Restore(s);
             }           
  
             //se devo scrivere il nome del giocatore
             if(CBX_NomeGiocatore.Checked)
             {
-                g.Transform = startMatrix;
+                g.Transform = startMatrix.Clone();
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF p = new PointF(posizioneNome.X - dimTxt.Width / 2.0f, posizioneNome.Y);
-                g.DrawString(TBX_NomeGiocatore.Text, fontNome, new SolidBrush(colorNome), p);
+                PointF p = new PointF(posizioneNome.X - dimNome.Width / 2.0f, posizioneNome.Y);
+                g.DrawString(TBX_NomeGiocatore.Text, fontNome, new SolidBrush(coloreNome), p);
+            }
+
+            //se devo scrivere le statistiche del giocatore
+            if(CBX_Statistiche.Checked)
+            {
+                g.Transform = startMatrix.Clone();
+                //ruoto la matrice per scrivere in verticale
+                g.TranslateTransform((posizioneStatistiche.X + (dimStatistiche.Height / 2.0f)), posizioneStatistiche.Y );
+                g.RotateTransform(-90);
+                g.TranslateTransform(-(posizioneStatistiche.X + (dimStatistiche.Height / 2.0f)), -posizioneStatistiche.Y);
+                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
+                PointF p = new PointF(posizioneStatistiche.X - dimStatistiche.Width / 2.0f, posizioneStatistiche.Y);
+                g.DrawString(TBX_Statistiche.Text, fontStatistiche, new SolidBrush(coloreStatistiche), p);
             }
         }
 
@@ -281,6 +292,8 @@ namespace LDCornici
 
         private void PictBox_MouseDown(object sender, MouseEventArgs e)
         {
+            Point p;
+            Rectangle r;
             switch (tipoSpostamento)
             {
                 case tipoMovimentoMouse.SpostaGiocatore:
@@ -290,8 +303,20 @@ namespace LDCornici
 
                 case tipoMovimentoMouse.SpostaNome:
                         //hit test del nome
-                        Point p = e.Location;
-                        Rectangle r = new Rectangle(new Point(Convert.ToInt32(posizioneNome.X - dimTxt.Width / 2.0f), Convert.ToInt32(posizioneNome.Y)), dimTxt.ToSize());
+                        p = e.Location;
+                        r = new Rectangle(new Point(Convert.ToInt32(posizioneNome.X - dimNome.Width / 2.0f), Convert.ToInt32(posizioneNome.Y)), dimNome.ToSize());
+                        if (r.Contains(p))
+                        {
+                            mouseDown = true;
+                            mousePosition = p;
+                        }
+                    break;
+
+                case tipoMovimentoMouse.SpostaStatistiche:
+                        //hit test delle statistiche
+                         p = e.Location;
+                        //dimensioni invertite perchè disegnato in verticale
+                        r = new Rectangle(new Point(Convert.ToInt32(posizioneStatistiche.X), Convert.ToInt32(posizioneStatistiche.Y - dimStatistiche.Width / 2.0f)), new Size(dimStatistiche.ToSize().Height, dimStatistiche.ToSize().Width));
                         if (r.Contains(p))
                         {
                             mouseDown = true;
@@ -323,22 +348,35 @@ namespace LDCornici
                             PictBox.Invalidate();
                         }
                     break;
+
                 case tipoMovimentoMouse.SpostaNome:
-                    if (mouseDown)
-                    {
-                        Point p = e.Location;
+                        if (mouseDown)
+                        {
+                            Point p = e.Location;
 
-                        posizioneNome.X += p.X - mousePosition.X;
-                        posizioneNome.Y += p.Y - mousePosition.Y;
+                            posizioneNome.X += p.X - mousePosition.X;
+                            posizioneNome.Y += p.Y - mousePosition.Y;
 
-                        mousePosition = p;
+                            mousePosition = p;
 
-                        PictBox.Invalidate();
-                    }
+                            PictBox.Invalidate();
+                        }
                     break;
-            }
 
-            
+                case tipoMovimentoMouse.SpostaStatistiche:
+                        if (mouseDown)
+                        {
+                            Point p = e.Location;
+
+                            posizioneStatistiche.X += p.X - mousePosition.X;
+                            posizioneStatistiche.Y += p.Y - mousePosition.Y;
+
+                            mousePosition = p;
+
+                            PictBox.Invalidate();
+                        }
+                    break;
+            }            
         }
 
         //GESTIONE PULSANTI ZOOM E ROTAZIONE
@@ -503,6 +541,11 @@ namespace LDCornici
                     sfd.OverwritePrompt = true;
                     sfd.Filter = "PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg|BMP (*.bmp)|*.bmp";
 
+                    string pathSalvataggio = CalcolaNomeFile(pathGiocatore, TBX_AggiuntaNomeFile.Text);
+
+                    sfd.FileName = Path.GetFileName(pathSalvataggio);
+                    sfd.InitialDirectory = Path.GetDirectoryName(pathSalvataggio);
+
                     if (sfd.ShowDialog() == DialogResult.OK)
                     {
                         switch (sfd.FilterIndex)
@@ -588,9 +631,9 @@ namespace LDCornici
         //GESTIONE NOME GICATORE
 
         private Font fontNome = new Font("Arial", 24);
-        private Color colorNome = Color.Black;
+        private Color coloreNome = Color.Black;
         private PointF posizioneNome = new PointF();
-        SizeF dimTxt = new SizeF();
+        SizeF dimNome = new SizeF();
 
         private void BTN_FontNome_Click(object sender, EventArgs e)
         {
@@ -618,16 +661,22 @@ namespace LDCornici
                         BTN_MoveNome.BackColor = SystemColors.Control;
                         tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
                     break;
+
+                case tipoMovimentoMouse.SpostaStatistiche:
+                        BTN_MoveNome.BackColor = Color.Lime;
+                        tipoSpostamento = tipoMovimentoMouse.SpostaNome;
+                        BTN_MoveStatistiche.BackColor = SystemColors.Control;
+                    break;
             }   
         }
 
         private void BTN_ColoreNome_Click(object sender, EventArgs e)
         {
             ColorDialog cd = new ColorDialog();
-            cd.Color = colorNome;
+            cd.Color = coloreNome;
             if(cd.ShowDialog() == DialogResult.OK)
             {
-                colorNome = cd.Color;
+                coloreNome = cd.Color;
                 BTN_ColoreNome.BackColor = cd.Color;
                 PictBox.Invalidate();
             }
@@ -639,7 +688,7 @@ namespace LDCornici
             if(RDB_NomeGiocatoreFile.Checked)
             {
                 if (Giocatore != null)
-                    TBX_NomeGiocatore.Text = Path.GetFileNameWithoutExtension(pathGiocatore);
+                    TBX_NomeGiocatore.Text = calculateNomeGiocatore(pathGiocatore);
                 else
                     TBX_NomeGiocatore.Text = "";
                 TBX_NomeGiocatore.ReadOnly = true;
@@ -660,12 +709,26 @@ namespace LDCornici
         private void resetPosizioneNome()
         {
             calcolaDimTesto();
-            posizioneNome = new Point(PictBox.Width / 2, (PictBox.Height - Convert.ToInt32(dimTxt.Height) * 2));
+            posizioneNome = new Point(PictBox.Width / 2, (PictBox.Height - Convert.ToInt32(dimNome.Height) * 2));
         }
 
         private void calcolaDimTesto()
         {
-            dimTxt = this.CreateGraphics().MeasureString(TBX_NomeGiocatore.Text, fontNome);
+            dimNome = this.CreateGraphics().MeasureString(TBX_NomeGiocatore.Text, fontNome);
+        }
+
+        private string calculateNomeGiocatore(string filename)
+        {
+            try
+            {
+                string s = Path.GetFileNameWithoutExtension(filename);
+                s = s.Remove(s.IndexOf("_"));
+                return s;
+            }
+            catch(Exception ex)
+            {
+                return "filename format ERROR";
+            }
         }
 
         private void TBX_NomeGiocatore_TextChanged(object sender, EventArgs e)
@@ -685,7 +748,12 @@ namespace LDCornici
             BTN_Avanti.Visible = RDB_Cartella.Checked;
             BTN_Indietro.Visible = RDB_Cartella.Checked;
             BTN_SalvaEAvanti.Visible = RDB_Cartella.Checked;
-            GBX_OpzioniBatch.Enabled = RDB_Cartella.Checked;
+            CBX_FormatoEsportazioneBatch.Visible = RDB_Cartella.Checked;
+            LBL_FormatoEsportazione.Visible = RDB_Cartella.Checked;
+
+            RDB_NonAggiungere.Enabled = RDB_Singola.Checked;
+            if (RDB_NonAggiungere.Checked && RDB_Cartella.Checked)
+                RDB_Prima.Checked = true;
         }
 
         private void BTN_Avanti_Click(object sender, EventArgs e)
@@ -702,22 +770,7 @@ namespace LDCornici
                 else
                 {
                     //path di salvataggio
-                    string pathSalvataggio = Path.GetDirectoryName(elencoPathGiocatori[selectedGiocatore]) + "\\";
-
-                    string aggiunta = TBX_AggiuntaNomeFile.Text;
-
-                    //tolgo i caratteri illegali dalla parte aggiunta dall'utente
-                    string regexSearch = new string(Path.GetInvalidFileNameChars()) + new string(Path.GetInvalidPathChars());
-                    Regex r = new Regex(string.Format("[{0}]", Regex.Escape(regexSearch)));
-                    aggiunta = r.Replace(aggiunta, "_");
-
-                    //aggiungo la parte del nome per riconoscere  file modificati
-                    if (RDB_Prima.Checked)
-                        pathSalvataggio += aggiunta + Path.GetFileNameWithoutExtension(elencoPathGiocatori[selectedGiocatore]);
-                    if (RDB_Dopo.Checked)
-                        pathSalvataggio += Path.GetFileNameWithoutExtension(elencoPathGiocatori[selectedGiocatore]) + aggiunta;
-
-
+                    string pathSalvataggio = CalcolaNomeFile(elencoPathGiocatori[selectedGiocatore], TBX_AggiuntaNomeFile.Text);
 
                     //salvo il file nel formato scelto
                     switch (CBX_FormatoEsportazioneBatch.SelectedIndex)
@@ -764,7 +817,143 @@ namespace LDCornici
 
                 loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
             }
-        }   
+        }
+
+        private string CalcolaNomeFile(string path, string aggiunta)
+        {
+            //path di salvataggio
+            string pathSalvataggio = Path.GetDirectoryName(path) + "\\";
+
+            string nomeFile = Path.GetFileNameWithoutExtension(path);
+
+            //tolgo i caratteri illegali dalla parte aggiunta dall'utente
+            string regexSearch = new string(Path.GetInvalidFileNameChars()) + new string(Path.GetInvalidPathChars());
+            Regex r = new Regex(string.Format("[{0}]", Regex.Escape(regexSearch)));
+            aggiunta = r.Replace(aggiunta, "_");
+
+            //inserisco prima
+            if (RDB_Prima.Checked)
+                return pathSalvataggio + aggiunta + nomeFile;
+
+            if (RDB_Dopo.Checked)
+                return pathSalvataggio + nomeFile + aggiunta;
+
+            return path;
+        }
+
+        //GESTIONE STATISTICHE GIOCATORE
+
+        private Font fontStatistiche = new Font("Arial", 12);
+        private Color coloreStatistiche = Color.Black;
+        private PointF posizioneStatistiche = new PointF();
+        SizeF dimStatistiche = new SizeF();
+
+        private void BTN_MoveStatistiche_Click(object sender, EventArgs e)
+        {
+            //ABILITA O DISABILITA LO SPOSTAMENTO DELLE STATISTICHE
+            switch (tipoSpostamento)
+            {
+                case tipoMovimentoMouse.SpostaGiocatore:
+                    BTN_MoveStatistiche.BackColor = Color.Lime;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaStatistiche;
+                    break;
+
+                case tipoMovimentoMouse.SpostaStatistiche:
+                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
+                    break;
+
+                case tipoMovimentoMouse.SpostaNome:
+                    BTN_MoveStatistiche.BackColor = Color.Lime;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaStatistiche;
+                    BTN_MoveNome.BackColor = SystemColors.Control;
+                    break;
+            }   
+        }
+
+        private void BTN_FontStatistiche_Click(object sender, EventArgs e)
+        {
+            FontDialog fd = new FontDialog();
+            fd.Font = fontStatistiche;
+            if (fd.ShowDialog() == DialogResult.OK)
+            {
+                fontStatistiche = fd.Font;
+                calcolaDimStatistiche();
+                PictBox.Invalidate();
+            }
+        }
+
+        private void BTN_ColoreStatistiche_Click(object sender, EventArgs e)
+        {
+            ColorDialog cd = new ColorDialog();
+            cd.Color = coloreStatistiche;
+            if (cd.ShowDialog() == DialogResult.OK)
+            {
+                coloreStatistiche = cd.Color;
+                BTN_ColoreStatistiche.BackColor = cd.Color;
+                PictBox.Invalidate();
+            }
+        }
+
+        private void calcolaDimStatistiche()
+        {
+            dimStatistiche = this.CreateGraphics().MeasureString(TBX_Statistiche.Text, fontStatistiche);
+        }
+
+        private void resetPosizioneStatistiche()
+        {
+            calcolaDimStatistiche();
+            posizioneStatistiche = new Point(Convert.ToInt32(dimStatistiche.Height), PictBox.Height / 2);
+        }
+        
+        private string calculateStatistiche(string pathGiocatore)
+        {
+            try
+            {
+                String data = Path.GetFileNameWithoutExtension(pathGiocatore);
+                String altezza_peso = Path.GetFileNameWithoutExtension(pathGiocatore);
+
+                //estraggo le statistiche
+                altezza_peso = altezza_peso.Substring(altezza_peso.IndexOf("_") + 1, altezza_peso.Length - altezza_peso.LastIndexOf("_"));
+                data = data.Substring(data.LastIndexOf("_") + 1);
+
+                return altezza_peso + " - " + data;
+            }
+            catch(Exception ex)
+            {
+                return "filename format ERROR";
+            }
+        }
+
+        private void TBX_Statistiche_TextChanged(object sender, EventArgs e)
+        {
+            calcolaDimStatistiche();
+            PictBox.Invalidate();
+        }
+
+        private void CBX_Statistiche_CheckedChanged(object sender, EventArgs e)
+        {
+            resetPosizioneStatistiche();
+            PictBox.Invalidate();
+        }
+
+        private void RDB_StatisticheFile_CheckedChanged(object sender, EventArgs e)
+        {
+            //selezionato le statistiche del giocatore in base al nome del file
+            if (RDB_StatisticheFile.Checked)
+            {
+                if (Giocatore != null)
+                    TBX_Statistiche.Text = calculateStatistiche(pathGiocatore);
+                else
+                    TBX_Statistiche.Text = "";
+                TBX_Statistiche.ReadOnly = true;
+            }
+            //selezionato le statistiche del giocatore personalizzate
+            if (RDB_StatistichePersonalizzate.Checked)
+            {
+                TBX_Statistiche.ReadOnly = false;
+            }
+        }
     }
 
     class ColorInstrument
@@ -788,6 +977,6 @@ namespace LDCornici
 
     enum tipoMovimentoMouse
     {
-        SpostaGiocatore, SpostaNome
+        SpostaGiocatore, SpostaNome, SpostaStatistiche
     }
 }
