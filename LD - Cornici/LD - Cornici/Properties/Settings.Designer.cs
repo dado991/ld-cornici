@@ -22,5 +22,149 @@ namespace LDCornici.Properties {
                 return defaultInstance;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float PosizioneNomeX {
+            get {
+                return ((float)(this["PosizioneNomeX"]));
+            }
+            set {
+                this["PosizioneNomeX"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float PosizioneNomeY {
+            get {
+                return ((float)(this["PosizioneNomeY"]));
+            }
+            set {
+                this["PosizioneNomeY"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float PosizioneStatisticheX {
+            get {
+                return ((float)(this["PosizioneStatisticheX"]));
+            }
+            set {
+                this["PosizioneStatisticheX"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float PosizioneStatisticheY {
+            get {
+                return ((float)(this["PosizioneStatisticheY"]));
+            }
+            set {
+                this["PosizioneStatisticheY"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Arial Narrow, 24pt")]
+        public global::System.Drawing.Font FontNome {
+            get {
+                return ((global::System.Drawing.Font)(this["FontNome"]));
+            }
+            set {
+                this["FontNome"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Arial Narrow, 12pt")]
+        public global::System.Drawing.Font FontStatistiche {
+            get {
+                return ((global::System.Drawing.Font)(this["FontStatistiche"]));
+            }
+            set {
+                this["FontStatistiche"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Black")]
+        public global::System.Drawing.Color ColoreNome {
+            get {
+                return ((global::System.Drawing.Color)(this["ColoreNome"]));
+            }
+            set {
+                this["ColoreNome"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Black")]
+        public global::System.Drawing.Color ColoreStatistiche {
+            get {
+                return ((global::System.Drawing.Color)(this["ColoreStatistiche"]));
+            }
+            set {
+                this["ColoreStatistiche"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("White")]
+        public global::System.Drawing.Color ColoreSfondo {
+            get {
+                return ((global::System.Drawing.Color)(this["ColoreSfondo"]));
+            }
+            set {
+                this["ColoreSfondo"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool PrimaConfigurazione {
+            get {
+                return ((bool)(this["PrimaConfigurazione"]));
+            }
+            set {
+                this["PrimaConfigurazione"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float PosizioneSquadraX {
+            get {
+                return ((float)(this["PosizioneSquadraX"]));
+            }
+            set {
+                this["PosizioneSquadraX"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float PosizioneSquadraY {
+            get {
+                return ((float)(this["PosizioneSquadraY"]));
+            }
+            set {
+                this["PosizioneSquadraY"] = value;
+            }
+        }
     }
 }

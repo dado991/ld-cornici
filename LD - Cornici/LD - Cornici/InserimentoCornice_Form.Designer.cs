@@ -47,6 +47,8 @@
             this.RDB_NomeGiocatoreFile = new System.Windows.Forms.RadioButton();
             this.CBX_NomeGiocatore = new System.Windows.Forms.CheckBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.LBL_FormatoEsportazione = new System.Windows.Forms.Label();
+            this.CBX_FormatoEsportazioneBatch = new System.Windows.Forms.ComboBox();
             this.BTN_Indietro = new System.Windows.Forms.Button();
             this.BTN_SalvaEAvanti = new System.Windows.Forms.Button();
             this.BTN_Avanti = new System.Windows.Forms.Button();
@@ -56,8 +58,7 @@
             this.NUD_PercentualeEsportazione = new System.Windows.Forms.NumericUpDown();
             this.BTN_Esporta = new System.Windows.Forms.Button();
             this.GBX_OpzioniNomeFile = new System.Windows.Forms.GroupBox();
-            this.LBL_FormatoEsportazione = new System.Windows.Forms.Label();
-            this.CBX_FormatoEsportazioneBatch = new System.Windows.Forms.ComboBox();
+            this.RDB_NonAggiungere = new System.Windows.Forms.RadioButton();
             this.RDB_Dopo = new System.Windows.Forms.RadioButton();
             this.RDB_Prima = new System.Windows.Forms.RadioButton();
             this.TBX_AggiuntaNomeFile = new System.Windows.Forms.TextBox();
@@ -77,7 +78,7 @@
             this.RDB_StatisticheFile = new System.Windows.Forms.RadioButton();
             this.CBX_Statistiche = new System.Windows.Forms.CheckBox();
             this.label3 = new System.Windows.Forms.Label();
-            this.RDB_NonAggiungere = new System.Windows.Forms.RadioButton();
+            this.TBX_Squadra = new System.Windows.Forms.TextBox();
             this.GBX_Cornice.SuspendLayout();
             this.GBX_Giocatore.SuspendLayout();
             this.GBX_NomeGiocatore.SuspendLayout();
@@ -292,6 +293,8 @@
             // CBX_NomeGiocatore
             // 
             this.CBX_NomeGiocatore.AutoSize = true;
+            this.CBX_NomeGiocatore.Checked = true;
+            this.CBX_NomeGiocatore.CheckState = System.Windows.Forms.CheckState.Checked;
             this.CBX_NomeGiocatore.Cursor = System.Windows.Forms.Cursors.Hand;
             this.CBX_NomeGiocatore.Location = new System.Drawing.Point(6, 19);
             this.CBX_NomeGiocatore.Name = "CBX_NomeGiocatore";
@@ -314,12 +317,39 @@
             this.groupBox1.Controls.Add(this.LBL_Altezza);
             this.groupBox1.Controls.Add(this.NUD_PercentualeEsportazione);
             this.groupBox1.Controls.Add(this.BTN_Esporta);
-            this.groupBox1.Location = new System.Drawing.Point(12, 537);
+            this.groupBox1.Location = new System.Drawing.Point(12, 561);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(244, 132);
             this.groupBox1.TabIndex = 12;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Esporta";
+            // 
+            // LBL_FormatoEsportazione
+            // 
+            this.LBL_FormatoEsportazione.AutoSize = true;
+            this.LBL_FormatoEsportazione.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.LBL_FormatoEsportazione.Location = new System.Drawing.Point(6, 56);
+            this.LBL_FormatoEsportazione.Name = "LBL_FormatoEsportazione";
+            this.LBL_FormatoEsportazione.Size = new System.Drawing.Size(65, 16);
+            this.LBL_FormatoEsportazione.TabIndex = 4;
+            this.LBL_FormatoEsportazione.Text = "Formato";
+            this.LBL_FormatoEsportazione.Visible = false;
+            // 
+            // CBX_FormatoEsportazioneBatch
+            // 
+            this.CBX_FormatoEsportazioneBatch.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.CBX_FormatoEsportazioneBatch.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.CBX_FormatoEsportazioneBatch.FormattingEnabled = true;
+            this.CBX_FormatoEsportazioneBatch.Items.AddRange(new object[] {
+            "png",
+            "jpeg",
+            "bmp"});
+            this.CBX_FormatoEsportazioneBatch.Location = new System.Drawing.Point(77, 53);
+            this.CBX_FormatoEsportazioneBatch.Name = "CBX_FormatoEsportazioneBatch";
+            this.CBX_FormatoEsportazioneBatch.Size = new System.Drawing.Size(161, 24);
+            this.CBX_FormatoEsportazioneBatch.TabIndex = 3;
+            this.CBX_FormatoEsportazioneBatch.TabStop = false;
+            this.CBX_FormatoEsportazioneBatch.Visible = false;
             // 
             // BTN_Indietro
             // 
@@ -449,39 +479,22 @@
             this.GBX_OpzioniNomeFile.Controls.Add(this.RDB_Dopo);
             this.GBX_OpzioniNomeFile.Controls.Add(this.RDB_Prima);
             this.GBX_OpzioniNomeFile.Controls.Add(this.TBX_AggiuntaNomeFile);
-            this.GBX_OpzioniNomeFile.Location = new System.Drawing.Point(12, 463);
+            this.GBX_OpzioniNomeFile.Location = new System.Drawing.Point(12, 487);
             this.GBX_OpzioniNomeFile.Name = "GBX_OpzioniNomeFile";
             this.GBX_OpzioniNomeFile.Size = new System.Drawing.Size(250, 68);
             this.GBX_OpzioniNomeFile.TabIndex = 13;
             this.GBX_OpzioniNomeFile.TabStop = false;
             this.GBX_OpzioniNomeFile.Text = "Opzioni Nome File";
             // 
-            // LBL_FormatoEsportazione
+            // RDB_NonAggiungere
             // 
-            this.LBL_FormatoEsportazione.AutoSize = true;
-            this.LBL_FormatoEsportazione.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.LBL_FormatoEsportazione.Location = new System.Drawing.Point(6, 56);
-            this.LBL_FormatoEsportazione.Name = "LBL_FormatoEsportazione";
-            this.LBL_FormatoEsportazione.Size = new System.Drawing.Size(65, 16);
-            this.LBL_FormatoEsportazione.TabIndex = 4;
-            this.LBL_FormatoEsportazione.Text = "Formato";
-            this.LBL_FormatoEsportazione.Visible = false;
-            // 
-            // CBX_FormatoEsportazioneBatch
-            // 
-            this.CBX_FormatoEsportazioneBatch.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.CBX_FormatoEsportazioneBatch.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CBX_FormatoEsportazioneBatch.FormattingEnabled = true;
-            this.CBX_FormatoEsportazioneBatch.Items.AddRange(new object[] {
-            "png",
-            "jpeg",
-            "bmp"});
-            this.CBX_FormatoEsportazioneBatch.Location = new System.Drawing.Point(77, 53);
-            this.CBX_FormatoEsportazioneBatch.Name = "CBX_FormatoEsportazioneBatch";
-            this.CBX_FormatoEsportazioneBatch.Size = new System.Drawing.Size(161, 24);
-            this.CBX_FormatoEsportazioneBatch.TabIndex = 3;
-            this.CBX_FormatoEsportazioneBatch.TabStop = false;
-            this.CBX_FormatoEsportazioneBatch.Visible = false;
+            this.RDB_NonAggiungere.AutoSize = true;
+            this.RDB_NonAggiungere.Location = new System.Drawing.Point(120, 19);
+            this.RDB_NonAggiungere.Name = "RDB_NonAggiungere";
+            this.RDB_NonAggiungere.Size = new System.Drawing.Size(102, 17);
+            this.RDB_NonAggiungere.TabIndex = 3;
+            this.RDB_NonAggiungere.Text = "Non Aggiungere";
+            this.RDB_NonAggiungere.UseVisualStyleBackColor = true;
             // 
             // RDB_Dopo
             // 
@@ -610,9 +623,9 @@
             this.PictBox.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.PictBox.Cursor = System.Windows.Forms.Cursors.SizeAll;
             this.PictBox.InitialImage = null;
-            this.PictBox.Location = new System.Drawing.Point(268, 12);
+            this.PictBox.Location = new System.Drawing.Point(278, 12);
             this.PictBox.Name = "PictBox";
-            this.PictBox.Size = new System.Drawing.Size(554, 657);
+            this.PictBox.Size = new System.Drawing.Size(554, 672);
             this.PictBox.TabIndex = 0;
             this.PictBox.TabStop = false;
             this.PictBox.Paint += new System.Windows.Forms.PaintEventHandler(this.PictBox_Paint);
@@ -622,6 +635,7 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.TBX_Squadra);
             this.groupBox2.Controls.Add(this.TBX_Statistiche);
             this.groupBox2.Controls.Add(this.BTN_ColoreStatistiche);
             this.groupBox2.Controls.Add(this.BTN_MoveStatistiche);
@@ -631,10 +645,10 @@
             this.groupBox2.Controls.Add(this.CBX_Statistiche);
             this.groupBox2.Location = new System.Drawing.Point(12, 336);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(200, 121);
+            this.groupBox2.Size = new System.Drawing.Size(200, 145);
             this.groupBox2.TabIndex = 14;
             this.groupBox2.TabStop = false;
-            this.groupBox2.Text = "Statistiche";
+            this.groupBox2.Text = "Statistiche e Squadra";
             // 
             // TBX_Statistiche
             // 
@@ -716,6 +730,8 @@
             // CBX_Statistiche
             // 
             this.CBX_Statistiche.AutoSize = true;
+            this.CBX_Statistiche.Checked = true;
+            this.CBX_Statistiche.CheckState = System.Windows.Forms.CheckState.Checked;
             this.CBX_Statistiche.Cursor = System.Windows.Forms.Cursors.Hand;
             this.CBX_Statistiche.Location = new System.Drawing.Point(6, 19);
             this.CBX_Statistiche.Name = "CBX_Statistiche";
@@ -729,27 +745,28 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(35, 193);
+            this.label3.BackColor = System.Drawing.Color.Transparent;
+            this.label3.Location = new System.Drawing.Point(4, 193);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(215, 13);
+            this.label3.Size = new System.Drawing.Size(273, 13);
             this.label3.TabIndex = 15;
-            this.label3.Text = "<Nome>_<Data Nascita>_<Peso e Altezza>";
+            this.label3.Text = "<Nome>_<Squadra>_<Data Nascita>_<Peso e Altezza>";
             // 
-            // RDB_NonAggiungere
+            // TBX_Squadra
             // 
-            this.RDB_NonAggiungere.AutoSize = true;
-            this.RDB_NonAggiungere.Location = new System.Drawing.Point(120, 19);
-            this.RDB_NonAggiungere.Name = "RDB_NonAggiungere";
-            this.RDB_NonAggiungere.Size = new System.Drawing.Size(102, 17);
-            this.RDB_NonAggiungere.TabIndex = 3;
-            this.RDB_NonAggiungere.Text = "Non Aggiungere";
-            this.RDB_NonAggiungere.UseVisualStyleBackColor = true;
+            this.TBX_Squadra.Location = new System.Drawing.Point(6, 117);
+            this.TBX_Squadra.Name = "TBX_Squadra";
+            this.TBX_Squadra.ReadOnly = true;
+            this.TBX_Squadra.Size = new System.Drawing.Size(132, 20);
+            this.TBX_Squadra.TabIndex = 16;
+            this.TBX_Squadra.TabStop = false;
+            this.TBX_Squadra.TextChanged += new System.EventHandler(this.TBX_Squadra_TextChanged);
             // 
             // InserimentoCornice_Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(834, 681);
+            this.ClientSize = new System.Drawing.Size(844, 696);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.GBX_OpzioniNomeFile);
@@ -842,6 +859,7 @@
         private System.Windows.Forms.CheckBox CBX_Statistiche;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.RadioButton RDB_NonAggiungere;
+        private System.Windows.Forms.TextBox TBX_Squadra;
     }
 }
 
