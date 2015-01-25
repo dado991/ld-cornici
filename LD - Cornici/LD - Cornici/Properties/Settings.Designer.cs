@@ -166,5 +166,17 @@ namespace LDCornici.Properties {
                 this["PosizioneSquadraY"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Arial Narrow, 12pt")]
+        public global::System.Drawing.Font FontSquadra {
+            get {
+                return ((global::System.Drawing.Font)(this["FontSquadra"]));
+            }
+            set {
+                this["FontSquadra"] = value;
+            }
+        }
     }
 }

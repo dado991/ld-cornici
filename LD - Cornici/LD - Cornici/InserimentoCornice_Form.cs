@@ -59,6 +59,7 @@ namespace LDCornici
             posizioneNome = new PointF(Properties.Settings.Default.PosizioneNomeX, Properties.Settings.Default.PosizioneNomeY);
             fontNome = Properties.Settings.Default.FontNome;
             fontStatistiche = Properties.Settings.Default.FontStatistiche;
+            fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
             if(Properties.Settings.Default.PrimaConfigurazione)
@@ -314,7 +315,7 @@ namespace LDCornici
                 g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF psq = new PointF(posizioneSquadra.X - dimSquadra.Width / 2.0f, posizioneSquadra.Y);
-                g.DrawString(TBX_Squadra.Text, fontStatistiche, new SolidBrush(coloreStatistiche), psq);
+                g.DrawString(TBX_Squadra.Text, fontSquadra, new SolidBrush(coloreStatistiche), psq);
             }
         }
 
@@ -761,15 +762,22 @@ namespace LDCornici
 
         private void BTN_FontNome_Click(object sender, EventArgs e)
         {
-            FontDialog fd = new FontDialog();
-            fd.Font = fontNome;
-            if(fd.ShowDialog() == DialogResult.OK)
+            try
             {
-                fontNome = fd.Font;
-                calcolaDimTesto();
-                PictBox.Invalidate();
-                Properties.Settings.Default.FontNome = fontNome;
-                Properties.Settings.Default.Save();
+                FontDialog fd = new FontDialog();
+                fd.Font = fontNome;
+                if (fd.ShowDialog() == DialogResult.OK)
+                {
+                    fontNome = fd.Font;
+                    calcolaDimTesto();
+                    PictBox.Invalidate();
+                    Properties.Settings.Default.FontNome = fontNome;
+                    Properties.Settings.Default.Save();
+                }
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -980,6 +988,7 @@ namespace LDCornici
         //GESTIONE STATISTICHE GIOCATORE
 
         private Font fontStatistiche = new Font("Arial", 12);
+        private Font fontSquadra = new Font("Arial", 12);
         private Color coloreStatistiche = Color.Black;
         private PointF posizioneStatistiche = new PointF();
         private PointF posizioneSquadra = new PointF();
@@ -1016,15 +1025,43 @@ namespace LDCornici
 
         private void BTN_FontStatistiche_Click(object sender, EventArgs e)
         {
-            FontDialog fd = new FontDialog();
-            fd.Font = fontStatistiche;
-            if (fd.ShowDialog() == DialogResult.OK)
+            try
             {
-                fontStatistiche = fd.Font;
-                calcolaDimStatistiche();
-                PictBox.Invalidate();
-                Properties.Settings.Default.FontStatistiche = fontStatistiche;
-                Properties.Settings.Default.Save();
+                FontDialog fd = new FontDialog();
+                fd.Font = fontStatistiche;
+                if (fd.ShowDialog() == DialogResult.OK)
+                {
+                    fontStatistiche = fd.Font;
+                    calcolaDimStatistiche();
+                    PictBox.Invalidate();
+                    Properties.Settings.Default.FontStatistiche = fontStatistiche;
+                    Properties.Settings.Default.Save();
+                }
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        
+        private void BTN_FontSquadra_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FontDialog fd = new FontDialog();
+                fd.Font = fontSquadra;
+                if (fd.ShowDialog() == DialogResult.OK)
+                {
+                    fontSquadra = fd.Font;
+                    calcolaDimStatistiche();
+                    PictBox.Invalidate();
+                    Properties.Settings.Default.FontSquadra = fontSquadra;
+                    Properties.Settings.Default.Save();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1045,7 +1082,7 @@ namespace LDCornici
         private void calcolaDimStatistiche()
         {
             dimStatistiche = this.CreateGraphics().MeasureString(TBX_Statistiche.Text, fontStatistiche);
-            dimSquadra = this.CreateGraphics().MeasureString(TBX_Squadra.Text, fontStatistiche);
+            dimSquadra = this.CreateGraphics().MeasureString(TBX_Squadra.Text, fontSquadra);
         }
 
         private void resetPosizioneStatistiche()
@@ -1070,16 +1107,16 @@ namespace LDCornici
         {
             try
             {
-                String data = Path.GetFileNameWithoutExtension(pathGiocatore);
                 String altezza_peso = Path.GetFileNameWithoutExtension(pathGiocatore);
-                altezza_peso = altezza_peso.Substring(altezza_peso.IndexOf('_') + 1);
+                String data = Path.GetFileNameWithoutExtension(pathGiocatore);
+                data = data.Substring(data.IndexOf('_') + 1);
 
 
                 //estraggo le statistiche
-                altezza_peso = altezza_peso.Substring(altezza_peso.IndexOf("_") + 1, altezza_peso.Length - altezza_peso.LastIndexOf("_"));
-                data = data.Substring(data.LastIndexOf("_") + 1);
+                data = data.Substring(data.IndexOf("_") + 1, data.Length - data.LastIndexOf("_"));
+                altezza_peso = altezza_peso.Substring(altezza_peso.LastIndexOf("_") + 1);
 
-                return altezza_peso + " - " + data;
+                return data + " - " + altezza_peso;
             }
             catch(Exception ex)
             {
