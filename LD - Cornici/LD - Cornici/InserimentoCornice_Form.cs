@@ -53,12 +53,20 @@ namespace LDCornici
             tp.SetToolTip(NUD_PercentualeEsportazione, "Specifica la dimensione di esportazione in percentuale sulla dimensione della cornice di partenza");
             tp.SetToolTip(BTN_Avanti, "Passa alla prossima foto senza salvare");
             tp.SetToolTip(BTN_SalvaEAvanti, "Salva la foto corrente e passa alla successiva");
+            tp.SetToolTip(TBX_Peso, "Peso del giocatore");
+            tp.SetToolTip(TBX_Altezza, "Altezza del giocatore");
+            tp.SetToolTip(TBX_Squadra, "Squadra del giocatore");
+            tp.SetToolTip(TBX_DataNascita, "Data di nascita del giocatore");
 
-            posizioneStatistiche = new PointF(Properties.Settings.Default.PosizioneStatisticheX, Properties.Settings.Default.PosizioneStatisticheY);
+            posizioneDataNascita = new PointF(Properties.Settings.Default.PosizioneDataNascitaX, Properties.Settings.Default.PosizioneDataNascitaY);
+            posizionePeso = new PointF(Properties.Settings.Default.PosizionePesoX, Properties.Settings.Default.PosizionePesoY);
+            posizioneAltezza = new PointF(Properties.Settings.Default.PosizioneAltezzaX, Properties.Settings.Default.PosizioneAltezzaY);
             posizioneSquadra = new PointF(Properties.Settings.Default.PosizioneSquadraX, Properties.Settings.Default.PosizioneSquadraY);
             posizioneNome = new PointF(Properties.Settings.Default.PosizioneNomeX, Properties.Settings.Default.PosizioneNomeY);
             fontNome = Properties.Settings.Default.FontNome;
             fontStatistiche = Properties.Settings.Default.FontStatistiche;
+            fontPeso = Properties.Settings.Default.FontPeso;
+            fontAltezza = Properties.Settings.Default.FontAltezza;
             fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
@@ -197,7 +205,9 @@ namespace LDCornici
 
                 //estraggo il nome del file
                 TBX_NomeGiocatore.Text = calculateNomeGiocatore(pathGiocatore);
-                TBX_Statistiche.Text = calculateStatistiche(pathGiocatore);
+                TBX_Altezza.Text = calculateAltezza(pathGiocatore);
+                TBX_Peso.Text = calculatePeso(pathGiocatore);
+                TBX_DataNascita.Text = calculateDataNascita(pathGiocatore);
                 TBX_Squadra.Text = calculateSquadra(pathGiocatore);
 
                 //imposto la posizione e lo zoom del giocatore per farlo stare perfettamente nel riquadro
@@ -296,26 +306,35 @@ namespace LDCornici
             //se devo scrivere le statistiche del giocatore
             if(CBX_Statistiche.Checked)
             {
-                //STATISTICHE
-
+                //DATA DI NASCITA
                 g.Transform = startMatrix.Clone();
                 //ruoto la matrice per scrivere in verticale
-                g.TranslateTransform(posizioneStatistiche.X, posizioneStatistiche.Y );
-                g.RotateTransform(-90);
-                g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
+                //g.TranslateTransform(posizioneStatistiche.X, posizioneStatistiche.Y );
+                //g.RotateTransform(-90);
+                //g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF pst = new PointF(posizioneStatistiche.X - dimStatistiche.Width / 2.0f, posizioneStatistiche.Y);
-                g.DrawString(TBX_Statistiche.Text, fontStatistiche, new SolidBrush(coloreStatistiche), pst);
+                PointF pst = new PointF(posizioneDataNascita.X - dimDataNascita.Width / 2.0f, posizioneDataNascita.Y);
+                g.DrawString(TBX_DataNascita.Text, fontStatistiche, new SolidBrush(coloreStatistiche), pst);
 
                 //SQUADRA
                 g.Transform = startMatrix.Clone();
                 //ruoto la matrice per scrivere in verticale
-                g.TranslateTransform(posizioneSquadra.X, posizioneSquadra.Y);
-                g.RotateTransform(-90);
-                g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
+                //g.TranslateTransform(posizioneSquadra.X, posizioneSquadra.Y);
+                //g.RotateTransform(-90);
+                //g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF psq = new PointF(posizioneSquadra.X - dimSquadra.Width / 2.0f, posizioneSquadra.Y);
                 g.DrawString(TBX_Squadra.Text, fontSquadra, new SolidBrush(coloreStatistiche), psq);
+
+                //PESO
+                g.Transform = startMatrix.Clone();          
+                PointF pps = new PointF(posizionePeso.X - dimPeso.Width / 2.0f, posizionePeso.Y);
+                g.DrawString(TBX_Peso.Text, fontPeso, new SolidBrush(coloreStatistiche), pps);
+
+                //ALTEZZA
+                g.Transform = startMatrix.Clone();           
+                PointF pal = new PointF(posizioneAltezza.X - dimAltezza.Width / 2.0f, posizioneAltezza.Y);
+                g.DrawString(TBX_Altezza.Text, fontAltezza, new SolidBrush(coloreStatistiche), pal);
             }
         }
 
@@ -343,55 +362,67 @@ namespace LDCornici
                         }
                     break;
 
-                case tipoMovimentoMouse.SpostaStatistiche:
-                        //hit test delle statistiche
-                         p = e.Location;
-                        //dimensioni invertite perchè disegnato in verticale
-                        r = new Rectangle(new Point(Convert.ToInt32(posizioneStatistiche.X), Convert.ToInt32(posizioneStatistiche.Y - dimStatistiche.Width / 2.0f)), new Size(dimStatistiche.ToSize().Height, dimStatistiche.ToSize().Width));
-                        if (r.Contains(p))
-                        {
-                            tipoSpostamento = tipoMovimentoMouse.SpostaStatistiche;
-                            mouseDown = true;
-                            mousePosition = p;
-                        }
-                        else
-                        {
-                            //hit test della squadra
-                            //dimensioni invertite perchè disegnato in verticale
-                            r = new Rectangle(new Point(Convert.ToInt32(posizioneSquadra.X), Convert.ToInt32(posizioneSquadra.Y - dimSquadra.Width / 2.0f)), new Size(dimSquadra.ToSize().Height, dimSquadra.ToSize().Width));
-                            if (r.Contains(p))
-                            {
-                                tipoSpostamento = tipoMovimentoMouse.SpostaSquadra;
-                                mouseDown = true;
-                                mousePosition = p;
-                            }
-                        }
+                case tipoMovimentoMouse.SpostaDataNascita:
+                        HitTest_CampiStatistiche(e, out p, out r);
                     break;
 
                 case tipoMovimentoMouse.SpostaSquadra:
-                    //hit test delle statistiche
-                    p = e.Location;
-                    //dimensioni invertite perchè disegnato in verticale
-                    r = new Rectangle(new Point(Convert.ToInt32(posizioneStatistiche.X), Convert.ToInt32(posizioneStatistiche.Y - dimStatistiche.Width / 2.0f)), new Size(dimStatistiche.ToSize().Height, dimStatistiche.ToSize().Width));
+                        HitTest_CampiStatistiche(e, out p, out r);
+                    break;
+
+                case tipoMovimentoMouse.SpostaAltezza:
+                    HitTest_CampiStatistiche(e, out p, out r);
+                    break;
+
+                case tipoMovimentoMouse.SpostaPeso:
+                    HitTest_CampiStatistiche(e, out p, out r);
+                    break;
+            }
+        }
+
+        private void HitTest_CampiStatistiche(MouseEventArgs e, out Point p, out Rectangle r)
+        {
+            //hit test delle statistiche
+            p = e.Location;
+            r = new Rectangle(new Point(Convert.ToInt32(posizioneDataNascita.X - dimDataNascita.Width / 2.0f), Convert.ToInt32(posizioneDataNascita.Y)), new Size(dimDataNascita.ToSize().Width, dimDataNascita.ToSize().Height));
+            if (r.Contains(p))
+            {
+                tipoSpostamento = tipoMovimentoMouse.SpostaDataNascita;
+                mouseDown = true;
+                mousePosition = p;
+            }
+            else
+            {
+                //hit test della squadra
+                r = new Rectangle(new Point(Convert.ToInt32(posizioneSquadra.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizioneSquadra.Y)), new Size(dimSquadra.ToSize().Width, dimSquadra.ToSize().Height));
+                if (r.Contains(p))
+                {
+                    tipoSpostamento = tipoMovimentoMouse.SpostaSquadra;
+                    mouseDown = true;
+                    mousePosition = p;
+                }
+                else
+                {
+                    //hit test del peso
+                    r = new Rectangle(new Point(Convert.ToInt32(posizionePeso.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizionePeso.Y)), new Size(dimPeso.ToSize().Width, dimPeso.ToSize().Height));
                     if (r.Contains(p))
                     {
-                        tipoSpostamento = tipoMovimentoMouse.SpostaStatistiche;
+                        tipoSpostamento = tipoMovimentoMouse.SpostaPeso;
                         mouseDown = true;
                         mousePosition = p;
                     }
                     else
                     {
-                        //hit test della squadra
-                        //dimensioni invertite perchè disegnato in verticale
-                        r = new Rectangle(new Point(Convert.ToInt32(posizioneSquadra.X), Convert.ToInt32(posizioneSquadra.Y - dimSquadra.Width / 2.0f)), new Size(dimSquadra.ToSize().Height, dimSquadra.ToSize().Width));
+                        //hit test dell'altezza
+                        r = new Rectangle(new Point(Convert.ToInt32(posizioneAltezza.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizioneAltezza.Y)), new Size(dimAltezza.ToSize().Width, dimAltezza.ToSize().Height));
                         if (r.Contains(p))
                         {
-                            tipoSpostamento = tipoMovimentoMouse.SpostaSquadra;
+                            tipoSpostamento = tipoMovimentoMouse.SpostaAltezza;
                             mouseDown = true;
                             mousePosition = p;
                         }
                     }
-                    break;
+                }
             }
         }
 
@@ -411,11 +442,11 @@ namespace LDCornici
                     }
                     break;
 
-                case tipoMovimentoMouse.SpostaStatistiche:
+                case tipoMovimentoMouse.SpostaDataNascita:
                     if (mouseDown)
                     {
-                        Properties.Settings.Default.PosizioneStatisticheX = posizioneStatistiche.X;
-                        Properties.Settings.Default.PosizioneStatisticheY = posizioneStatistiche.Y;
+                        Properties.Settings.Default.PosizioneDataNascitaX = posizioneDataNascita.X;
+                        Properties.Settings.Default.PosizioneDataNascitaY = posizioneDataNascita.Y;
                         Properties.Settings.Default.Save();
                     }
                     break;
@@ -425,6 +456,24 @@ namespace LDCornici
                     {
                         Properties.Settings.Default.PosizioneSquadraX = posizioneSquadra.X;
                         Properties.Settings.Default.PosizioneSquadraY = posizioneSquadra.Y;
+                        Properties.Settings.Default.Save();
+                    }
+                    break;
+
+                case tipoMovimentoMouse.SpostaAltezza:
+                    if (mouseDown)
+                    {
+                        Properties.Settings.Default.PosizioneAltezzaX = posizioneAltezza.X;
+                        Properties.Settings.Default.PosizioneAltezzaY = posizioneAltezza.Y;
+                        Properties.Settings.Default.Save();
+                    }
+                    break;
+
+                case tipoMovimentoMouse.SpostaPeso:
+                    if (mouseDown)
+                    {
+                        Properties.Settings.Default.PosizionePesoX = posizionePeso.X;
+                        Properties.Settings.Default.PosizionePesoY = posizionePeso.Y;
                         Properties.Settings.Default.Save();
                     }
                     break;
@@ -465,13 +514,13 @@ namespace LDCornici
                         }
                     break;
 
-                case tipoMovimentoMouse.SpostaStatistiche:
+                case tipoMovimentoMouse.SpostaDataNascita:
                         if (mouseDown)
                         {
                             Point p = e.Location;
 
-                            posizioneStatistiche.X += p.X - mousePosition.X;
-                            posizioneStatistiche.Y += p.Y - mousePosition.Y;
+                            posizioneDataNascita.X += p.X - mousePosition.X;
+                            posizioneDataNascita.Y += p.Y - mousePosition.Y;
 
                             mousePosition = p;
 
@@ -480,12 +529,40 @@ namespace LDCornici
                     break;
 
                 case tipoMovimentoMouse.SpostaSquadra:
+                        if (mouseDown)
+                        {
+                            Point p = e.Location;
+
+                            posizioneSquadra.X += p.X - mousePosition.X;
+                            posizioneSquadra.Y += p.Y - mousePosition.Y;
+
+                            mousePosition = p;
+
+                            PictBox.Invalidate();
+                        }
+                    break;
+
+                case tipoMovimentoMouse.SpostaPeso:
                     if (mouseDown)
                     {
                         Point p = e.Location;
 
-                        posizioneSquadra.X += p.X - mousePosition.X;
-                        posizioneSquadra.Y += p.Y - mousePosition.Y;
+                        posizionePeso.X += p.X - mousePosition.X;
+                        posizionePeso.Y += p.Y - mousePosition.Y;
+
+                        mousePosition = p;
+
+                        PictBox.Invalidate();
+                    }
+                    break;
+
+                case tipoMovimentoMouse.SpostaAltezza:
+                    if (mouseDown)
+                    {
+                        Point p = e.Location;
+
+                        posizioneAltezza.X += p.X - mousePosition.X;
+                        posizioneAltezza.Y += p.Y - mousePosition.Y;
 
                         mousePosition = p;
 
@@ -636,8 +713,10 @@ namespace LDCornici
             if(Giocatore != null)
                 resetPosizioneGiocatore();
             resetPosizioneNome();
-            resetPosizioneStatistiche();
+            resetPosizioneDataNascita();
             resetPosizioneSquadra();
+            resetPosizioneAltezza();
+            resetPosizionePeso();
         }
 
         private void resetPosizioneGiocatore()
@@ -796,7 +875,7 @@ namespace LDCornici
                         tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
                     break;
 
-                case tipoMovimentoMouse.SpostaStatistiche:
+                case tipoMovimentoMouse.SpostaDataNascita:
                         BTN_MoveNome.BackColor = Color.Lime;
                         tipoSpostamento = tipoMovimentoMouse.SpostaNome;
                         BTN_MoveStatistiche.BackColor = SystemColors.Control;
@@ -806,6 +885,18 @@ namespace LDCornici
                         BTN_MoveNome.BackColor = Color.Lime;
                         tipoSpostamento = tipoMovimentoMouse.SpostaNome;
                         BTN_MoveStatistiche.BackColor = SystemColors.Control;
+                    break;
+
+                case tipoMovimentoMouse.SpostaAltezza:
+                    BTN_MoveNome.BackColor = Color.Lime;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaNome;
+                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
+                    break;
+
+                case tipoMovimentoMouse.SpostaPeso:
+                    BTN_MoveNome.BackColor = Color.Lime;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaNome;
+                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
                     break;
             }   
         }
@@ -869,7 +960,7 @@ namespace LDCornici
                 s = s.Remove(s.IndexOf("_"));
                 return s;
             }
-            catch(Exception ex)
+            catch
             {
                 return "filename format ERROR";
             }
@@ -988,12 +1079,18 @@ namespace LDCornici
         //GESTIONE STATISTICHE GIOCATORE
 
         private Font fontStatistiche = new Font("Arial", 12);
+        private Font fontPeso = new Font("Arial", 12);
+        private Font fontAltezza = new Font("Arial", 12);
         private Font fontSquadra = new Font("Arial", 12);
         private Color coloreStatistiche = Color.Black;
-        private PointF posizioneStatistiche = new PointF();
+        private PointF posizioneDataNascita = new PointF();
+        private PointF posizioneAltezza = new PointF();
+        private PointF posizionePeso = new PointF();
         private PointF posizioneSquadra = new PointF();
-        private SizeF dimStatistiche = new SizeF();
+        private SizeF dimDataNascita = new SizeF();
         private SizeF dimSquadra = new SizeF();
+        private SizeF dimPeso = new SizeF();
+        private SizeF dimAltezza = new SizeF();
 
         private void BTN_MoveStatistiche_Click(object sender, EventArgs e)
         {
@@ -1002,10 +1099,20 @@ namespace LDCornici
             {
                 case tipoMovimentoMouse.SpostaGiocatore:
                     BTN_MoveStatistiche.BackColor = Color.Lime;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaStatistiche;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaDataNascita;
                     break;
 
-                case tipoMovimentoMouse.SpostaStatistiche:
+                case tipoMovimentoMouse.SpostaDataNascita:
+                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
+                    break;
+
+                case tipoMovimentoMouse.SpostaPeso:
+                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
+                    break;
+
+                case tipoMovimentoMouse.SpostaAltezza:
                     BTN_MoveStatistiche.BackColor = SystemColors.Control;
                     tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
                     break;
@@ -1017,7 +1124,7 @@ namespace LDCornici
 
                 case tipoMovimentoMouse.SpostaNome:
                     BTN_MoveStatistiche.BackColor = Color.Lime;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaStatistiche;
+                    tipoSpostamento = tipoMovimentoMouse.SpostaDataNascita;
                     BTN_MoveNome.BackColor = SystemColors.Control;
                     break;
             }   
@@ -1043,7 +1150,49 @@ namespace LDCornici
                 MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        
+
+        private void BTN_Peso_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FontDialog fd = new FontDialog();
+                fd.Font = fontPeso;
+                if (fd.ShowDialog() == DialogResult.OK)
+                {
+                    fontPeso = fd.Font;
+                    calcolaDimStatistiche();
+                    PictBox.Invalidate();
+                    Properties.Settings.Default.FontPeso = fontPeso;
+                    Properties.Settings.Default.Save();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void BTN_Altezza_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FontDialog fd = new FontDialog();
+                fd.Font = fontAltezza;
+                if (fd.ShowDialog() == DialogResult.OK)
+                {
+                    fontAltezza = fd.Font;
+                    calcolaDimStatistiche();
+                    PictBox.Invalidate();
+                    Properties.Settings.Default.FontAltezza = fontAltezza;
+                    Properties.Settings.Default.Save();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void BTN_FontSquadra_Click(object sender, EventArgs e)
         {
             try
@@ -1081,44 +1230,57 @@ namespace LDCornici
 
         private void calcolaDimStatistiche()
         {
-            dimStatistiche = this.CreateGraphics().MeasureString(TBX_Statistiche.Text, fontStatistiche);
+            dimDataNascita = this.CreateGraphics().MeasureString(TBX_DataNascita.Text, fontStatistiche);
+            dimPeso = this.CreateGraphics().MeasureString(TBX_Peso.Text, fontPeso);
+            dimAltezza = this.CreateGraphics().MeasureString(TBX_Altezza.Text, fontAltezza);
             dimSquadra = this.CreateGraphics().MeasureString(TBX_Squadra.Text, fontSquadra);
         }
 
-        private void resetPosizioneStatistiche()
+        private void resetPosizioneDataNascita()
         {
             calcolaDimStatistiche();
-            posizioneStatistiche = new Point(Convert.ToInt32(dimStatistiche.Height) * 2, PictBox.Height / 2);
-            Properties.Settings.Default.PosizioneStatisticheX = posizioneStatistiche.X;
-            Properties.Settings.Default.PosizioneStatisticheY = posizioneStatistiche.Y;
+            posizioneDataNascita = new Point(10 + Convert.ToInt32(dimDataNascita.Width / 2.0f), PictBox.Height / 2);
+            Properties.Settings.Default.PosizioneDataNascitaX = posizioneDataNascita.X;
+            Properties.Settings.Default.PosizioneDataNascitaY = posizioneDataNascita.Y;
             Properties.Settings.Default.Save();
         }
 
         private void resetPosizioneSquadra()
         {
             calcolaDimStatistiche();
-            posizioneSquadra = new Point(Convert.ToInt32(dimSquadra.Height), PictBox.Height / 2);
+            posizioneSquadra = new Point(10 + Convert.ToInt32(dimSquadra.Width / 2.0f), PictBox.Height / 2);
             Properties.Settings.Default.PosizioneSquadraX = posizioneSquadra.X;
             Properties.Settings.Default.PosizioneSquadraY = posizioneSquadra.Y;
             Properties.Settings.Default.Save();
         }
-        
-        private string calculateStatistiche(string pathGiocatore)
+
+        private void resetPosizionePeso()
+        {
+            calcolaDimStatistiche();
+            posizionePeso = new Point(10 + Convert.ToInt32(dimPeso.Width / 2.0f), PictBox.Height / 2);
+            Properties.Settings.Default.PosizionePesoX = posizionePeso.X;
+            Properties.Settings.Default.PosizionePesoY = posizionePeso.Y;
+            Properties.Settings.Default.Save();
+        }
+
+        private void resetPosizioneAltezza()
+        {
+            calcolaDimStatistiche();
+            posizioneAltezza = new Point(10 + Convert.ToInt32(dimAltezza.Width / 2.0f), PictBox.Height / 2);
+            Properties.Settings.Default.PosizioneAltezzaX = posizioneAltezza.X;
+            Properties.Settings.Default.PosizioneAltezzaY = posizioneAltezza.Y;
+            Properties.Settings.Default.Save();
+        }
+
+        private string calculateDataNascita(string pathGiocatore)
         {
             try
             {
-                String altezza_peso = Path.GetFileNameWithoutExtension(pathGiocatore);
-                String data = Path.GetFileNameWithoutExtension(pathGiocatore);
-                data = data.Substring(data.IndexOf('_') + 1);
-
-
-                //estraggo le statistiche
-                data = data.Substring(data.IndexOf("_") + 1, data.Length - data.LastIndexOf("_"));
-                altezza_peso = altezza_peso.Substring(altezza_peso.LastIndexOf("_") + 1);
-
-                return data + " - " + altezza_peso;
+                String[] componenti = pathGiocatore.Split('_');
+               
+                return componenti[2];
             }
-            catch(Exception ex)
+            catch
             {
                 return "filename format ERROR";
             }
@@ -1128,15 +1290,39 @@ namespace LDCornici
         {
             try
             {
-                String squadra = Path.GetFileNameWithoutExtension(pathGiocatore);
+                String[] componenti = pathGiocatore.Split('_');
 
-                //estraggo la squadra
-                squadra = squadra.Substring(squadra.IndexOf('_') + 1);
-                squadra = squadra.Substring(0, squadra.IndexOf('_'));
-                
-                return squadra;
+                return componenti[1];
             }
-            catch (Exception ex)
+            catch
+            {
+                return "filename format ERROR";
+            }
+        }
+
+        private string calculatePeso(string pathGiocatore)
+        {
+            try
+            {
+                String[] componenti = pathGiocatore.Split('_');
+
+                return componenti[3];
+            }
+            catch
+            {
+                return "filename format ERROR";
+            }
+        }
+
+        private string calculateAltezza(string pathGiocatore)
+        {
+            try
+            {
+                String[] componenti = pathGiocatore.Split('_');
+
+                return componenti[4].Substring(0,componenti[4].LastIndexOf('.'));
+            }
+            catch
             {
                 return "filename format ERROR";
             }
@@ -1160,26 +1346,46 @@ namespace LDCornici
             {
                 if (Giocatore != null)
                 {
-                    TBX_Statistiche.Text = calculateStatistiche(pathGiocatore);
+                    TBX_Altezza.Text = calculateAltezza(pathGiocatore);
+                    TBX_Peso.Text = calculatePeso(pathGiocatore);
+                    TBX_DataNascita.Text = calculateDataNascita(pathGiocatore);
                     TBX_Squadra.Text = calculateSquadra(pathGiocatore);
                 }
                 else
                 {
-                    TBX_Statistiche.Text = "";
+                    TBX_Altezza.Text = "";
+                    TBX_Peso.Text = "";
+                    TBX_DataNascita.Text = "";
                     TBX_Squadra.Text = "";
                 }
-                TBX_Statistiche.ReadOnly = true;
+                TBX_Altezza.ReadOnly = true;
+                TBX_Peso.ReadOnly = true;
+                TBX_DataNascita.ReadOnly = true;
                 TBX_Squadra.ReadOnly = true;
             }
             //selezionato le statistiche del giocatore personalizzate
             if (RDB_StatistichePersonalizzate.Checked)
             {
-                TBX_Statistiche.ReadOnly = false;
+                TBX_DataNascita.ReadOnly = false;
                 TBX_Squadra.ReadOnly = false;
+                TBX_Altezza.ReadOnly = false;
+                TBX_Peso.ReadOnly = false;
             }
         }
 
         private void TBX_Squadra_TextChanged(object sender, EventArgs e)
+        {
+            calcolaDimStatistiche();
+            PictBox.Invalidate();
+        }
+
+        private void TBX_Peso_TextChanged(object sender, EventArgs e)
+        {
+            calcolaDimStatistiche();
+            PictBox.Invalidate();
+        }
+
+        private void TBX_Altezza_TextChanged(object sender, EventArgs e)
         {
             calcolaDimStatistiche();
             PictBox.Invalidate();
@@ -1207,6 +1413,6 @@ namespace LDCornici
 
     enum tipoMovimentoMouse
     {
-        SpostaGiocatore, SpostaNome, SpostaStatistiche, SpostaSquadra
+        SpostaGiocatore, SpostaNome, SpostaDataNascita, SpostaSquadra, SpostaPeso, SpostaAltezza
     }
 }

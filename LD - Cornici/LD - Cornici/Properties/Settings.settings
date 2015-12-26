@@ -8,10 +8,10 @@
     <Setting Name="PosizioneNomeY" Type="System.Single" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
-    <Setting Name="PosizioneStatisticheX" Type="System.Single" Scope="User">
+    <Setting Name="PosizioneDataNascitaX" Type="System.Single" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
-    <Setting Name="PosizioneStatisticheY" Type="System.Single" Scope="User">
+    <Setting Name="PosizioneDataNascitaY" Type="System.Single" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
     <Setting Name="FontNome" Type="System.Drawing.Font" Scope="User">
@@ -39,6 +39,24 @@
       <Value Profile="(Default)">0</Value>
     </Setting>
     <Setting Name="FontSquadra" Type="System.Drawing.Font" Scope="User">
+      <Value Profile="(Default)">Arial Narrow, 12pt</Value>
+    </Setting>
+    <Setting Name="PosizionePesoX" Type="System.Single" Scope="User">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="PosizionePesoY" Type="System.Single" Scope="User">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="FontPeso" Type="System.Drawing.Font" Scope="User">
+      <Value Profile="(Default)">Arial Narrow, 12pt</Value>
+    </Setting>
+    <Setting Name="PosizioneAltezzaX" Type="System.Single" Scope="User">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="PosizioneAltezzaY" Type="System.Single" Scope="User">
+      <Value Profile="(Default)">0</Value>
+    </Setting>
+    <Setting Name="FontAltezza" Type="System.Drawing.Font" Scope="User">
       <Value Profile="(Default)">Arial Narrow, 12pt</Value>
     </Setting>
   </Settings>
