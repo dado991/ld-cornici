@@ -25,3 +25,5 @@ packages/
 # Misc
 *.log
 Thumbs.db
+# Local build output and reference assemblies
+build/

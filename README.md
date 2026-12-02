@@ -17,8 +17,8 @@ Windows desktop tool (WinForms, C#) that places a player's photo inside a transp
 
 ## Requirements
 
-- Windows with .NET Framework 4.0 or later.
-- To build: Visual Studio 2013 or later, or MSBuild with the .NET 4.0 targeting pack.
+- Windows 10 (1903 or later) or Windows 11. .NET Framework 4.8 is included in these versions, nothing to install.
+- To build: Visual Studio 2019 or later, or MSBuild with the .NET Framework 4.8 targeting pack (Developer Pack, or the NuGet package `Microsoft.NETFramework.ReferenceAssemblies.net48`).
 
 ## Build
 
@@ -27,6 +27,14 @@ msbuild "src\LD - Cornici.sln" /p:Configuration=Release
 ```
 
 The executable is written to `src\LD - Cornici\bin\Release\`.
+
+If only the .NET Framework runtime is installed (no targeting pack), extract the NuGet package `Microsoft.NETFramework.ReferenceAssemblies.net48` and point MSBuild at it:
+
+```powershell
+$fw  = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
+$ref = "<extracted package>\build\.NETFramework\v4.8"
+& "$fw\MSBuild.exe" "src\LD - Cornici.sln" /p:Configuration=Release /p:FrameworkPathOverride="$ref"
+```
 
 ## Repository layout
 
@@ -45,5 +53,6 @@ src/
 ## Notes
 
 - Code, comments and UI text are in Italian.
-- The project targets .NET Framework 4.0 (the project file says v4.0).
-- Click-once publishing settings remain in the project file. The temporary signing key was removed from the repository and manifest signing is disabled.
+- The project targets .NET Framework 4.8 (retargeted from 4.0).
+- ClickOnce publishing settings were removed from the project file.
+- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale (see `docs/bug/` for the original bug evidence). The app is still DPI-unaware in its manifest, so Windows scales the window as before.

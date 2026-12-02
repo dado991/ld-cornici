@@ -774,16 +774,30 @@ namespace LDCornici
         {
             try
             { 
-                Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height);
-                bmp.SetResolution(96.0f, 96.0f);
-                Graphics g = Graphics.FromImage(bmp);
+                //uso gli stessi DPI della finestra (e quindi di immagini e font dell'anteprima),
+                //altrimenti con scala schermo > 100% cornice, foto e testi vengono esportati in scala ridotta
+                float dpiX, dpiY;
+                using (Graphics gv = this.CreateGraphics())
+                {
+                    dpiX = gv.DpiX;
+                    dpiY = gv.DpiY;
+                }
 
-                Matrix m = new Matrix();
-                m.Scale(ratioEsportazione / ratioCornice, ratioEsportazione / ratioCornice);
+                using (Bitmap bmp = new Bitmap(dimensioneEsportazione.Width, dimensioneEsportazione.Height))
+                {
+                    bmp.SetResolution(dpiX, dpiY);
 
-                paint(g, false, dimensioneEsportazione, m);
+                    using (Graphics g = Graphics.FromImage(bmp))
+                    using (Matrix m = new Matrix())
+                    {
+                        m.Scale(ratioEsportazione / ratioCornice, ratioEsportazione / ratioCornice);
+                        paint(g, false, dimensioneEsportazione, m);
+                    }
 
-                bmp.Save(path, imgForm);
+                    //solo metadati del file: i pixel non cambiano
+                    bmp.SetResolution(96.0f, 96.0f);
+                    bmp.Save(path, imgForm);
+                }
 
                 MessageBox.Show("File Salvato.", "Successo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
