@@ -243,6 +243,13 @@ namespace LDCornici
             }
         }
 
+        //FONT IN PIXEL: la dimensione in punti viene convertita a 96 DPI fissi, cosi' il testo ha la stessa
+        //dimensione rispetto alla cornice qualunque sia la scala di Windows (100%, 125%, 150%...)
+        private static Font FontPx(Font f)
+        {
+            return new Font(f.FontFamily, f.SizeInPoints * 96.0f / 72.0f, f.Style, GraphicsUnit.Pixel);
+        }
+
         //GESTIONE FINESTRA DI DISEGNO
 
         private Matrix w2v = new Matrix();
@@ -300,7 +307,7 @@ namespace LDCornici
                 g.Transform = startMatrix.Clone();
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF p = new PointF(posizioneNome.X - dimNome.Width / 2.0f, posizioneNome.Y);
-                g.DrawString(TBX_NomeGiocatore.Text, fontNome, new SolidBrush(coloreNome), p);
+                using (Font fp = FontPx(fontNome)) g.DrawString(TBX_NomeGiocatore.Text, fp, new SolidBrush(coloreNome), p);
             }
 
             //se devo scrivere le statistiche del giocatore
@@ -314,7 +321,7 @@ namespace LDCornici
                 //g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF pst = new PointF(posizioneDataNascita.X - dimDataNascita.Width / 2.0f, posizioneDataNascita.Y);
-                g.DrawString(TBX_DataNascita.Text, fontStatistiche, new SolidBrush(coloreStatistiche), pst);
+                using (Font fp = FontPx(fontStatistiche)) g.DrawString(TBX_DataNascita.Text, fp, new SolidBrush(coloreStatistiche), pst);
 
                 //SQUADRA
                 g.Transform = startMatrix.Clone();
@@ -324,17 +331,17 @@ namespace LDCornici
                 //g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF psq = new PointF(posizioneSquadra.X - dimSquadra.Width / 2.0f, posizioneSquadra.Y);
-                g.DrawString(TBX_Squadra.Text, fontSquadra, new SolidBrush(coloreStatistiche), psq);
+                using (Font fp = FontPx(fontSquadra)) g.DrawString(TBX_Squadra.Text, fp, new SolidBrush(coloreStatistiche), psq);
 
                 //PESO
                 g.Transform = startMatrix.Clone();          
                 PointF pps = new PointF(posizionePeso.X - dimPeso.Width / 2.0f, posizionePeso.Y);
-                g.DrawString(TBX_Peso.Text, fontPeso, new SolidBrush(coloreStatistiche), pps);
+                using (Font fp = FontPx(fontPeso)) g.DrawString(TBX_Peso.Text, fp, new SolidBrush(coloreStatistiche), pps);
 
                 //ALTEZZA
                 g.Transform = startMatrix.Clone();           
                 PointF pal = new PointF(posizioneAltezza.X - dimAltezza.Width / 2.0f, posizioneAltezza.Y);
-                g.DrawString(TBX_Altezza.Text, fontAltezza, new SolidBrush(coloreStatistiche), pal);
+                using (Font fp = FontPx(fontAltezza)) g.DrawString(TBX_Altezza.Text, fp, new SolidBrush(coloreStatistiche), pal);
             }
         }
 
@@ -963,7 +970,9 @@ namespace LDCornici
 
         private void calcolaDimTesto()
         {
-            dimNome = this.CreateGraphics().MeasureString(TBX_NomeGiocatore.Text, fontNome);
+            using (Graphics gv = this.CreateGraphics())
+            using (Font fp = FontPx(fontNome))
+                dimNome = gv.MeasureString(TBX_NomeGiocatore.Text, fp);
         }
 
         private string calculateNomeGiocatore(string filename)
@@ -1244,10 +1253,13 @@ namespace LDCornici
 
         private void calcolaDimStatistiche()
         {
-            dimDataNascita = this.CreateGraphics().MeasureString(TBX_DataNascita.Text, fontStatistiche);
-            dimPeso = this.CreateGraphics().MeasureString(TBX_Peso.Text, fontPeso);
-            dimAltezza = this.CreateGraphics().MeasureString(TBX_Altezza.Text, fontAltezza);
-            dimSquadra = this.CreateGraphics().MeasureString(TBX_Squadra.Text, fontSquadra);
+            using (Graphics gv = this.CreateGraphics())
+            {
+                using (Font fp = FontPx(fontStatistiche)) dimDataNascita = gv.MeasureString(TBX_DataNascita.Text, fp);
+                using (Font fp = FontPx(fontPeso)) dimPeso = gv.MeasureString(TBX_Peso.Text, fp);
+                using (Font fp = FontPx(fontAltezza)) dimAltezza = gv.MeasureString(TBX_Altezza.Text, fp);
+                using (Font fp = FontPx(fontSquadra)) dimSquadra = gv.MeasureString(TBX_Squadra.Text, fp);
+            }
         }
 
         private void resetPosizioneDataNascita()
