@@ -1,0 +1,27 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+app.publish/
+[Dd]ebug/
+[Rr]elease/
+*.vshost.*
+
+# ClickOnce / signing keys
+*_TemporaryKey.pfx
+*.pfx
+*.snk
+
+# NuGet
+packages/
+
+# Misc
+*.log
+Thumbs.db
