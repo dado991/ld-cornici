@@ -40,6 +40,8 @@ $ref = "<extracted package>\build\.NETFramework\v4.8"
 
 ```
 assets/                     Source artwork (icon)
+LICENSE                     All rights reserved
+.kiro/specs/net48-dpi-fix/    Design notes for the .NET 4.8 retarget and DPI fix
 src/
   LD - Cornici.sln          Visual Studio solution
   LD - Cornici/
@@ -55,4 +57,8 @@ src/
 - Code, comments and UI text are in Italian.
 - The project targets .NET Framework 4.8 (retargeted from 4.0).
 - ClickOnce publishing settings were removed from the project file.
-- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale (see `docs/bug/` for the original bug evidence). The app is still DPI-unaware in its manifest, so Windows scales the window as before.
+- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is still DPI-unaware in its manifest, so Windows scales the window as before.
+
+## License
+
+All rights reserved. The source is public for viewing only. You may not use, copy, modify or distribute it without written permission from the author. See [LICENSE](LICENSE).
