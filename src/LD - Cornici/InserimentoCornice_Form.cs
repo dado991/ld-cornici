@@ -17,6 +17,7 @@ namespace LDCornici
         private int selectedGiocatore;
         private Bitmap Cornice;
         private Bitmap Giocatore;
+        private Bitmap GiocatoreAnteprima;
         private Color coloreSfondo;
         private float ratioCornice = 1.0f;
         private float ratioEsportazione = 1.0f;
@@ -210,9 +211,13 @@ namespace LDCornici
                 Bitmap nuovoGiocatore = ImageFiles.Load(path, true);
                 using (Graphics g = this.CreateGraphics())
                     nuovoGiocatore.SetResolution(g.DpiX, g.DpiY);
+                Bitmap nuovaAnteprima = ImageFiles.CreatePreview(nuovoGiocatore);
                 if (Giocatore != null)
                     Giocatore.Dispose();
+                if (GiocatoreAnteprima != null)
+                    GiocatoreAnteprima.Dispose();
                 Giocatore = nuovoGiocatore;
+                GiocatoreAnteprima = nuovaAnteprima;
 
                 pathGiocatore = path;
 
@@ -287,6 +292,7 @@ namespace LDCornici
                 Cornice = Cornice,
                 RatioCornice = ratioCornice,
                 Giocatore = Giocatore,
+                GiocatoreAnteprima = GiocatoreAnteprima,
                 WorldToView = w2v,
                 PosizioneGiocatore = posizioneGiocatore,
                 NomeAttivo = CBX_NomeGiocatore.Checked,

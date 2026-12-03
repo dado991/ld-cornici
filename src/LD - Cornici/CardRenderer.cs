@@ -18,6 +18,8 @@ namespace LDCornici
         public float RatioCornice;
 
         public Bitmap Giocatore;
+        //copia ridotta della foto, solo per l'anteprima (puo' essere null)
+        public Bitmap GiocatoreAnteprima;
         public Matrix WorldToView;
         public Point PosizioneGiocatore;
 
@@ -105,7 +107,16 @@ namespace LDCornici
 
                     g.Transform = m;
 
-                    g.DrawImage(s.Giocatore, s.PosizioneGiocatore);
+                    if (UsaCopiaRidotta(s, preview))
+                    {
+                        //la copia ridotta occupa lo stesso spazio della foto originale
+                        Rectangle destinazione = new Rectangle(s.PosizioneGiocatore, s.Giocatore.Size);
+                        g.DrawImage(s.GiocatoreAnteprima, destinazione, 0, 0, s.GiocatoreAnteprima.Width, s.GiocatoreAnteprima.Height, GraphicsUnit.Pixel);
+                    }
+                    else
+                    {
+                        g.DrawImage(s.Giocatore, s.PosizioneGiocatore);
+                    }
                 }
             }
 
@@ -131,6 +142,18 @@ namespace LDCornici
                 DisegnaTesto(g, s.Peso, s.FontPeso, s.ColoreStatistiche, s.PosizionePeso, s.DimPeso);
                 DisegnaTesto(g, s.Altezza, s.FontAltezza, s.ColoreStatistiche, s.PosizioneAltezza, s.DimAltezza);
             }
+        }
+
+        //solo l'anteprima usa la copia ridotta, e solo finche' la foto non e' mostrata piu' grande della copia
+        private static bool UsaCopiaRidotta(CardRenderState s, bool preview)
+        {
+            if (!preview || s.GiocatoreAnteprima == null)
+                return false;
+
+            float[] m = s.WorldToView.Elements;
+            double viewScale = PreviewSizing.ViewScale(m[0], m[1]);
+            double previewScale = (double)s.GiocatoreAnteprima.Width / s.Giocatore.Width;
+            return PreviewSizing.CanUsePreview(viewScale, previewScale);
         }
 
         //la posizione e' riferita al centro del testo: calcolo l'angolo in alto a sinistra

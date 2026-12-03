@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -30,6 +31,38 @@ namespace LDCornici
                 if (rotation != RotateFlipType.RotateNoneFlipNone)
                     copy.RotateFlip(rotation);
                 return copy;
+            }
+        }
+
+        /// <summary>
+        /// Crea la copia ridotta usata per ridisegnare velocemente l'anteprima.
+        /// Restituisce null se la foto e' abbastanza piccola da essere usata direttamente.
+        /// Il formato PArgb e' quello che GDI+ disegna piu' velocemente.
+        /// </summary>
+        public static Bitmap CreatePreview(Bitmap original)
+        {
+            if (!PreviewSizing.NeedsPreview(original.Width, original.Height))
+                return null;
+
+            PreviewSizing.PreviewSize(original.Width, original.Height, out int width, out int height);
+
+            Bitmap preview = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
+            try
+            {
+                using (Graphics g = Graphics.FromImage(preview))
+                {
+                    g.CompositingMode = CompositingMode.SourceCopy;
+                    g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    //rettangolo di origine esplicito: non dipende dai DPI dell'immagine
+                    g.DrawImage(original, new Rectangle(0, 0, width, height), 0, 0, original.Width, original.Height, GraphicsUnit.Pixel);
+                }
+                return preview;
+            }
+            catch
+            {
+                preview.Dispose();
+                throw;
             }
         }
 
