@@ -52,7 +52,7 @@ Ordered by impact. None of these are being fixed in this branch yet; they are in
 2. **Hit-test uses the wrong width.** In `HitTest_CampiStatistiche` the weight and height rectangles are positioned with `dimSquadra.Width` instead of `dimPeso.Width` and `dimAltezza.Width`. Dragging those fields is off when the texts differ in width.
 3. **`transformPoint(Matrix m, ...)` ignores `m`** and always uses `v2w`. It works only because every caller passes `v2w`.
 4. **Error dialogs have swapped arguments** in the font handlers: `MessageBox.Show("Errore", ex.Message, ...)` shows the message as the title.
-5. **JPEG and BMP export with a transparent background.** The default background is fully transparent (alpha 0). These formats have no alpha, so the result is probably black behind the photo. Needs a check on Windows.
+5. **JPEG and BMP export with a transparent background.** The default background is fully transparent (alpha 0). These formats have no alpha, so the result is probably black behind the photo. Needs a check on Windows. Decision: fill white.
 6. **Photo file stays locked.** `Bitmap.FromFile` keeps the file open until the bitmap is disposed, and the previous bitmap is never disposed when the next photo is loaded. In batch mode this also leaks GDI memory.
 
 ### 4.2 Resource handling
@@ -75,7 +75,7 @@ Ordered by impact. None of these are being fixed in this branch yet; they are in
 
 ### 4.5 Risks specific to the move
 
-- **User settings do not migrate automatically.** .NET Framework and modern .NET store `user.config` in different folders, and `Settings.Upgrade()` does not look across them. Users would lose saved text positions, fonts and colours on first start. A one-time import of the old file is possible (it is plain XML). Needs confirmation on Windows.
+- **User settings do not migrate automatically.** .NET Framework and modern .NET store `user.config` in different folders, and `Settings.Upgrade()` does not look across them. Users would lose saved text positions, fonts and colours on first start. Accepted: users start from the defaults (decision 4).
 - **`Font` in settings.** Stored as text (for example `Arial Narrow, 24pt`) through a type converter. Supported on modern .NET, but this must be checked at runtime because it is the most likely place for a silent difference.
 - **Rendering differences.** `System.Drawing` is Windows-only on modern .NET but uses the same GDI+ underneath. I expect identical output, but text measurement and `DrawImage` with DPI handling should be compared against 1.9.0 output.
 - **Designer.** The Visual Studio WinForms designer needs a recent Visual Studio version for .NET 10 projects. The designer file compiled unchanged in my test.
@@ -87,25 +87,28 @@ Each phase leaves the app working and can be released on its own.
 | # | Phase | Content | Risk |
 |---|---|---|---|
 | 0 | Safety net | Tag `v1.9.0`. On Windows, export 5 or 6 reference images (single, batch, each format, 100% and 150% scaling, with and without background colour). These become the before/after comparison. | None |
-| 1 | Platform move | SDK-style `.csproj`, `net10.0-windows`, `UseWindowsForms`, `ImplicitUsings`/`Nullable` off for now, assembly info into the project file, `Properties/app.manifest` cleaned (remove CAS block), `global.json`, `.editorconfig`. **No C# code change.** Include the settings import. | Low |
+| 1 | Platform move | SDK-style `.csproj`, `net10.0-windows`, `UseWindowsForms`, `ImplicitUsings`/`Nullable` off for now, assembly info into the project file, `Properties/app.manifest` cleaned (remove CAS block), `global.json`, `.editorconfig`. **No C# code change.** No settings import (decision 4). | Low |
 | 2 | App start-up | Replace `EnableVisualStyles`/`SetCompatibleTextRenderingDefault` with `ApplicationConfiguration.Initialize()`. Decide DPI mode (see 6). | Low to medium |
 | 3 | Fix correctness | Items 4.1 and 4.2 above, each as its own small commit with a before/after check. | Low |
 | 4 | Structure | Extract: file-name parser, a `TextField` model (replaces the five copies), a renderer used by preview and export, a settings wrapper. Form shrinks to UI wiring. | Medium |
 | 5 | C# modernization | File-scoped namespaces, `using` declarations, pattern matching and switch expressions, string interpolation, nullable reference types enabled, analyzers at `latest-recommended`. Mostly mechanical once phase 4 is done. | Low |
-| 6 | Build and delivery | GitHub Actions on `windows-latest` (build, optional tests, publish artifact). Publish as framework-dependent single file, or self-contained if the target PCs have no .NET 10 runtime. Optional MSIX or simple installer. | Low |
-| 7 | Tests (optional) | xUnit for the parser, the layout maths and renderer output against the reference images from phase 0. | Low |
+| 6 | Build and delivery | Local publish script (no CI): self-contained `win-x64`, ReadyToRun. Compare single-file against a plain folder for start-up time on a low-end laptop. Optional installer or zip. | Low |
+| 7 | Tests | xUnit for the parser, the layout maths and renderer output against the reference images from phase 0. | Low |
+| P | Performance | See [performance-assessment.md](performance-assessment.md). Measurement build first, then the fixes, most of them inside phases 3 and 4. | Low to medium |
 
 Suggested order: 0, 1, 3, 2, 4, 5, 6. Phases 0 and 1 give the main "future-proof" result quickly. Phase 4 is the largest and can be postponed without blocking anything else.
 
-## 6. Decisions needed
+## 6. Decisions (answered 2026-12-03)
 
-1. **Target:** .NET 10 LTS (recommended) or .NET 11?
-2. **DPI mode.** Keep the app DPI-unaware (identical layout to today, blurry on scaled screens) or move to PerMonitorV2 (sharp, but the fixed pixel layout with `AutoScaleMode.None` must be reworked, and export must no longer depend on screen DPI). My recommendation: first keep unaware in phase 1, then do PerMonitorV2 after phase 4, when the renderer no longer reads `Graphics.DpiX`.
-3. **Delivery:** is .NET 10 runtime installable on the target PCs, or should the app ship self-contained (much larger download, but nothing to install)?
-4. **Settings:** keep users' existing positions, fonts and colours (needs the import step)?
-5. **JPEG/BMP and transparent background:** if confirmed black, should it be white, or the chosen background colour?
-6. **Tests and CI:** do you want them (phases 6 and 7), or only the migration and refactoring?
-7. **Windows machine:** I can only compile here. Is there a Windows machine where you can run the app and produce the reference images in phase 0?
+1. **Target:** .NET 10 LTS (`net10.0-windows`).
+2. **DPI mode:** PerMonitorV2. Phase 1 keeps today's DPI-unaware behaviour, PerMonitorV2 comes after phase 4 (the renderer no longer reads `Graphics.DpiX`).
+3. **Delivery:** self-contained. Target machines are Windows 10 and newer only.
+4. **Settings:** no import. Users start with default settings. The phase 1 import step is dropped.
+5. **JPEG/BMP with transparent background:** fill white.
+6. **Tests:** yes (xUnit). **CI:** no. Build, test and publish are run locally by script.
+7. **Windows machine for reference images:** yes, but not available yet. Phase 0 and every runtime check wait for it. Until then, work is limited to what can be compiled.
+
+Performance on low-end laptops is assessed separately in [performance-assessment.md](performance-assessment.md) and adds items to the plan.
 
 ## 7. Explicitly not proposed
 
