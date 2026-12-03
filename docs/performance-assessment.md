@@ -55,7 +55,7 @@ In folder mode ("save and next") the same thread then decodes the next 24 MP pho
 
 What would reduce it:
 - While the user edits photo N, **decode photo N+1 in the background** (one extra decoded photo, about 96 MB, kept in memory). "Save and next" then shows the next photo almost immediately. This is the most useful change for this workflow. Keep at most the current and the next photo in memory.
-- Run the export on a background task, using a snapshot of the render settings (fields, positions, fonts, colours, matrix), so the user can start on photo N+1 while N is written. This requires the renderer extraction in phase 4, because today `paint` reads form controls directly.
+- Export in the background: **dropped.** You confirmed it is fine for the app to lock while it exports, so the export stays on the UI thread. It will show a wait cursor and disable the buttons until it finishes, so the window does not look frozen.
 - Replace the success message box with a status line, and keep message boxes only for errors.
 
 ### 1.3 Memory growth in batch mode
@@ -128,7 +128,7 @@ Self-contained is the chosen delivery. Points that matter on weak machines:
 | 4 | Success message box replaced by a status line | 1.2 (operator time in batch) | Small | 3 |
 | 5 | Preview-size copies, `Format32bppPArgb`, low quality while dragging | 1.1 | Medium | 4 |
 | 6 | Time-based zoom and rotation, one reusable timer | 1.5 | Small | 4 |
-| 7 | Export and next-photo loading on a background task | 1.2 | Medium | 4 |
+| 7 | ~~Export on a background task~~ Dropped (locking during export is acceptable). Wait cursor and disabled buttons instead. | 1.2 | Small | 3 |
 | 8 | Preview sized to the work area, responsive layout | 1.6 | Medium to large | with PerMonitorV2 |
 | 9 | ReadyToRun, single-file vs folder comparison, runtime switches | Section 2 | Small | 6 |
 | 10 | Save settings on close or commit, not on every mouse release | 1.7 | Small | 4 |
@@ -137,9 +137,9 @@ Self-contained is the chosen delivery. Points that matter on weak machines:
 | 14 | Decode the next photo in the background, keep at most current and next in memory | 1.2 | Medium | 4 |
 | 13 | EXIF orientation applied on load | 1.7 | Small | 3 |
 
-Given the interactive workflow, my priority order is: 5 and 6 (preview feels instant), 2 and 14 (no memory growth, next photo ready), 11 (window fits), then 7.
+Given the interactive workflow, my priority order is: 5 and 6 (preview feels instant), 2 and 14 (no memory growth, next photo ready), 11 (window fits). The editing phase and the user interaction are the most important part, so the design of the new layout and the feel of dragging, zooming and rotating get the most care.
 
-Items 2 to 4 are small and safe and could ship with the first modernized build. Item 5 gives the biggest visible change while editing. Item 7 depends on the renderer extraction. Items 12 and 13 change the output, so each needs a before/after check with your reference exports.
+Items 2 to 4 are small and safe and could ship with the first modernized build. Item 5 gives the biggest visible change while editing. Items 12 and 13 change the output, so each needs a before/after check with your reference exports.
 
 ## 5. Measurement plan (needs a Windows machine)
 
