@@ -41,8 +41,9 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (-not $Output) { $Output = Join-Path $root 'artifacts' }
 
-$solution = Join-Path $root 'src\LD - Cornici.sln'
-$project  = Join-Path $root 'src\LD - Cornici\LD - Cornici.csproj'
+$src      = Join-Path $root 'src'
+$solution = Join-Path $src 'LD - Cornici.sln'
+$project  = Join-Path (Join-Path $src 'LD - Cornici') 'LD - Cornici.csproj'
 $notes    = Join-Path $PSScriptRoot 'README-BETA.txt'
 
 function Invoke-Dotnet {
