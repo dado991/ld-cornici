@@ -46,7 +46,7 @@ namespace LDCornici
             tp.SetToolTip(BTN_Reset, "Azzera tutte le impostazioni di rotazione, zoom e posizione");
             tp.SetToolTip(BTN_Esporta, "Esporta il file immagine così composto");
             tp.SetToolTip(BTN_ColoreSfondo, "Inserisce un colore di sfondo");
-            tp.SetToolTip(BTN_CancellaSfondo, "Toglie il colore di sfondo");
+            tp.SetToolTip(BTN_CancellaSfondo, "Ripristina lo sfondo bianco");
             tp.SetToolTip(BTN_ColoreNome, "Scegli il colore del nome del giocatore");
             tp.SetToolTip(BTN_FontNome, "Scegli il font del nome del giocatore");
             tp.SetToolTip(BTN_MoveNome, "Abilita la modalità di spostamento del nome, disabilitarla per muovere la foto del giocatore");
@@ -72,13 +72,18 @@ namespace LDCornici
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
             if(Properties.Settings.Default.PrimaConfigurazione)
             {
-                coloreSfondo = Color.FromArgb(0, Color.White);
-                Properties.Settings.Default.ColoreSfondo = Color.FromArgb(0, Color.White);
+                coloreSfondo = Color.White;
+                Properties.Settings.Default.ColoreSfondo = Color.White;
                 Properties.Settings.Default.PrimaConfigurazione = false;
                 Properties.Settings.Default.Save();
             }
             else
                 coloreSfondo = Properties.Settings.Default.ColoreSfondo;
+
+            //lo sfondo e' sempre un colore pieno: dove la foto non copre la cornice l'esportazione e' bianca
+            //(PNG compreso). Un colore trasparente salvato da una versione precedente diventa bianco.
+            if (coloreSfondo.A == 0)
+                coloreSfondo = Color.White;
         }
 
         //CARICAMENTO CORNICE E GIOCATORE
@@ -165,9 +170,13 @@ namespace LDCornici
         {
             try
             {
-                Cornice = (Bitmap)Bitmap.FromFile(pathCornice);
-                Graphics g = this.CreateGraphics();
-                Cornice.SetResolution(g.DpiX, g.DpiY);
+                //carico la cornice in memoria, cosi' il file non resta bloccato, e libero quella precedente
+                Bitmap nuovaCornice = ImageFiles.Load(pathCornice, false);
+                using (Graphics g = this.CreateGraphics())
+                    nuovaCornice.SetResolution(g.DpiX, g.DpiY);
+                if (Cornice != null)
+                    Cornice.Dispose();
+                Cornice = nuovaCornice;
 
                 ratioCornice = (Convert.ToSingle(PictBox.Height) / Convert.ToSingle(Cornice.Height));
 
@@ -197,9 +206,13 @@ namespace LDCornici
         {
             try
             {             
-                Giocatore = (Bitmap)Bitmap.FromFile(path);
-                Graphics g = this.CreateGraphics();
-                Giocatore.SetResolution(g.DpiX, g.DpiY);
+                //carico la foto in memoria (con l'orientamento EXIF), cosi' il file non resta bloccato, e libero quella precedente
+                Bitmap nuovoGiocatore = ImageFiles.Load(path, true);
+                using (Graphics g = this.CreateGraphics())
+                    nuovoGiocatore.SetResolution(g.DpiX, g.DpiY);
+                if (Giocatore != null)
+                    Giocatore.Dispose();
+                Giocatore = nuovoGiocatore;
 
                 pathGiocatore = path;
 
@@ -218,7 +231,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [loadCornice]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [loadGiocatore]", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -269,34 +282,52 @@ namespace LDCornici
 
         private void paint(Graphics g, bool paintEvent, Size areaDisegno, Matrix startMatrix)
         {
-            g.Transform = startMatrix.Clone();
+            g.Transform = startMatrix;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            if (paintEvent)
+            {
+                //anteprima: disegno veloce
+                g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            }
+            else
+            {
+                //esportazione per la stampa: riduzione della foto di qualita' e testo con sfumatura a grigi
+                //(il ClearType lascia bordi colorati su un'immagine con zone trasparenti).
+                //AntiAliasGridFit ha le stesse misure del ClearTypeGridFit usato per posizionare i testi.
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            }
 
             //colore di sfondo
-            g.FillRectangle(new SolidBrush(coloreSfondo), new Rectangle(-1, -1, areaDisegno.Width + 2, areaDisegno.Height + 2));
+            using (SolidBrush sfondo = new SolidBrush(coloreSfondo))
+                g.FillRectangle(sfondo, new Rectangle(-1, -1, areaDisegno.Width + 2, areaDisegno.Height + 2));
 
             //se non c'è ne un sfondo, ne una cornice e è un evento di disegno della finestra
             if (paintEvent && Cornice == null && Giocatore == null)
             {
-                g.DrawString("Aggiungere una foto e una cornice", new Font("Arial", 20), new SolidBrush(ColorInstrument.ContrastColor(coloreSfondo)), new PointF(0f, 0f));
+                using (Font fontMessaggio = new Font("Arial", 20))
+                using (SolidBrush coloreMessaggio = new SolidBrush(ColorInstrument.ContrastColor(coloreSfondo)))
+                    g.DrawString("Aggiungere una foto e una cornice", fontMessaggio, coloreMessaggio, new PointF(0f, 0f));
             }
 
             //se c'è uno sfondo la disegno
             if (Giocatore != null)
             {
-                Matrix m = startMatrix.Clone();
-                m.Multiply(w2v);
+                using (Matrix m = startMatrix.Clone())
+                {
+                    m.Multiply(w2v);
 
-                g.Transform = m;
+                    g.Transform = m;
 
-                g.DrawImage(Giocatore, posizioneGiocatore);
+                    g.DrawImage(Giocatore, posizioneGiocatore);
+                }
             }
 
             //se c'è una cornice la disegno
             if (Cornice != null)
             {
-                g.Transform = startMatrix.Clone();
+                g.Transform = startMatrix;
                 g.ScaleTransform(Convert.ToSingle(ratioCornice), Convert.ToSingle(ratioCornice));
                 g.DrawImage(Cornice, new Point(0, 0));
             }           
@@ -304,44 +335,54 @@ namespace LDCornici
             //se devo scrivere il nome del giocatore
             if(CBX_NomeGiocatore.Checked)
             {
-                g.Transform = startMatrix.Clone();
+                g.Transform = startMatrix;
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF p = new PointF(posizioneNome.X - dimNome.Width / 2.0f, posizioneNome.Y);
-                using (Font fp = FontPx(fontNome)) g.DrawString(TBX_NomeGiocatore.Text, fp, new SolidBrush(coloreNome), p);
+                using (Font fp = FontPx(fontNome))
+                using (SolidBrush br = new SolidBrush(coloreNome))
+                    g.DrawString(TBX_NomeGiocatore.Text, fp, br, p);
             }
 
             //se devo scrivere le statistiche del giocatore
             if(CBX_Statistiche.Checked)
             {
                 //DATA DI NASCITA
-                g.Transform = startMatrix.Clone();
+                g.Transform = startMatrix;
                 //ruoto la matrice per scrivere in verticale
                 //g.TranslateTransform(posizioneStatistiche.X, posizioneStatistiche.Y );
                 //g.RotateTransform(-90);
                 //g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF pst = new PointF(posizioneDataNascita.X - dimDataNascita.Width / 2.0f, posizioneDataNascita.Y);
-                using (Font fp = FontPx(fontStatistiche)) g.DrawString(TBX_DataNascita.Text, fp, new SolidBrush(coloreStatistiche), pst);
+                using (Font fp = FontPx(fontStatistiche))
+                using (SolidBrush br = new SolidBrush(coloreStatistiche))
+                    g.DrawString(TBX_DataNascita.Text, fp, br, pst);
 
                 //SQUADRA
-                g.Transform = startMatrix.Clone();
+                g.Transform = startMatrix;
                 //ruoto la matrice per scrivere in verticale
                 //g.TranslateTransform(posizioneSquadra.X, posizioneSquadra.Y);
                 //g.RotateTransform(-90);
                 //g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
                 //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
                 PointF psq = new PointF(posizioneSquadra.X - dimSquadra.Width / 2.0f, posizioneSquadra.Y);
-                using (Font fp = FontPx(fontSquadra)) g.DrawString(TBX_Squadra.Text, fp, new SolidBrush(coloreStatistiche), psq);
+                using (Font fp = FontPx(fontSquadra))
+                using (SolidBrush br = new SolidBrush(coloreStatistiche))
+                    g.DrawString(TBX_Squadra.Text, fp, br, psq);
 
                 //PESO
-                g.Transform = startMatrix.Clone();          
+                g.Transform = startMatrix;          
                 PointF pps = new PointF(posizionePeso.X - dimPeso.Width / 2.0f, posizionePeso.Y);
-                using (Font fp = FontPx(fontPeso)) g.DrawString(TBX_Peso.Text, fp, new SolidBrush(coloreStatistiche), pps);
+                using (Font fp = FontPx(fontPeso))
+                using (SolidBrush br = new SolidBrush(coloreStatistiche))
+                    g.DrawString(TBX_Peso.Text, fp, br, pps);
 
                 //ALTEZZA
-                g.Transform = startMatrix.Clone();           
+                g.Transform = startMatrix;           
                 PointF pal = new PointF(posizioneAltezza.X - dimAltezza.Width / 2.0f, posizioneAltezza.Y);
-                using (Font fp = FontPx(fontAltezza)) g.DrawString(TBX_Altezza.Text, fp, new SolidBrush(coloreStatistiche), pal);
+                using (Font fp = FontPx(fontAltezza))
+                using (SolidBrush br = new SolidBrush(coloreStatistiche))
+                    g.DrawString(TBX_Altezza.Text, fp, br, pal);
             }
         }
 
@@ -411,7 +452,7 @@ namespace LDCornici
                 else
                 {
                     //hit test del peso
-                    r = new Rectangle(new Point(Convert.ToInt32(posizionePeso.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizionePeso.Y)), new Size(dimPeso.ToSize().Width, dimPeso.ToSize().Height));
+                    r = new Rectangle(new Point(Convert.ToInt32(posizionePeso.X - dimPeso.Width / 2.0f), Convert.ToInt32(posizionePeso.Y)), new Size(dimPeso.ToSize().Width, dimPeso.ToSize().Height));
                     if (r.Contains(p))
                     {
                         tipoSpostamento = tipoMovimentoMouse.SpostaPeso;
@@ -421,7 +462,7 @@ namespace LDCornici
                     else
                     {
                         //hit test dell'altezza
-                        r = new Rectangle(new Point(Convert.ToInt32(posizioneAltezza.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizioneAltezza.Y)), new Size(dimAltezza.ToSize().Width, dimAltezza.ToSize().Height));
+                        r = new Rectangle(new Point(Convert.ToInt32(posizioneAltezza.X - dimAltezza.Width / 2.0f), Convert.ToInt32(posizioneAltezza.Y)), new Size(dimAltezza.ToSize().Width, dimAltezza.ToSize().Height));
                         if (r.Contains(p))
                         {
                             tipoSpostamento = tipoMovimentoMouse.SpostaAltezza;
@@ -614,7 +655,7 @@ namespace LDCornici
                 PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
 
                 //trovo il punto della vista che corrisponde al centro dell'immagine
-                PointF p1 = transformPoint(w2v, p);
+                PointF p1 = transformPoint(v2w, p);
 
                 //zoom
                 v2w.Scale(1.0f / ratio, 1.0f / ratio);
@@ -678,14 +719,14 @@ namespace LDCornici
         private Point transformPoint(Matrix m, Point pt)
         {
             Point[] p = new Point[] { new Point(pt.X, pt.Y) };
-            v2w.TransformPoints(p);
+            m.TransformPoints(p);
             return p[0];
         }
 
         private PointF transformPoint(Matrix m, PointF pt)
         {
             PointF[] p = new PointF[] { new PointF(pt.X, pt.Y) };
-            v2w.TransformPoints(p);
+            m.TransformPoints(p);
             return p[0];
         }
 
@@ -693,7 +734,7 @@ namespace LDCornici
 
         private void BTN_CancellaSfondo_Click(object sender, EventArgs e)
         {
-            coloreSfondo = Color.FromArgb(0,Color.White);
+            coloreSfondo = Color.White;
             Properties.Settings.Default.ColoreSfondo = coloreSfondo;
             Properties.Settings.Default.Save();
             PictBox.Invalidate();
@@ -781,6 +822,9 @@ namespace LDCornici
         {
             try
             { 
+                //l'esportazione blocca la finestra: mostro il cursore di attesa
+                Cursor.Current = Cursors.WaitCursor;
+
                 //uso gli stessi DPI della finestra (e quindi di immagini e font dell'anteprima),
                 //altrimenti con scala schermo > 100% cornice, foto e testi vengono esportati in scala ridotta
                 float dpiX, dpiY;
@@ -803,13 +847,15 @@ namespace LDCornici
 
                     //solo metadati del file: i pixel non cambiano
                     bmp.SetResolution(96.0f, 96.0f);
-                    bmp.Save(path, imgForm);
+                    ImageFiles.Save(bmp, path, imgForm);
                 }
 
+                Cursor.Current = Cursors.Default;
                 MessageBox.Show("File Salvato.", "Successo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
+                Cursor.Current = Cursors.Default;
                 MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [EsportaFile]", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -839,6 +885,12 @@ namespace LDCornici
 
         private void startTimer(Action my_tick)
         {
+            //un solo timer alla volta: quello precedente viene fermato e liberato
+            if (t != null)
+            {
+                t.Stop();
+                t.Dispose();
+            }
             t = new Timer();
             t.Interval = 50;
             t.Tick += (s, e) => my_tick();
@@ -877,7 +929,7 @@ namespace LDCornici
             }
             catch(Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1161,7 +1213,7 @@ namespace LDCornici
             }
             catch(Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1182,7 +1234,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1203,7 +1255,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1224,7 +1276,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -557,7 +557,7 @@
             this.BTN_CancellaSfondo.Size = new System.Drawing.Size(45, 45);
             this.BTN_CancellaSfondo.TabIndex = 9;
             this.BTN_CancellaSfondo.TabStop = false;
-            this.BTN_CancellaSfondo.Text = "No Back";
+            this.BTN_CancellaSfondo.Text = "Bianco";
             this.BTN_CancellaSfondo.UseVisualStyleBackColor = true;
             this.BTN_CancellaSfondo.Click += new System.EventHandler(this.BTN_CancellaSfondo_Click);
             // 

@@ -28,6 +28,14 @@ dotnet build "src\LD - Cornici.sln" -c Release
 
 The executable is written to `src\LD - Cornici\bin\Release\net10.0-windows\`. This build needs the .NET 10 runtime to run. The self-contained release package is a later step (see `docs/modernization-assessment.md`).
 
+## Tests
+
+```powershell
+dotnet test "src\LD - Cornici.sln" -c Release
+```
+
+The tests cover the logic that does not need a window, such as reading the player data from the photo file name.
+
 ## Repository layout
 
 ```
@@ -38,8 +46,11 @@ global.json                 .NET SDK version used to build
 .kiro/specs/net48-dpi-fix/    Design notes for the earlier .NET 4.8 retarget and DPI fix
 src/
   LD - Cornici.sln          Visual Studio solution
+  LD - Cornici.Core/        Logic without any window (file name parser)
+  LD - Cornici.Tests/       xUnit tests for LD - Cornici.Core
   LD - Cornici/
     LD - Cornici.csproj     SDK-style project (net10.0-windows), assembly information
+    ImageFiles.cs           Reads and writes image files (EXIF orientation, JPEG quality)
     Program.cs              Entry point
     InserimentoCornice_Form.*   Main (and only) window: UI, drawing, export
     Properties/             Resources, user settings, application manifest
