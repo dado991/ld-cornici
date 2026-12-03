@@ -31,6 +31,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\LD - Cornici.Core\LD - Cornici.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

@@ -977,16 +977,7 @@ namespace LDCornici
 
         private string calculateNomeGiocatore(string filename)
         {
-            try
-            {
-                string s = Path.GetFileNameWithoutExtension(filename);
-                s = s.Remove(s.IndexOf("_"));
-                return s;
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Nome(filename);
         }
 
         private void TBX_NomeGiocatore_TextChanged(object sender, EventArgs e)
@@ -1300,58 +1291,22 @@ namespace LDCornici
 
         private string calculateDataNascita(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-               
-                return componenti[2];
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.DataNascita(pathGiocatore);
         }
 
         private string calculateSquadra(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-
-                return componenti[1];
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Squadra(pathGiocatore);
         }
 
         private string calculatePeso(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-
-                return componenti[3];
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Peso(pathGiocatore);
         }
 
         private string calculateAltezza(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-
-                return componenti[4].Substring(0,componenti[4].LastIndexOf('.'));
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Altezza(pathGiocatore);
         }
 
         private void TBX_Statistiche_TextChanged(object sender, EventArgs e)
