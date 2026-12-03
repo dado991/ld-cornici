@@ -207,11 +207,18 @@ namespace LDCornici
         {
             try
             {             
-                //carico la foto in memoria (con l'orientamento EXIF), cosi' il file non resta bloccato, e libero quella precedente
-                Bitmap nuovoGiocatore = ImageFiles.Load(path, true);
-                using (Graphics g = this.CreateGraphics())
-                    nuovoGiocatore.SetResolution(g.DpiX, g.DpiY);
-                Bitmap nuovaAnteprima = ImageFiles.CreatePreview(nuovoGiocatore);
+                //la foto viene letta in memoria (con l'orientamento EXIF), cosi' il file non resta bloccato.
+                //se la foto e' gia' stata preparata in background la uso subito, altrimenti la carico adesso;
+                //la foto precedente viene liberata
+                LoadedPhoto foto = precaricamento.Take(path);
+                if (foto == null)
+                {
+                    float dpiX, dpiY;
+                    LeggiDpi(out dpiX, out dpiY);
+                    foto = PhotoLoader.Load(path, dpiX, dpiY);
+                }
+                Bitmap nuovoGiocatore = foto.Original;
+                Bitmap nuovaAnteprima = foto.Preview;
                 if (Giocatore != null)
                     Giocatore.Dispose();
                 if (GiocatoreAnteprima != null)
@@ -233,11 +240,50 @@ namespace LDCornici
 
                 //aggiorno la picturebox
                 PictBox.Invalidate();
+
+                //in modalita' cartella preparo in background la foto successiva
+                AvviaPrecaricamento();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [loadGiocatore]", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        //PRECARICAMENTO DELLA FOTO SUCCESSIVA
+
+        //se il precaricamento dovesse dare problemi basta metterlo a false: le foto si caricano al momento
+        private const bool PrecaricamentoAttivo = true;
+
+        private readonly PhotoPrefetcher precaricamento = new PhotoPrefetcher();
+
+        private void AvviaPrecaricamento()
+        {
+            if (!PrecaricamentoAttivo || elencoPathGiocatori.Length < 2)
+            {
+                precaricamento.Discard();
+                return;
+            }
+
+            string prossimo = elencoPathGiocatori[(selectedGiocatore + 1) % elencoPathGiocatori.Length];
+            float dpiX, dpiY;
+            LeggiDpi(out dpiX, out dpiY);
+            precaricamento.Start(prossimo, dpiX, dpiY);
+        }
+
+        private void LeggiDpi(out float dpiX, out float dpiY)
+        {
+            using (Graphics g = this.CreateGraphics())
+            {
+                dpiX = g.DpiX;
+                dpiY = g.DpiY;
+            }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            precaricamento.Dispose();
+            base.OnFormClosed(e);
         }
 
         private void centraGiocatore()
