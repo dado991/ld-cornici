@@ -46,11 +46,13 @@ global.json                 .NET SDK version used to build
 .kiro/specs/net48-dpi-fix/    Design notes for the earlier .NET 4.8 retarget and DPI fix
 src/
   LD - Cornici.sln          Visual Studio solution
-  LD - Cornici.Core/        Logic without any window (file name parser)
+  LD - Cornici.Core/        Logic without any window (file name parser, preview size rules)
   LD - Cornici.Tests/       xUnit tests for LD - Cornici.Core
   LD - Cornici/
     LD - Cornici.csproj     SDK-style project (net10.0-windows), assembly information
-    ImageFiles.cs           Reads and writes image files (EXIF orientation, JPEG quality)
+    CardRenderer.cs         Draws the card (preview and export)
+    ImageFiles.cs           Reads and writes image files (EXIF orientation, JPEG quality, reduced preview copy)
+    PhotoPrefetcher.cs      Prepares the next photo in the background
     Program.cs              Entry point
     InserimentoCornice_Form.*   Main (and only) window: UI, drawing, export
     Properties/             Resources, user settings, application manifest

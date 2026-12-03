@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using System.IO;
 using System.Drawing.Text;
 using System.Text.RegularExpressions;
+using System.Diagnostics;
 
 namespace LDCornici
 {
@@ -606,8 +607,8 @@ namespace LDCornici
 
         private void BTN_ZoomOut_MouseDown(object sender, MouseEventArgs e)
         {
-            startTimer(() => {
-                ZoomCentrato(1.0f / zoomRatio);
+            startTimer(passi => {
+                ZoomCentrato(1.0f / Convert.ToSingle(Math.Pow(zoomRatio, passi)));
             }); 
         }
 
@@ -618,9 +619,9 @@ namespace LDCornici
 
         private void BTN_ZoomIN_MouseDown(object sender, MouseEventArgs e)
         {
-            startTimer(() =>
+            startTimer(passi =>
             {
-                ZoomCentrato(zoomRatio);                
+                ZoomCentrato(Convert.ToSingle(Math.Pow(zoomRatio, passi)));
             }); 
         }
 
@@ -662,11 +663,11 @@ namespace LDCornici
 
         private void BTN_Orario_MouseDown(object sender, MouseEventArgs e)
         {
-            startTimer(() => {
+            startTimer(passi => {
                 if (Giocatore != null)
                 {
                     w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
-                    w2v.Rotate(rotationRatio);
+                    w2v.Rotate(rotationRatio * passi);
                     w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
                     PictBox.Invalidate();
                 }
@@ -680,11 +681,11 @@ namespace LDCornici
 
         private void BTN_Antiorario_MouseDown(object sender, MouseEventArgs e)
         {
-            startTimer(() => {
+            startTimer(passi => {
                 if (Giocatore != null)
                 {
                     w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
-                    w2v.Rotate(-rotationRatio);
+                    w2v.Rotate(-rotationRatio * passi);
                     w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
                     PictBox.Invalidate();
                 }
@@ -865,7 +866,12 @@ namespace LDCornici
 
         //TIMER PER AZIONI RIPETUTE
 
-        private void startTimer(Action my_tick)
+        private const int intervalloTimer = 50;
+
+        //my_tick riceve il numero di "passi": 1 e' il passo normale (un intervallo del timer).
+        //Se il PC e' lento e il disegno richiede piu' tempo, il passo e' piu' grande (fino a un massimo),
+        //cosi' zoom e rotazione hanno la stessa velocita' su ogni computer.
+        private void startTimer(Action<float> my_tick)
         {
             //un solo timer alla volta: quello precedente viene fermato e liberato
             if (t != null)
@@ -874,11 +880,20 @@ namespace LDCornici
                 t.Dispose();
             }
             t = new Timer();
-            t.Interval = 50;
-            t.Tick += (s, e) => my_tick();
+            t.Interval = intervalloTimer;
+
+            Stopwatch cronometro = Stopwatch.StartNew();
+            double ultimoTick = 0;
+            t.Tick += (s, e) =>
+            {
+                double adesso = cronometro.Elapsed.TotalMilliseconds;
+                float passi = (float)Math.Min(4.0, Math.Max(0.0, (adesso - ultimoTick) / intervalloTimer));
+                ultimoTick = adesso;
+                my_tick(passi);
+            };
             t.Start();
             //ESEGUO IL TICK SUBITO LA PRIMA VOLTA
-            my_tick();
+            my_tick(1.0f);
         }
 
         private void stopTimer()
