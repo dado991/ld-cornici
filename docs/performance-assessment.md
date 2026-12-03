@@ -6,7 +6,22 @@ Scope: how the app behaves on economy laptops (slow CPU, 4 GB RAM or less, HDD o
 
 ## How to read this
 
-This is a code-reading assessment. I have not measured anything: the sandbox is Linux and `System.Drawing` does not run there, and no Windows machine is available yet. Every cost below is a reasoned estimate from the code, and each item has a measurement attached in section 5. I do not know the typical size of the photos and frames, so the memory figures are examples, not observations.
+This is a code-reading assessment. I have not measured anything: the sandbox is Linux and `System.Drawing` does not run there, and no Windows machine is available yet. Every cost below is a reasoned estimate from the code, and each item has a measurement attached in section 5.
+
+## 0. Your workload (answers of 2026-12-03)
+
+| Item | Value | Derived figure |
+|---|---|---|
+| Input photo | 6000 x 4000 from a mirrorless camera | 24 MP. Decoded as 32-bit bitmap: **96 MB** |
+| Output | 13 x 18 cm at 300 dpi | **1535 x 2126 px** (3.3 MP), 13 MB as 32-bit bitmap. Frame at 100% is presumably this size |
+| Target PC | 4 CPU, 6 GB RAM, 250 GB SSD, 1080p, 64-bit Windows | Window does not fit at 150% (confirmed) |
+| Batch | 20 to 30 photos per session | 30 photos x 96 MB = about **2.9 GB** if none is released |
+
+Consequences:
+- The preview shows about 0.37 MP, so each repaint reads up to 24 MP of source pixels to produce 0.37 MP (section 1.1).
+- The export draws the photo at about 0.53 scale (6000 x 4000 into a 1535 x 2126 frame, cover mode). That is a 1.9x linear reduction, and the interpolation mode matters for print quality (section 1.8).
+- The SSD removes the disk concerns (settings writes, single-file extraction). The 4 cores allow background work: export photo N while the user positions photo N+1.
+- 6 GB RAM minus Windows and other programs leaves perhaps 3 GB. Section 1.3 is a real risk, not a theoretical one.
 
 ## 1. Where the time goes
 
@@ -19,10 +34,10 @@ This is a code-reading assessment. I have not measured anything: the sandbox is 
 3. Draws the **full-resolution frame PNG**, scaled down to the preview (`ratioCornice`).
 4. Draws up to five text fields, creating a new `Font` and `SolidBrush` for each.
 
-The preview is 554 x 672 pixels (about 0.37 megapixel), but the images are drawn at their original size. A 12 MP phone photo is therefore resampled down by roughly 30 times on every mouse move. GDI+ does this on the CPU. A rotated `DrawImage` is also normally slower than an axis-aligned one. On a fast desktop this is invisible. On a low-end CPU I expect visible lag while dragging, and the lag grows with photo size.
+The preview is 554 x 672 pixels (about 0.37 megapixel), but the images are drawn at their original size. With your 24 MP photos the drawing code resamples the photo down to roughly 6 times smaller in each direction (scale 0.17) on every mouse move. GDI+ does this on the CPU, on one core. A rotated `DrawImage` is also normally slower than an axis-aligned one. On a fast desktop this is invisible. On a low-end CPU I expect visible lag while dragging, and the lag grows with photo size.
 
 What would reduce it:
-- Draw from a **preview-size copy** of each image (made once at load) while the user interacts, and use the original only for export.
+- Draw from a **preview-size copy** of each image (made once at load) while the user interacts, and use the original only for export. For your photos a 3000 x 2000 copy (6 MP, 24 MB) keeps the preview sharp up to about 3x zoom past the fit position (preview scale 0.17 x 3 = 0.5). The original stays loaded for export (96 MB), or is decoded again at export time if memory is tight.
 - Convert both images once to `Format32bppPArgb`, the pixel format GDI+ draws fastest. I expect this to help, but it must be measured.
 - Draw at low interpolation quality while dragging, and redraw at high quality after the mouse stops.
 
@@ -39,7 +54,7 @@ What would reduce it:
 
 ### 1.3 Memory growth in batch mode
 
-`loadGiocatore` replaces `Giocatore` without disposing the previous bitmap, and `Cornice` too when reloaded. Each decoded 32-bit bitmap takes width x height x 4 bytes: 48 MB for 12 MP, 96 MB for 24 MP. Disposal then depends on the garbage collector finalizer, which does not know how much unmanaged memory GDI+ holds, so it runs late. On a 4 GB laptop with a browser open, a batch of large photos can reach `OutOfMemoryException`. GDI+ reports that as "Parameter is not valid" or "Out of memory", which would surface as the generic error box.
+`loadGiocatore` replaces `Giocatore` without disposing the previous bitmap, and `Cornice` too when reloaded. Each decoded 32-bit bitmap takes width x height x 4 bytes, which is 96 MB for a 6000 x 4000 photo. Disposal then depends on the garbage collector finalizer, which does not know how much unmanaged memory GDI+ holds, so it runs late. In a 30-photo batch the app may hold up to about 2.9 GB, on a PC with 6 GB RAM shared with Windows and other programs. Expect heavy paging, and possibly GDI+ "Out of memory" or "Parameter is not valid" errors, which surface as the generic error box. (The project is built as AnyCPU without the 32-bit preference, so it runs as a 64-bit process and the address space is not the limit. Physical RAM is.)
 
 `Bitmap.FromFile` also keeps the source file locked while the bitmap lives.
 
@@ -57,15 +72,28 @@ The zoom and rotate buttons apply a fixed step (x1.1 zoom, 1 degree) per 50 ms t
 
 ### 1.6 Window size on small screens
 
-The window is fixed at 844 x 696 client pixels (`FormBorderStyle.FixedSingle`, `AutoScaleMode.None`), and the preview height is fixed at 672 pixels. With the title bar the window is about 735 pixels tall. On a 1366 x 768 screen at 100%, the usable height is about 728 pixels after the taskbar, so the bottom of the window is probably cut off. On a 1920 x 1080 screen at 150%, Windows scales the window up (the app is DPI-unaware), which gives roughly 1,100 pixels of height on a 1,080 pixel screen. Loading a wide frame also widens the window, with no limit.
+The window is fixed at 844 x 696 client pixels (`FormBorderStyle.FixedSingle`, `AutoScaleMode.None`), the preview height is fixed at 672 pixels, and the left column of option boxes is itself a single stack that ends at y = 693. With the title bar the window is about 735 pixels tall. On a 1920 x 1080 screen at 150% Windows scales the window up (the app is DPI-unaware), giving about 1,100 physical pixels of height on a 1,080 pixel screen. You confirmed it does not fit.
 
-I have not seen this on a real screen. If confirmed, it is a usability problem on exactly the machines in question, and it is separate from CPU speed. The fix belongs with the PerMonitorV2 work: size the preview to the available work area and let the controls reflow.
+Design target for the fix: at 150% the screen offers about 720 logical pixels. After the title bar and taskbar that leaves roughly 640 pixels of client height, so the layout needs to shrink by at least 60 pixels, and it must not be a fixed number: the preview should take its height from the screen work area. Since both the preview and the option column are tall, the options need to reflow (for example two columns or tabs for Frame/Photo, Text and Export), not only the preview. A 13 x 18 frame has a 0.72 aspect ratio, so a 560 px tall preview is only about 400 px wide, which frees horizontal space for the options.
+
+This belongs with the PerMonitorV2 work, and it is a **layout redesign of the main window**. It changes how the app looks, so I will propose a mock-up for your approval before building it.
 
 ### 1.7 Smaller items
 
-- `Settings.Save()` is called on every mouse release in move mode and five times on Reset. This is a small XML write, but on a slow disk it blocks the UI. Saving once on form close (and when a value is committed) is enough.
+- `Settings.Save()` is called on every mouse release in move mode and five times on Reset. It is a small XML write, and on your SSD it is not a problem. It can stay until phase 4.
 - `MeasureString` runs on every key press in the text boxes. The cost is small. It can stay.
-- Photo orientation: `Bitmap.FromFile` ignores the EXIF orientation tag, so phone photos taken in portrait may appear rotated. This is a functional issue, not speed, and needs a check with a real photo.
+- Photo orientation: `Bitmap.FromFile` ignores the EXIF orientation tag. Mirrorless cameras normally write this tag for portrait shots, so portrait photos probably load rotated by 90 degrees. This is a functional issue, not speed, and needs a check with a real photo.
+
+### 1.8 Print quality of the export (found while checking the 13 x 18 cm workflow)
+
+These are not speed problems, but they matter for a 300 dpi print and the fixes cost some CPU, so they belong in the same plan. All four need checking on a real export.
+
+1. **File resolution is saved as 96 dpi.** `EsportaFile` sets `bmp.SetResolution(96, 96)` before saving (the 1.9.0 DPI fix). The pixels are right (1535 x 2126), but a print program that reads the dpi tag will size the picture at about 40 x 56 cm instead of 13 x 18 cm. The tag should be 300 dpi if the print workflow uses it.
+2. **JPEG quality is the GDI+ default.** `Save(path, ImageFormat.Jpeg)` has no encoder parameters. As far as I know the default quality is 75, which is low for print. A quality of about 92 to 95 would be normal.
+3. **Downscaling quality.** The photo is reduced 1.9x with the default interpolation (bilinear). `InterpolationMode.HighQualityBicubic` with `PixelOffsetMode.HighQuality` gives cleaner results for a reduction. It is slower, which is acceptable for the export (done once, in the background) but not for the interactive preview.
+4. **Text smoothing.** The export uses `ClearTypeGridFit`. ClearType on a bitmap that has transparent areas can leave coloured edges on the text. Grayscale anti-aliasing is safer for a printed card.
+
+What would reduce it: split the render into two quality profiles, "interactive" (fast, low interpolation, cached proxy images) and "export" (high interpolation, original images, grayscale text smoothing).
 
 ## 2. Start-up and installation size
 
@@ -75,7 +103,8 @@ Self-contained is the chosen delivery. Points that matter on weak machines:
 - **Trimming:** not usable. Microsoft does not support trimming for Windows Forms, and the SDK blocks it ([discussion](https://github.com/dotnet/sdk/issues/22763)). So a self-contained build will be large (the whole .NET runtime plus the Windows Desktop libraries, well over 100 MB unpacked by my estimate; I will measure it when the build exists).
 - **Single file vs folder:** a single `.exe` is convenient, but it may unpack native files to a temporary folder on first start, and compression makes start-up slower. On an HDD, a plain folder (zipped for distribution, or put in an installer) may start faster. I will publish both and measure.
 - **Runtime switches** to test, not to adopt blindly: `System.GC.Concurrent=false` (no background GC thread) and `TieredPGO=false` (less instrumentation). Keep them only if the measurements show a gain.
-- **x64 only:** target `win-x64`. If any target PC is 32-bit Windows 10 or ARM, tell me, because that needs another publish profile.
+- **x64 only:** all targets are 64-bit Windows, so publish `win-x64` only.
+- The target PCs have an SSD, so unpacking of a single-file build is less of a concern than I first assumed. I will still compare both variants.
 
 ## 3. What the code already does well
 
@@ -97,8 +126,11 @@ Self-contained is the chosen delivery. Points that matter on weak machines:
 | 8 | Preview sized to the work area, responsive layout | 1.6 | Medium to large | with PerMonitorV2 |
 | 9 | ReadyToRun, single-file vs folder comparison, runtime switches | Section 2 | Small | 6 |
 | 10 | Save settings on close or commit, not on every mouse release | 1.7 | Small | 4 |
+| 11 | Window fits 1080p at 150%: preview from work area, options reflowed (needs your approval of a mock-up) | 1.6 | Medium to large | With PerMonitorV2 |
+| 12 | Export quality profile: 300 dpi tag, JPEG quality, bicubic downscale, grayscale text | 1.8 | Small | 3 (needs a Windows check) |
+| 13 | EXIF orientation applied on load | 1.7 | Small | 3 |
 
-Items 2 to 4 are small and safe and could ship with the first modernized build. Item 5 gives the biggest visible change on slow PCs. Item 7 depends on the renderer extraction.
+Items 2 to 4 are small and safe and could ship with the first modernized build. Item 5 gives the biggest visible change while editing. Item 7 depends on the renderer extraction. Items 12 and 13 change the output, so each needs a before/after check with your reference exports.
 
 ## 5. Measurement plan (needs a Windows machine)
 
@@ -113,10 +145,12 @@ Items 2 to 4 are small and safe and could ship with the first modernized build. 
 3. Repeat the same measurements after each action in section 4 and keep the numbers in `docs/`.
 4. Automated tests (xUnit) cover correctness only: parser, layout maths and renderer output against reference images. Timing is machine-dependent, so it is recorded by hand and not enforced by a pass/fail test.
 
-## 6. Information I need
+## 6. Answers received and open questions
 
-1. Typical **photo resolution and file size** (for example 12 MP JPEG from a phone), and the typical **frame size in pixels**.
-2. The **hardware of the weakest target laptop**: CPU, RAM, HDD or SSD, screen resolution and Windows scaling.
-3. The **largest batch** processed in one session (10 photos, 100, 500?).
-4. Does the window already **not fit** on any of those screens today?
-5. Are all targets **64-bit Windows**?
+Answered on 2026-12-03: photo 6000 x 4000 from a mirrorless camera; output 13 x 18 cm at 300 dpi; target PC with 4 CPU, 6 GB RAM, 250 GB SSD, 1080p; batches of 20 to 30 photos; the window does not fit at 150%; all targets are 64-bit Windows. See section 0.
+
+Open questions:
+1. **Frame file size.** Is the frame PNG already 1535 x 2126 px (13 x 18 cm at 300 dpi), or is it larger or smaller? And which percentage do you normally use for export?
+2. **Print workflow.** Does the print software or lab use the dpi tag of the file (item 12.1), or only the pixel size?
+3. **Photo format.** JPEG from the camera, or also RAW converted to TIFF? TIFF and 16-bit files change the memory figures.
+4. **Layout redesign.** Are you open to a rearranged main window (item 11), for example tabs or two columns, if the preview and all functions stay available? A mock-up would come first.

@@ -53,6 +53,7 @@ Ordered by impact. None of these are being fixed in this branch yet; they are in
 3. **`transformPoint(Matrix m, ...)` ignores `m`** and always uses `v2w`. It works only because every caller passes `v2w`.
 4. **Error dialogs have swapped arguments** in the font handlers: `MessageBox.Show("Errore", ex.Message, ...)` shows the message as the title.
 5. **JPEG and BMP export with a transparent background.** The default background is fully transparent (alpha 0). These formats have no alpha, so the result is probably black behind the photo. Needs a check on Windows. Decision: fill white.
+7. **Export quality for print** (see performance assessment, 1.8): file saved with a 96 dpi tag, default JPEG quality, default interpolation, ClearType text on a bitmap with transparency. Also probably no EXIF orientation handling for mirrorless portrait shots.
 6. **Photo file stays locked.** `Bitmap.FromFile` keeps the file open until the bitmap is disposed, and the previous bitmap is never disposed when the next photo is loaded. In batch mode this also leaks GDI memory.
 
 ### 4.2 Resource handling
@@ -89,7 +90,7 @@ Each phase leaves the app working and can be released on its own.
 | 0 | Safety net | Tag `v1.9.0`. On Windows, export 5 or 6 reference images (single, batch, each format, 100% and 150% scaling, with and without background colour). These become the before/after comparison. | None |
 | 1 | Platform move | SDK-style `.csproj`, `net10.0-windows`, `UseWindowsForms`, `ImplicitUsings`/`Nullable` off for now, assembly info into the project file, `Properties/app.manifest` cleaned (remove CAS block), `global.json`, `.editorconfig`. **No C# code change.** No settings import (decision 4). | Low |
 | 2 | App start-up | Replace `EnableVisualStyles`/`SetCompatibleTextRenderingDefault` with `ApplicationConfiguration.Initialize()`. Decide DPI mode (see 6). | Low to medium |
-| 3 | Fix correctness | Items 4.1 and 4.2 above, each as its own small commit with a before/after check. | Low |
+| 3 | Fix correctness | Items 4.1 and 4.2 above, plus the small performance and print-quality items 2, 3, 4, 12 and 13 of the performance assessment, each as its own small commit with a before/after check. | Low |
 | 4 | Structure | Extract: file-name parser, a `TextField` model (replaces the five copies), a renderer used by preview and export, a settings wrapper. Form shrinks to UI wiring. | Medium |
 | 5 | C# modernization | File-scoped namespaces, `using` declarations, pattern matching and switch expressions, string interpolation, nullable reference types enabled, analyzers at `latest-recommended`. Mostly mechanical once phase 4 is done. | Low |
 | 6 | Build and delivery | Local publish script (no CI): self-contained `win-x64`, ReadyToRun. Compare single-file against a plain folder for start-up time on a low-end laptop. Optional installer or zip. | Low |
