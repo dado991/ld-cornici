@@ -122,3 +122,9 @@ I recommend the split, with the confirmation on the text positions only.
 1. **Reset:** do you want the split in section 5 (recommended), a single button as today, or only "Adatta"?
 2. **Lock:** is the behaviour in section 3 right? In particular: locked also blocks zoom, rotate and "Adatta", and the lock stays on when you go to the next photo.
 3. **Layout:** is this revision acceptable? If yes, it becomes the target for the layout work, and I can start phase 1 (modern project, no C# changes) on a new branch.
+
+## 10. Decisions (2026-12-03)
+
+1. **Reset:** split as proposed. "Adatta" for the photo, and "Posizioni testi predefinite" (with confirmation) for the texts.
+2. **Lock:** as described in section 3. Locked blocks drag, wheel zoom, the zoom and rotate buttons and "Adatta". Texts stay draggable. The lock stays on when going to the next photo.
+3. **Layout:** approved as the target for the layout work.
