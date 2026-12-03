@@ -256,13 +256,6 @@ namespace LDCornici
             }
         }
 
-        //FONT IN PIXEL: la dimensione in punti viene convertita a 96 DPI fissi, cosi' il testo ha la stessa
-        //dimensione rispetto alla cornice qualunque sia la scala di Windows (100%, 125%, 150%...)
-        private static Font FontPx(Font f)
-        {
-            return new Font(f.FontFamily, f.SizeInPoints * 96.0f / 72.0f, f.Style, GraphicsUnit.Pixel);
-        }
-
         //GESTIONE FINESTRA DI DISEGNO
 
         private Matrix w2v = new Matrix();
@@ -282,108 +275,45 @@ namespace LDCornici
 
         private void paint(Graphics g, bool paintEvent, Size areaDisegno, Matrix startMatrix)
         {
-            g.Transform = startMatrix;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            if (paintEvent)
+            CardRenderer.Paint(g, CreaStatoDisegno(), paintEvent, areaDisegno, startMatrix);
+        }
+
+        //raccoglie dalla finestra tutto quello che serve per disegnare la figurina
+        private CardRenderState CreaStatoDisegno()
+        {
+            return new CardRenderState
             {
-                //anteprima: disegno veloce
-                g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            }
-            else
-            {
-                //esportazione per la stampa: riduzione della foto di qualita' e testo con sfumatura a grigi
-                //(il ClearType lascia bordi colorati su un'immagine con zone trasparenti).
-                //AntiAliasGridFit ha le stesse misure del ClearTypeGridFit usato per posizionare i testi.
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            }
-
-            //colore di sfondo
-            using (SolidBrush sfondo = new SolidBrush(coloreSfondo))
-                g.FillRectangle(sfondo, new Rectangle(-1, -1, areaDisegno.Width + 2, areaDisegno.Height + 2));
-
-            //se non c'è ne un sfondo, ne una cornice e è un evento di disegno della finestra
-            if (paintEvent && Cornice == null && Giocatore == null)
-            {
-                using (Font fontMessaggio = new Font("Arial", 20))
-                using (SolidBrush coloreMessaggio = new SolidBrush(ColorInstrument.ContrastColor(coloreSfondo)))
-                    g.DrawString("Aggiungere una foto e una cornice", fontMessaggio, coloreMessaggio, new PointF(0f, 0f));
-            }
-
-            //se c'è uno sfondo la disegno
-            if (Giocatore != null)
-            {
-                using (Matrix m = startMatrix.Clone())
-                {
-                    m.Multiply(w2v);
-
-                    g.Transform = m;
-
-                    g.DrawImage(Giocatore, posizioneGiocatore);
-                }
-            }
-
-            //se c'è una cornice la disegno
-            if (Cornice != null)
-            {
-                g.Transform = startMatrix;
-                g.ScaleTransform(Convert.ToSingle(ratioCornice), Convert.ToSingle(ratioCornice));
-                g.DrawImage(Cornice, new Point(0, 0));
-            }           
- 
-            //se devo scrivere il nome del giocatore
-            if(CBX_NomeGiocatore.Checked)
-            {
-                g.Transform = startMatrix;
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF p = new PointF(posizioneNome.X - dimNome.Width / 2.0f, posizioneNome.Y);
-                using (Font fp = FontPx(fontNome))
-                using (SolidBrush br = new SolidBrush(coloreNome))
-                    g.DrawString(TBX_NomeGiocatore.Text, fp, br, p);
-            }
-
-            //se devo scrivere le statistiche del giocatore
-            if(CBX_Statistiche.Checked)
-            {
-                //DATA DI NASCITA
-                g.Transform = startMatrix;
-                //ruoto la matrice per scrivere in verticale
-                //g.TranslateTransform(posizioneStatistiche.X, posizioneStatistiche.Y );
-                //g.RotateTransform(-90);
-                //g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF pst = new PointF(posizioneDataNascita.X - dimDataNascita.Width / 2.0f, posizioneDataNascita.Y);
-                using (Font fp = FontPx(fontStatistiche))
-                using (SolidBrush br = new SolidBrush(coloreStatistiche))
-                    g.DrawString(TBX_DataNascita.Text, fp, br, pst);
-
-                //SQUADRA
-                g.Transform = startMatrix;
-                //ruoto la matrice per scrivere in verticale
-                //g.TranslateTransform(posizioneSquadra.X, posizioneSquadra.Y);
-                //g.RotateTransform(-90);
-                //g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF psq = new PointF(posizioneSquadra.X - dimSquadra.Width / 2.0f, posizioneSquadra.Y);
-                using (Font fp = FontPx(fontSquadra))
-                using (SolidBrush br = new SolidBrush(coloreStatistiche))
-                    g.DrawString(TBX_Squadra.Text, fp, br, psq);
-
-                //PESO
-                g.Transform = startMatrix;          
-                PointF pps = new PointF(posizionePeso.X - dimPeso.Width / 2.0f, posizionePeso.Y);
-                using (Font fp = FontPx(fontPeso))
-                using (SolidBrush br = new SolidBrush(coloreStatistiche))
-                    g.DrawString(TBX_Peso.Text, fp, br, pps);
-
-                //ALTEZZA
-                g.Transform = startMatrix;           
-                PointF pal = new PointF(posizioneAltezza.X - dimAltezza.Width / 2.0f, posizioneAltezza.Y);
-                using (Font fp = FontPx(fontAltezza))
-                using (SolidBrush br = new SolidBrush(coloreStatistiche))
-                    g.DrawString(TBX_Altezza.Text, fp, br, pal);
-            }
+                Sfondo = coloreSfondo,
+                Cornice = Cornice,
+                RatioCornice = ratioCornice,
+                Giocatore = Giocatore,
+                WorldToView = w2v,
+                PosizioneGiocatore = posizioneGiocatore,
+                NomeAttivo = CBX_NomeGiocatore.Checked,
+                StatisticheAttive = CBX_Statistiche.Checked,
+                Nome = TBX_NomeGiocatore.Text,
+                Squadra = TBX_Squadra.Text,
+                DataNascita = TBX_DataNascita.Text,
+                Peso = TBX_Peso.Text,
+                Altezza = TBX_Altezza.Text,
+                FontNome = fontNome,
+                FontStatistiche = fontStatistiche,
+                FontSquadra = fontSquadra,
+                FontPeso = fontPeso,
+                FontAltezza = fontAltezza,
+                ColoreNome = coloreNome,
+                ColoreStatistiche = coloreStatistiche,
+                PosizioneNome = posizioneNome,
+                PosizioneDataNascita = posizioneDataNascita,
+                PosizioneSquadra = posizioneSquadra,
+                PosizionePeso = posizionePeso,
+                PosizioneAltezza = posizioneAltezza,
+                DimNome = dimNome,
+                DimDataNascita = dimDataNascita,
+                DimSquadra = dimSquadra,
+                DimPeso = dimPeso,
+                DimAltezza = dimAltezza
+            };
         }
 
         //SPOSTAMENTO GIOCATORE O NOME
@@ -1023,7 +953,7 @@ namespace LDCornici
         private void calcolaDimTesto()
         {
             using (Graphics gv = this.CreateGraphics())
-            using (Font fp = FontPx(fontNome))
+            using (Font fp = CardRenderer.FontPx(fontNome))
                 dimNome = gv.MeasureString(TBX_NomeGiocatore.Text, fp);
         }
 
@@ -1298,10 +1228,10 @@ namespace LDCornici
         {
             using (Graphics gv = this.CreateGraphics())
             {
-                using (Font fp = FontPx(fontStatistiche)) dimDataNascita = gv.MeasureString(TBX_DataNascita.Text, fp);
-                using (Font fp = FontPx(fontPeso)) dimPeso = gv.MeasureString(TBX_Peso.Text, fp);
-                using (Font fp = FontPx(fontAltezza)) dimAltezza = gv.MeasureString(TBX_Altezza.Text, fp);
-                using (Font fp = FontPx(fontSquadra)) dimSquadra = gv.MeasureString(TBX_Squadra.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontStatistiche)) dimDataNascita = gv.MeasureString(TBX_DataNascita.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontPeso)) dimPeso = gv.MeasureString(TBX_Peso.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontAltezza)) dimAltezza = gv.MeasureString(TBX_Altezza.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontSquadra)) dimSquadra = gv.MeasureString(TBX_Squadra.Text, fp);
             }
         }
 
