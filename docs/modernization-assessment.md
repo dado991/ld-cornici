@@ -53,7 +53,7 @@ Ordered by impact. None of these are being fixed in this branch yet; they are in
 3. **`transformPoint(Matrix m, ...)` ignores `m`** and always uses `v2w`. It works only because every caller passes `v2w`.
 4. **Error dialogs have swapped arguments** in the font handlers: `MessageBox.Show("Errore", ex.Message, ...)` shows the message as the title.
 5. **JPEG and BMP export with a transparent background.** The default background is fully transparent (alpha 0). These formats have no alpha, so the result is probably black behind the photo. Needs a check on Windows. Decision: fill white.
-7. **Export quality for print** (see performance assessment, 1.8): file saved with a 96 dpi tag, default JPEG quality, default interpolation, ClearType text on a bitmap with transparency. Also probably no EXIF orientation handling for mirrorless portrait shots.
+7. **Export quality for print** (see performance assessment, 1.8): default JPEG quality, default interpolation, ClearType text on a bitmap with transparency. Also probably no EXIF orientation handling for mirrorless portrait shots. The 96 dpi file tag stays as it is, because printing scales to the paper.
 6. **Photo file stays locked.** `Bitmap.FromFile` keeps the file open until the bitmap is disposed, and the previous bitmap is never disposed when the next photo is loaded. In batch mode this also leaks GDI memory.
 
 ### 4.2 Resource handling

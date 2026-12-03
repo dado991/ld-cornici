@@ -17,6 +17,12 @@ This is a code-reading assessment. I have not measured anything: the sandbox is 
 | Target PC | 4 CPU, 6 GB RAM, 250 GB SSD, 1080p, 64-bit Windows | Window does not fit at 150% (confirmed) |
 | Batch | 20 to 30 photos per session | 30 photos x 96 MB = about **2.9 GB** if none is released |
 
+Further answers (second round):
+- **Output size** is set by the frame file: its pixel size and aspect ratio decide everything, scaled by the export percentage. The user does not force the photo to fill the frame. White areas are acceptable.
+- **Printing** is done by scaling the image to the largest size that fits the paper. The pixel size matters, the dpi tag in the file does not.
+- **Photos are always JPEG.**
+- **"Batch" is a folder workflow, not unattended processing.** The user opens a set of photos once, then checks each one by hand: centres, zooms, crops, and saves. The time per photo is mostly human time. The app must feel instant while the user works on the current photo, and the next photo should already be ready when they move on.
+
 Consequences:
 - The preview shows about 0.37 MP, so each repaint reads up to 24 MP of source pixels to produce 0.37 MP (section 1.1).
 - The export draws the photo at about 0.53 scale (6000 x 4000 into a 1535 x 2126 frame, cover mode). That is a 1.9x linear reduction, and the interpolation mode matters for print quality (section 1.8).
@@ -45,12 +51,12 @@ What would reduce it:
 
 `EsportaFile` builds the bitmap, draws, encodes and saves PNG/JPEG/BMP inside the click handler. The window freezes ("Not responding" after a few seconds is possible) for the whole export. PNG encoding of a large image is the slowest step on a weak CPU. At 100% the bitmap has the frame's pixel size, for example 2000 x 3000 = 6 MP = 24 MB.
 
-In batch mode ("save and next") the same thread then loads the next photo (full decode), and a modal "File Salvato." message box needs a click after **every** photo. The message box is the largest cost for the operator in a batch of many photos, regardless of CPU.
+In folder mode ("save and next") the same thread then decodes the next 24 MP photo, and a modal "File Salvato." message box needs a click after **every** photo. Since the user works through each photo by hand, the waiting that hurts is the pause between pressing "save and next" and seeing the next photo ready to edit: export, then decode, then the message box, all in sequence on one thread.
 
 What would reduce it:
-- Run export on a background task, using a snapshot of the render settings (fields, positions, fonts, colours, matrix). This requires the renderer extraction in phase 4, because today `paint` reads form controls directly.
+- While the user edits photo N, **decode photo N+1 in the background** (one extra decoded photo, about 96 MB, kept in memory). "Save and next" then shows the next photo almost immediately. This is the most useful change for this workflow. Keep at most the current and the next photo in memory.
+- Run the export on a background task, using a snapshot of the render settings (fields, positions, fonts, colours, matrix), so the user can start on photo N+1 while N is written. This requires the renderer extraction in phase 4, because today `paint` reads form controls directly.
 - Replace the success message box with a status line, and keep message boxes only for errors.
-- In batch mode, decode the next photo in the background while the user positions the current one.
 
 ### 1.3 Memory growth in batch mode
 
@@ -86,9 +92,9 @@ This belongs with the PerMonitorV2 work, and it is a **layout redesign of the ma
 
 ### 1.8 Print quality of the export (found while checking the 13 x 18 cm workflow)
 
-These are not speed problems, but they matter for a 300 dpi print and the fixes cost some CPU, so they belong in the same plan. All four need checking on a real export.
+These are not speed problems, but they matter for the printed result and the fixes cost some CPU, so they belong in the same plan. Items 2 to 4 need checking on a real export.
 
-1. **File resolution is saved as 96 dpi.** `EsportaFile` sets `bmp.SetResolution(96, 96)` before saving (the 1.9.0 DPI fix). The pixels are right (1535 x 2126), but a print program that reads the dpi tag will size the picture at about 40 x 56 cm instead of 13 x 18 cm. The tag should be 300 dpi if the print workflow uses it.
+1. **File resolution is saved as 96 dpi.** `EsportaFile` sets `bmp.SetResolution(96, 96)` before saving (the 1.9.0 DPI fix). **No action:** you print by scaling to the largest size that fits the paper, so the dpi tag has no effect on your result. I keep the current behaviour.
 2. **JPEG quality is the GDI+ default.** `Save(path, ImageFormat.Jpeg)` has no encoder parameters. As far as I know the default quality is 75, which is low for print. A quality of about 92 to 95 would be normal.
 3. **Downscaling quality.** The photo is reduced 1.9x with the default interpolation (bilinear). `InterpolationMode.HighQualityBicubic` with `PixelOffsetMode.HighQuality` gives cleaner results for a reduction. It is slower, which is acceptable for the export (done once, in the background) but not for the interactive preview.
 4. **Text smoothing.** The export uses `ClearTypeGridFit`. ClearType on a bitmap that has transparent areas can leave coloured edges on the text. Grayscale anti-aliasing is safer for a printed card.
@@ -127,8 +133,11 @@ Self-contained is the chosen delivery. Points that matter on weak machines:
 | 9 | ReadyToRun, single-file vs folder comparison, runtime switches | Section 2 | Small | 6 |
 | 10 | Save settings on close or commit, not on every mouse release | 1.7 | Small | 4 |
 | 11 | Window fits 1080p at 150%: preview from work area, options reflowed (needs your approval of a mock-up) | 1.6 | Medium to large | With PerMonitorV2 |
-| 12 | Export quality profile: 300 dpi tag, JPEG quality, bicubic downscale, grayscale text | 1.8 | Small | 3 (needs a Windows check) |
+| 12 | Export quality profile: JPEG quality, bicubic downscale, grayscale text (no dpi change) | 1.8 | Small | 3 (needs a Windows check) |
+| 14 | Decode the next photo in the background, keep at most current and next in memory | 1.2 | Medium | 4 |
 | 13 | EXIF orientation applied on load | 1.7 | Small | 3 |
+
+Given the interactive workflow, my priority order is: 5 and 6 (preview feels instant), 2 and 14 (no memory growth, next photo ready), 11 (window fits), then 7.
 
 Items 2 to 4 are small and safe and could ship with the first modernized build. Item 5 gives the biggest visible change while editing. Item 7 depends on the renderer extraction. Items 12 and 13 change the output, so each needs a before/after check with your reference exports.
 
@@ -147,10 +156,9 @@ Items 2 to 4 are small and safe and could ship with the first modernized build. 
 
 ## 6. Answers received and open questions
 
-Answered on 2026-12-03: photo 6000 x 4000 from a mirrorless camera; output 13 x 18 cm at 300 dpi; target PC with 4 CPU, 6 GB RAM, 250 GB SSD, 1080p; batches of 20 to 30 photos; the window does not fit at 150%; all targets are 64-bit Windows. See section 0.
+Answered on 2026-12-03: photo 6000 x 4000 JPEG from a mirrorless camera; the frame file decides output size and aspect ratio; printing scales to the paper, so the dpi tag is irrelevant; target PC with 4 CPU, 6 GB RAM, 250 GB SSD, 1080p; 20 to 30 photos per folder, each checked by hand; the window does not fit at 150%; all targets are 64-bit Windows; the main window may be rearranged. See section 0.
 
 Open questions:
-1. **Frame file size.** Is the frame PNG already 1535 x 2126 px (13 x 18 cm at 300 dpi), or is it larger or smaller? And which percentage do you normally use for export?
-2. **Print workflow.** Does the print software or lab use the dpi tag of the file (item 12.1), or only the pixel size?
-3. **Photo format.** JPEG from the camera, or also RAW converted to TIFF? TIFF and 16-bit files change the memory figures.
-4. **Layout redesign.** Are you open to a rearranged main window (item 11), for example tabs or two columns, if the preview and all functions stay available? A mock-up would come first.
+1. **Frame pixel size.** What is the typical frame file size in pixels, and do you use 100% export? This sets the export cost. A rough figure (for example "about 1500 x 2100") is enough.
+2. **Transparent areas in PNG.** Where the photo does not cover the frame, JPEG and BMP will now be white. Should PNG also be white, or keep transparency when no background colour is chosen? I recommend white everywhere, because you print and white areas are fine.
+3. **Going back.** "Previous photo" currently reloads the photo and loses the position you set. Do you want the app to remember the placement of each photo during the session (position, zoom, rotation)? This is a new feature, so I only ask. I would not add it unless you want it.
