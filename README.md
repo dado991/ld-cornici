@@ -17,47 +17,42 @@ Windows desktop tool (WinForms, C#) that places a player's photo inside a transp
 
 ## Requirements
 
-- Windows 10 (1903 or later) or Windows 11. .NET Framework 4.8 is included in these versions, nothing to install.
-- To build: Visual Studio 2019 or later, or MSBuild with the .NET Framework 4.8 targeting pack (Developer Pack, or the NuGet package `Microsoft.NETFramework.ReferenceAssemblies.net48`).
+- Windows 10 or Windows 11, 64-bit. The release is self-contained, so nothing needs to be installed.
+- To build: the .NET 10 SDK (see `global.json`). Visual Studio is optional; use a version that supports .NET 10.
 
 ## Build
 
 ```powershell
-msbuild "src\LD - Cornici.sln" /p:Configuration=Release
+dotnet build "src\LD - Cornici.sln" -c Release
 ```
 
-The executable is written to `src\LD - Cornici\bin\Release\`.
-
-If only the .NET Framework runtime is installed (no targeting pack), extract the NuGet package `Microsoft.NETFramework.ReferenceAssemblies.net48` and point MSBuild at it:
-
-```powershell
-$fw  = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
-$ref = "<extracted package>\build\.NETFramework\v4.8"
-& "$fw\MSBuild.exe" "src\LD - Cornici.sln" /p:Configuration=Release /p:FrameworkPathOverride="$ref"
-```
+The executable is written to `src\LD - Cornici\bin\Release\net10.0-windows\`. This build needs the .NET 10 runtime to run. The self-contained release package is a later step (see `docs/modernization-assessment.md`).
 
 ## Repository layout
 
 ```
 assets/                     Source artwork (icon)
 LICENSE                     All rights reserved
-.kiro/specs/net48-dpi-fix/    Design notes for the .NET 4.8 retarget and DPI fix
+docs/                       Modernization assessment, performance assessment, UI mock-up
+global.json                 .NET SDK version used to build
+.kiro/specs/net48-dpi-fix/    Design notes for the earlier .NET 4.8 retarget and DPI fix
 src/
   LD - Cornici.sln          Visual Studio solution
   LD - Cornici/
+    LD - Cornici.csproj     SDK-style project (net10.0-windows), assembly information
     Program.cs              Entry point
     InserimentoCornice_Form.*   Main (and only) window: UI, drawing, export
-    Properties/             Assembly info, resources, user settings
+    Properties/             Resources, user settings, application manifest
     Resources/              Toolbar button images
-    app.config              Default values for the user settings
 ```
 
 ## Notes
 
 - Code, comments and UI text are in Italian.
-- The project targets .NET Framework 4.8 (retargeted from 4.0).
-- ClickOnce publishing settings were removed from the project file.
-- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is still DPI-unaware in its manifest, so Windows scales the window as before.
+- The project targets .NET 10 (`net10.0-windows`), Windows Forms.
+- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is DPI-unaware, so Windows scales the window as before.
+- The default font is set to Microsoft Sans Serif 8.25 pt in the project file, to keep the layout of the .NET Framework version.
+- User settings are stored in a new location by modern .NET. The settings saved by version 1.9.0 are not imported, so the first start uses the default values.
 
 ## License
 
