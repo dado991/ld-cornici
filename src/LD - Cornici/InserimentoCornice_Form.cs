@@ -947,7 +947,7 @@ namespace LDCornici
             }
             else
             {
-                BTN_BloccaFoto.ResetBackColor();
+                BTN_BloccaFoto.BackColor = Color.FromArgb(253, 236, 214);
                 BTN_BloccaFoto.ForeColor = Color.FromArgb(0, 84, 166);
             }
             stopTimer();

@@ -954,6 +954,7 @@ namespace LDCornici
             // 
             // BTN_ZoomIN
             // 
+            this.BTN_ZoomIN.BackColor = Color.FromArgb(222, 235, 247);
             this.BTN_ZoomIN.Cursor = Cursors.Hand;
             this.BTN_ZoomIN.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_ZoomIN.ForeColor = Color.FromArgb(0, 84, 166);
@@ -963,11 +964,12 @@ namespace LDCornici
             this.BTN_ZoomIN.Size = new Size(45, 45);
             this.BTN_ZoomIN.TabIndex = 0;
             this.BTN_ZoomIN.TabStop = false;
-            this.BTN_ZoomIN.UseVisualStyleBackColor = true;
+            this.BTN_ZoomIN.UseVisualStyleBackColor = false;
             this.BTN_ZoomIN.Click += new System.EventHandler(this.BTN_ZoomIN_Click);
             // 
             // BTN_ZoomOut
             // 
+            this.BTN_ZoomOut.BackColor = Color.FromArgb(222, 235, 247);
             this.BTN_ZoomOut.Cursor = Cursors.Hand;
             this.BTN_ZoomOut.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_ZoomOut.ForeColor = Color.FromArgb(0, 84, 166);
@@ -977,41 +979,44 @@ namespace LDCornici
             this.BTN_ZoomOut.Size = new Size(45, 45);
             this.BTN_ZoomOut.TabIndex = 1;
             this.BTN_ZoomOut.TabStop = false;
-            this.BTN_ZoomOut.UseVisualStyleBackColor = true;
+            this.BTN_ZoomOut.UseVisualStyleBackColor = false;
             this.BTN_ZoomOut.Click += new System.EventHandler(this.BTN_ZoomOut_Click);
             // 
             // BTN_Antiorario
             // 
+            this.BTN_Antiorario.BackColor = Color.FromArgb(222, 235, 247);
             this.BTN_Antiorario.Cursor = Cursors.Hand;
-            this.BTN_Antiorario.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_Antiorario.Font = new Font("Segoe UI Symbol", 22F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_Antiorario.ForeColor = Color.FromArgb(0, 84, 166);
-            this.BTN_Antiorario.Text = "\uE7A7";
+            this.BTN_Antiorario.Text = "\u21BA";
             this.BTN_Antiorario.Location = new Point(7, 112);
             this.BTN_Antiorario.Name = "BTN_Antiorario";
             this.BTN_Antiorario.Size = new Size(45, 45);
             this.BTN_Antiorario.TabIndex = 2;
             this.BTN_Antiorario.TabStop = false;
-            this.BTN_Antiorario.UseVisualStyleBackColor = true;
+            this.BTN_Antiorario.UseVisualStyleBackColor = false;
             this.BTN_Antiorario.MouseDown += new MouseEventHandler(this.BTN_Antiorario_MouseDown);
             this.BTN_Antiorario.MouseUp += new MouseEventHandler(this.BTN_Antiorario_MouseUp);
             // 
             // BTN_Orario
             // 
+            this.BTN_Orario.BackColor = Color.FromArgb(222, 235, 247);
             this.BTN_Orario.Cursor = Cursors.Hand;
-            this.BTN_Orario.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_Orario.Font = new Font("Segoe UI Symbol", 22F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_Orario.ForeColor = Color.FromArgb(0, 84, 166);
-            this.BTN_Orario.Text = "\uE7A6";
+            this.BTN_Orario.Text = "\u21BB";
             this.BTN_Orario.Location = new Point(7, 163);
             this.BTN_Orario.Name = "BTN_Orario";
             this.BTN_Orario.Size = new Size(45, 45);
             this.BTN_Orario.TabIndex = 3;
             this.BTN_Orario.TabStop = false;
-            this.BTN_Orario.UseVisualStyleBackColor = true;
+            this.BTN_Orario.UseVisualStyleBackColor = false;
             this.BTN_Orario.MouseDown += new MouseEventHandler(this.BTN_Orario_MouseDown);
             this.BTN_Orario.MouseUp += new MouseEventHandler(this.BTN_Orario_MouseUp);
             // 
             // BTN_Adatta
             // 
+            this.BTN_Adatta.BackColor = Color.FromArgb(253, 236, 214);
             this.BTN_Adatta.Cursor = Cursors.Hand;
             this.BTN_Adatta.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_Adatta.ForeColor = Color.FromArgb(0, 84, 166);
@@ -1021,12 +1026,13 @@ namespace LDCornici
             this.BTN_Adatta.Size = new Size(45, 45);
             this.BTN_Adatta.TabIndex = 4;
             this.BTN_Adatta.TabStop = false;
-            this.BTN_Adatta.UseVisualStyleBackColor = true;
+            this.BTN_Adatta.UseVisualStyleBackColor = false;
             this.BTN_Adatta.Click += new System.EventHandler(this.BTN_Adatta_Click);
             // 
             // BTN_BloccaFoto
             // 
             this.BTN_BloccaFoto.Appearance = Appearance.Button;
+            this.BTN_BloccaFoto.BackColor = Color.FromArgb(253, 236, 214);
             this.BTN_BloccaFoto.Cursor = Cursors.Hand;
             this.BTN_BloccaFoto.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_BloccaFoto.ForeColor = Color.FromArgb(0, 84, 166);
@@ -1037,11 +1043,12 @@ namespace LDCornici
             this.BTN_BloccaFoto.TabStop = false;
             this.BTN_BloccaFoto.Text = "\uE785";
             this.BTN_BloccaFoto.TextAlign = ContentAlignment.MiddleCenter;
-            this.BTN_BloccaFoto.UseVisualStyleBackColor = true;
+            this.BTN_BloccaFoto.UseVisualStyleBackColor = false;
             this.BTN_BloccaFoto.CheckedChanged += new System.EventHandler(this.BTN_BloccaFoto_CheckedChanged);
             // 
             // BTN_CentraOrizzontale
             // 
+            this.BTN_CentraOrizzontale.BackColor = Color.FromArgb(226, 240, 217);
             this.BTN_CentraOrizzontale.Cursor = Cursors.Hand;
             this.BTN_CentraOrizzontale.Font = new Font("Segoe UI Symbol", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_CentraOrizzontale.ForeColor = Color.FromArgb(0, 84, 166);
@@ -1051,11 +1058,12 @@ namespace LDCornici
             this.BTN_CentraOrizzontale.TabIndex = 6;
             this.BTN_CentraOrizzontale.TabStop = false;
             this.BTN_CentraOrizzontale.Text = "\u2194";
-            this.BTN_CentraOrizzontale.UseVisualStyleBackColor = true;
+            this.BTN_CentraOrizzontale.UseVisualStyleBackColor = false;
             this.BTN_CentraOrizzontale.Click += new System.EventHandler(this.BTN_CentraOrizzontale_Click);
             // 
             // BTN_CentraVerticale
             // 
+            this.BTN_CentraVerticale.BackColor = Color.FromArgb(226, 240, 217);
             this.BTN_CentraVerticale.Cursor = Cursors.Hand;
             this.BTN_CentraVerticale.Font = new Font("Segoe UI Symbol", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_CentraVerticale.ForeColor = Color.FromArgb(0, 84, 166);
@@ -1065,7 +1073,7 @@ namespace LDCornici
             this.BTN_CentraVerticale.TabIndex = 7;
             this.BTN_CentraVerticale.TabStop = false;
             this.BTN_CentraVerticale.Text = "\u2195";
-            this.BTN_CentraVerticale.UseVisualStyleBackColor = true;
+            this.BTN_CentraVerticale.UseVisualStyleBackColor = false;
             this.BTN_CentraVerticale.Click += new System.EventHandler(this.BTN_CentraVerticale_Click);
             // 
             // statusStrip
