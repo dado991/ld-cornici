@@ -96,6 +96,8 @@ namespace LDCornici
             this.BTN_FileGiocatore = new Button();
             this.GBX_Sfondo = new GroupBox();
             this.LBL_Sfondo = new Label();
+            this.SEP_Strumenti1 = new Label();
+            this.SEP_Strumenti2 = new Label();
             this.BTN_ColoreSfondo = new Button();
             this.BTN_CancellaSfondo = new Button();
             this.pnlStrumenti = new Panel();
@@ -919,6 +921,8 @@ namespace LDCornici
             // pnlStrumenti
             // 
             this.pnlStrumenti.BackColor = SystemColors.ControlLight;
+            this.pnlStrumenti.Controls.Add(this.SEP_Strumenti1);
+            this.pnlStrumenti.Controls.Add(this.SEP_Strumenti2);
             this.pnlStrumenti.Controls.Add(this.BTN_ZoomIN);
             this.pnlStrumenti.Controls.Add(this.BTN_ZoomOut);
             this.pnlStrumenti.Controls.Add(this.BTN_Antiorario);
@@ -931,6 +935,22 @@ namespace LDCornici
             this.pnlStrumenti.Name = "pnlStrumenti";
             this.pnlStrumenti.Size = new Size(60, 618);
             this.pnlStrumenti.TabIndex = 2;
+            // 
+            // SEP_Strumenti1
+            // 
+            this.SEP_Strumenti1.BorderStyle = BorderStyle.Fixed3D;
+            this.SEP_Strumenti1.Location = new Point(7, 219);
+            this.SEP_Strumenti1.Name = "SEP_Strumenti1";
+            this.SEP_Strumenti1.Size = new Size(45, 2);
+            this.SEP_Strumenti1.TabIndex = 8;
+            // 
+            // SEP_Strumenti2
+            // 
+            this.SEP_Strumenti2.BorderStyle = BorderStyle.Fixed3D;
+            this.SEP_Strumenti2.Location = new Point(7, 337);
+            this.SEP_Strumenti2.Name = "SEP_Strumenti2";
+            this.SEP_Strumenti2.Size = new Size(45, 2);
+            this.SEP_Strumenti2.TabIndex = 8;
             // 
             // BTN_ZoomIN
             // 
@@ -966,7 +986,7 @@ namespace LDCornici
             this.BTN_Antiorario.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_Antiorario.ForeColor = Color.FromArgb(0, 84, 166);
             this.BTN_Antiorario.Text = "\uE7A7";
-            this.BTN_Antiorario.Location = new Point(7, 126);
+            this.BTN_Antiorario.Location = new Point(7, 112);
             this.BTN_Antiorario.Name = "BTN_Antiorario";
             this.BTN_Antiorario.Size = new Size(45, 45);
             this.BTN_Antiorario.TabIndex = 2;
@@ -981,7 +1001,7 @@ namespace LDCornici
             this.BTN_Orario.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_Orario.ForeColor = Color.FromArgb(0, 84, 166);
             this.BTN_Orario.Text = "\uE7A6";
-            this.BTN_Orario.Location = new Point(7, 177);
+            this.BTN_Orario.Location = new Point(7, 163);
             this.BTN_Orario.Name = "BTN_Orario";
             this.BTN_Orario.Size = new Size(45, 45);
             this.BTN_Orario.TabIndex = 3;
@@ -996,7 +1016,7 @@ namespace LDCornici
             this.BTN_Adatta.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_Adatta.ForeColor = Color.FromArgb(0, 84, 166);
             this.BTN_Adatta.Text = "\uE740";
-            this.BTN_Adatta.Location = new Point(7, 242);
+            this.BTN_Adatta.Location = new Point(7, 230);
             this.BTN_Adatta.Name = "BTN_Adatta";
             this.BTN_Adatta.Size = new Size(45, 45);
             this.BTN_Adatta.TabIndex = 4;
@@ -1010,7 +1030,7 @@ namespace LDCornici
             this.BTN_BloccaFoto.Cursor = Cursors.Hand;
             this.BTN_BloccaFoto.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_BloccaFoto.ForeColor = Color.FromArgb(0, 84, 166);
-            this.BTN_BloccaFoto.Location = new Point(7, 307);
+            this.BTN_BloccaFoto.Location = new Point(7, 281);
             this.BTN_BloccaFoto.Name = "BTN_BloccaFoto";
             this.BTN_BloccaFoto.Size = new Size(45, 45);
             this.BTN_BloccaFoto.TabIndex = 5;
@@ -1025,7 +1045,7 @@ namespace LDCornici
             this.BTN_CentraOrizzontale.Cursor = Cursors.Hand;
             this.BTN_CentraOrizzontale.Font = new Font("Segoe UI Symbol", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_CentraOrizzontale.ForeColor = Color.FromArgb(0, 84, 166);
-            this.BTN_CentraOrizzontale.Location = new Point(7, 372);
+            this.BTN_CentraOrizzontale.Location = new Point(7, 348);
             this.BTN_CentraOrizzontale.Name = "BTN_CentraOrizzontale";
             this.BTN_CentraOrizzontale.Size = new Size(45, 45);
             this.BTN_CentraOrizzontale.TabIndex = 6;
@@ -1039,7 +1059,7 @@ namespace LDCornici
             this.BTN_CentraVerticale.Cursor = Cursors.Hand;
             this.BTN_CentraVerticale.Font = new Font("Segoe UI Symbol", 20F, FontStyle.Regular, GraphicsUnit.Point);
             this.BTN_CentraVerticale.ForeColor = Color.FromArgb(0, 84, 166);
-            this.BTN_CentraVerticale.Location = new Point(7, 423);
+            this.BTN_CentraVerticale.Location = new Point(7, 399);
             this.BTN_CentraVerticale.Name = "BTN_CentraVerticale";
             this.BTN_CentraVerticale.Size = new Size(45, 45);
             this.BTN_CentraVerticale.TabIndex = 7;
@@ -1139,6 +1159,8 @@ namespace LDCornici
         private TextBox TBX_FileGiocatore;
         private GroupBox GBX_Sfondo;
         private Label LBL_Sfondo;
+        private Label SEP_Strumenti1;
+        private Label SEP_Strumenti2;
         private Button BTN_ColoreSfondo;
         private Button BTN_CancellaSfondo;
 
