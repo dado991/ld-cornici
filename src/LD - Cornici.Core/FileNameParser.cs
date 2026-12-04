@@ -22,7 +22,10 @@ namespace LDCornici
         {
             string name = NameWithoutExtension(path);
             int i = name.IndexOf('_');
-            return i < 0 ? FormatError : name.Substring(0, i);
+            //senza underscore il nome del file e' il nome del giocatore (le statistiche restano in errore)
+            if (name.Length == 0)
+                return FormatError;
+            return i < 0 ? name : name.Substring(0, i);
         }
 
         public static string Squadra(string path)

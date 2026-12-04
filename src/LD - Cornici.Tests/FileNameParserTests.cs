@@ -74,13 +74,20 @@ namespace LDCornici.Tests
             Assert.Equal(string.Empty, FileNameParser.Nome("_Milan_12-03-2012_62_150.jpg"));
         }
 
+        [Fact]
+        public void NomeSenzaUnderscore_UsaIlNomeDelFileComeNome()
+        {
+            Assert.Equal("TIZIO CAIO", FileNameParser.Nome(@"C:\giocatori\TIZIO CAIO.jpg"));
+            Assert.Equal(FileNameParser.FormatError, FileNameParser.Squadra("TIZIO CAIO.jpg"));
+        }
         [Theory]
         [InlineData("Rossi.jpg")]
         [InlineData("")]
         [InlineData(null)]
-        public void NomeSenzaUnderscore_SegnalaErrore(string path)
+        public void NomeSenzaUnderscore_StatisticheInErrore(string path)
         {
-            Assert.Equal(FileNameParser.FormatError, FileNameParser.Nome(path));
+            if (string.IsNullOrEmpty(path))
+                Assert.Equal(FileNameParser.FormatError, FileNameParser.Nome(path));
             Assert.Equal(FileNameParser.FormatError, FileNameParser.Squadra(path));
             Assert.Equal(FileNameParser.FormatError, FileNameParser.Altezza(path));
         }
