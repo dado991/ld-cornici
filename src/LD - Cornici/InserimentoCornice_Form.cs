@@ -247,7 +247,7 @@ namespace LDCornici
             }
         }
 
-        private void loadGiocatore(string path)
+        private bool loadGiocatore(string path)
         {
             try
             {             
@@ -303,10 +303,17 @@ namespace LDCornici
 
                 //in modalita' cartella preparo in background la foto successiva
                 AvviaPrecaricamento();
+                return true;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException)
+            {
+                //il file e' stato spostato o cancellato dopo aver scelto la cartella
+                return false;
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [loadGiocatore]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
         }
 
@@ -1304,21 +1311,44 @@ namespace LDCornici
                 if(selectedGiocatore == elencoPathGiocatori.Length -1)
                     MessageBox.Show("Lista terminata, riparto dal primo elemento", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 selectedGiocatore = (selectedGiocatore + 1) % elencoPathGiocatori.Length;
-                loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
+                CaricaDallaLista(1);
             }
         }
-
         private void PrecedenteGiocatore()
         {
             if (elencoPathGiocatori.Length > 0)
             {
                 selectedGiocatore = (selectedGiocatore == 0) ? elencoPathGiocatori.Length - 1 : selectedGiocatore - 1 ;
-
-                loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
+                CaricaDallaLista(-1);
             }
         }
-
-        private string CalcolaNomeFile(string path, string aggiunta)
+        //Carica la foto selezionata. Se il file non esiste piu' (cancellato o spostato dopo la scelta della cartella)
+        //lo toglie dall'elenco e passa alla foto vicina nella direzione indicata (1 avanti, -1 indietro).
+        private void CaricaDallaLista(int direzione)
+        {
+            int saltate = 0;
+            while (elencoPathGiocatori.Length > 0)
+            {
+                if (selectedGiocatore >= elencoPathGiocatori.Length)
+                    selectedGiocatore = 0;
+                string path = elencoPathGiocatori[selectedGiocatore];
+                if (File.Exists(path) && loadGiocatore(path))
+                    break;
+                if (File.Exists(path))
+                    break; //errore diverso da "file mancante": gia' segnalato all'utente
+                //tolgo il file mancante dall'elenco
+                elencoPathGiocatori = elencoPathGiocatori.Where((p, i) => i != selectedGiocatore).ToArray();
+                saltate++;
+                if (direzione < 0)
+                    selectedGiocatore = (selectedGiocatore == 0) ? elencoPathGiocatori.Length - 1 : selectedGiocatore - 1;
+                //in avanti l'indice punta gia' alla foto seguente
+            }
+            if (elencoPathGiocatori.Length == 0 && saltate > 0)
+                MessageBox.Show("Le foto della cartella non esistono più. Scegli di nuovo la cartella.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (saltate > 0)
+                MessageBox.Show(saltate + " foto non trovate (cancellate o spostate): tolte dall'elenco.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            AggiornaInfoFoto();
+        }        private string CalcolaNomeFile(string path, string aggiunta)
         {
             //path di salvataggio
             string pathSalvataggio = Path.GetDirectoryName(path) + "\\";
