@@ -1047,7 +1047,7 @@ namespace LDCornici
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.Icon = ((Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
-            this.MinimizeBox = false;
+            this.MinimizeBox = true;
             this.Name = "InserimentoCornice_Form";
             this.StartPosition = FormStartPosition.CenterScreen;
             this.Text = "LD - Cornici";
