@@ -86,6 +86,9 @@ namespace LDCornici
             fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
+            //i pulsanti dei colori mostrano i colori salvati
+            BTN_ColoreNome.BackColor = coloreNome;
+            BTN_ColoreStatistiche.BackColor = coloreStatistiche;
             if(Properties.Settings.Default.PrimaConfigurazione)
             {
                 coloreSfondo = Color.White;
