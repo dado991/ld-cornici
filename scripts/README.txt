@@ -6,7 +6,12 @@ ITALIANO
 Requisiti: Windows 10 (versione 1607 o successiva) o Windows 11, 64 bit.
 Non serve installare nulla: il runtime .NET e' incluso nella cartella.
 
-Avvio
+Installazione (consigliata)
+Doppio clic su "LD-Cornici-2.0.0-Setup.exe" e segui la procedura. Non servono i diritti di
+amministratore. Il programma si trova poi nel menu Start e si disinstalla da
+Impostazioni > App. Se compare SmartScreen: Ulteriori informazioni, "Esegui comunque".
+
+Uso senza installazione (zip)
 1. Estrai TUTTO lo zip in una cartella normale (per esempio C:\LD-Cornici).
    Non avviare il programma dall'interno dello zip.
 2. Se Windows segnala che il file e' bloccato: clic destro sullo zip PRIMA di estrarlo,
@@ -36,7 +41,7 @@ ENGLISH
 -------
 Requirements: Windows 10 (version 1607 or later) or Windows 11, 64-bit.
 Nothing to install: the .NET runtime is inside the folder.
-Unzip the whole package, then run "LD - Cornici.exe". The program is not code-signed,
+Run "LD-Cornici-2.0.0-Setup.exe" (no administrator rights needed), or unzip the whole package and run "LD - Cornici.exe". The program is not code-signed,
 so SmartScreen may warn: More info, then Run anyway. The .sha256 file next to the zip
 holds its SHA-256 hash. Photo file names must look like
 Name_Team_BirthDate_Weight_Height.jpg (see the "?" button in the program).

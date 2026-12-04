@@ -16,6 +16,9 @@
     Publish one single .exe instead of a folder. The single file starts a little differently
     (it may unpack files on the first start), so try both on the weakest laptop.
 
+.PARAMETER Installer
+    Also build the Setup.exe installer (needs Inno Setup 6: winget install JRSoftware.InnoSetup).
+    Not used together with -SingleFile.
 .PARAMETER SkipTests
     Do not run the unit tests.
 
@@ -26,12 +29,15 @@
     .\scripts\publish.ps1
 
 .EXAMPLE
+    .\scripts\publish.ps1 -Installer
+.EXAMPLE
     .\scripts\publish.ps1 -SingleFile
 #>
 [CmdletBinding()]
 param(
     [string]$Version = '2.0.0',
     [switch]$SingleFile,
+    [switch]$Installer,
     [switch]$SkipTests,
     [string]$Output
 )
@@ -91,11 +97,32 @@ Invoke-Dotnet $arguments
 # 4. Notes and zip
 if (Test-Path $notes) { Copy-Item $notes (Join-Path $publishDir 'README.txt') }
 Compress-Archive -Path (Join-Path $publishDir '*') -DestinationPath $zipPath -CompressionLevel Optimal
-$sha = [System.Security.Cryptography.SHA256]::Create()
-$stream = [System.IO.File]::OpenRead($zipPath)
-try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLower() } finally { $stream.Dispose(); $sha.Dispose() }
-Set-Content -Path "$zipPath.sha256" -Value "$hash  $(Split-Path $zipPath -Leaf)" -Encoding ascii
-
+function Write-Sha256 {
+    param([string]$Path)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($Path)
+    try { $h = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLower() } finally { $stream.Dispose(); $sha.Dispose() }
+    Set-Content -Path "$Path.sha256" -Value "$h  $(Split-Path $Path -Leaf)" -Encoding ascii
+    return $h
+}
+$hash = Write-Sha256 $zipPath
+# 5. Installer (optional)
+$setupPath = $null
+if ($Installer -and -not $SingleFile) {
+    $iscc = @(
+        (Get-Command ISCC.exe -ErrorAction SilentlyContinue | ForEach-Object Source),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+        (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+    ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if (-not $iscc) { throw 'Inno Setup 6 was not found. Install it with: winget install JRSoftware.InnoSetup' }
+    $script = Join-Path (Join-Path $root 'installer') 'LD-Cornici.iss'
+    Write-Host ">> ISCC $script" -ForegroundColor DarkGray
+    & $iscc "/DAppVersion=$Version" "/DSourceDir=$publishDir" "/DOutputDir=$Output" $script
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit code $LASTEXITCODE)" }
+    $setupPath = Join-Path $Output "LD-Cornici-$Version-Setup.exe"
+    $setupHash = Write-Sha256 $setupPath
+}
 $files = Get-ChildItem $publishDir -Recurse -File
 $unpackedMb = [math]::Round((($files | Measure-Object Length -Sum).Sum) / 1MB, 1)
 $zipMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
@@ -105,3 +132,7 @@ Write-Host "Ready: $zipPath" -ForegroundColor Green
 Write-Host "  zip: $zipMb MB, unpacked: $unpackedMb MB, files: $($files.Count)"
 Write-Host "  sha256: $hash"
 Write-Host "  run: $(Join-Path $publishDir 'LD - Cornici.exe')"
+if ($setupPath) {
+    Write-Host "Installer: $setupPath" -ForegroundColor Green
+    Write-Host "  size: $([math]::Round((Get-Item $setupPath).Length / 1MB, 1)) MB, sha256: $setupHash"
+}
