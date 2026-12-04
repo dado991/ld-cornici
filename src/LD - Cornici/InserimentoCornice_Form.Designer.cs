@@ -94,6 +94,8 @@ namespace LDCornici
             this.RDB_Cartella = new RadioButton();
             this.TBX_FileGiocatore = new TextBox();
             this.BTN_FileGiocatore = new Button();
+            this.GBX_Sfondo = new GroupBox();
+            this.LBL_Sfondo = new Label();
             this.BTN_ColoreSfondo = new Button();
             this.BTN_CancellaSfondo = new Button();
             this.pnlStrumenti = new Panel();
@@ -766,11 +768,10 @@ namespace LDCornici
             // 
             this.pnlFile.Controls.Add(this.GBX_Cornice);
             this.pnlFile.Controls.Add(this.GBX_Giocatore);
-            this.pnlFile.Controls.Add(this.BTN_ColoreSfondo);
-            this.pnlFile.Controls.Add(this.BTN_CancellaSfondo);
+            this.pnlFile.Controls.Add(this.GBX_Sfondo);
             this.pnlFile.Dock = DockStyle.Top;
             this.pnlFile.Name = "pnlFile";
-            this.pnlFile.Size = new Size(364, 152);
+            this.pnlFile.Size = new Size(364, 160);
             this.pnlFile.TabIndex = 0;
             // 
             // GBX_Cornice
@@ -865,35 +866,48 @@ namespace LDCornici
             this.BTN_FileGiocatore.UseVisualStyleBackColor = true;
             this.BTN_FileGiocatore.Click += new System.EventHandler(this.BTN_FileGiocatore_Click);
             // 
+            // GBX_Sfondo
+            // 
+            this.GBX_Sfondo.Controls.Add(this.LBL_Sfondo);
+            this.GBX_Sfondo.Controls.Add(this.BTN_CancellaSfondo);
+            this.GBX_Sfondo.Controls.Add(this.BTN_ColoreSfondo);
+            this.GBX_Sfondo.Location = new Point(0, 116);
+            this.GBX_Sfondo.Name = "GBX_Sfondo";
+            this.GBX_Sfondo.Size = new Size(364, 42);
+            this.GBX_Sfondo.TabIndex = 2;
+            this.GBX_Sfondo.TabStop = false;
+            this.GBX_Sfondo.Text = "Sfondo";
+            // 
+            // LBL_Sfondo
+            // 
+            this.LBL_Sfondo.AutoSize = true;
+            this.LBL_Sfondo.Location = new Point(8, 18);
+            this.LBL_Sfondo.Name = "LBL_Sfondo";
+            this.LBL_Sfondo.Text = "Colore dello sfondo dietro la foto";
+            // 
             // BTN_ColoreSfondo
             // 
+            this.BTN_ColoreSfondo.BackColor = Color.White;
             this.BTN_ColoreSfondo.Cursor = Cursors.Hand;
-            this.BTN_ColoreSfondo.FlatStyle = FlatStyle.Flat;
-            this.BTN_ColoreSfondo.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_ColoreSfondo.Location = new Point(0, 120);
+            this.BTN_ColoreSfondo.Location = new Point(322, 12);
             this.BTN_ColoreSfondo.Name = "BTN_ColoreSfondo";
-            this.BTN_ColoreSfondo.Size = new Size(150, 30);
-            this.BTN_ColoreSfondo.TabIndex = 2;
+            this.BTN_ColoreSfondo.Size = new Size(34, 24);
+            this.BTN_ColoreSfondo.TabIndex = 1;
             this.BTN_ColoreSfondo.TabStop = false;
-            this.BTN_ColoreSfondo.Text = "Colore Sfondo";
             this.BTN_ColoreSfondo.UseVisualStyleBackColor = false;
             this.BTN_ColoreSfondo.Click += new System.EventHandler(this.BTN_ColoreSfondo_Click);
             // 
             // BTN_CancellaSfondo
             // 
-            this.BTN_CancellaSfondo.BackColor = Color.White;
             this.BTN_CancellaSfondo.Cursor = Cursors.Hand;
-            this.BTN_CancellaSfondo.FlatStyle = FlatStyle.Flat;
-            this.BTN_CancellaSfondo.ForeColor = SystemColors.ControlText;
-            this.BTN_CancellaSfondo.Location = new Point(156, 120);
+            this.BTN_CancellaSfondo.Location = new Point(246, 12);
             this.BTN_CancellaSfondo.Name = "BTN_CancellaSfondo";
-            this.BTN_CancellaSfondo.Size = new Size(70, 30);
-            this.BTN_CancellaSfondo.TabIndex = 3;
+            this.BTN_CancellaSfondo.Size = new Size(70, 24);
+            this.BTN_CancellaSfondo.TabIndex = 2;
             this.BTN_CancellaSfondo.TabStop = false;
             this.BTN_CancellaSfondo.Text = "Bianco";
-            this.BTN_CancellaSfondo.UseVisualStyleBackColor = false;
-            this.BTN_CancellaSfondo.Click += new System.EventHandler(this.BTN_CancellaSfondo_Click);
-            // 
+            this.BTN_CancellaSfondo.UseVisualStyleBackColor = true;
+            this.BTN_CancellaSfondo.Click += new System.EventHandler(this.BTN_CancellaSfondo_Click);            // 
             // pnlStrumenti
             // 
             this.pnlStrumenti.BackColor = SystemColors.ControlLight;
@@ -1085,6 +1099,8 @@ namespace LDCornici
         private RadioButton RDB_Singola;
         private Button BTN_FileGiocatore;
         private TextBox TBX_FileGiocatore;
+        private GroupBox GBX_Sfondo;
+        private Label LBL_Sfondo;
         private Button BTN_ColoreSfondo;
         private Button BTN_CancellaSfondo;
 

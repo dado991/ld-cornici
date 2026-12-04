@@ -225,7 +225,8 @@ namespace LDCornici
                 " - dentro un campo non usare l'underscore; gli spazi vanno bene\r\n" +
                 " - l'ordine è sempre: nome, squadra, data di nascita, peso, altezza\r\n" +
                 " - l'estensione (.jpg, .png, ...) non fa parte dell'ultimo campo\r\n\r\n" +
-                "Se un campo manca o il nome non rispetta il formato, al suo posto compare \"" + FileNameParser.FormatError + "\". " +
+                "Se il nome del file non ha underscore, tutto il nome viene usato come nome del giocatore.\r\n" +
+                "Se un altro campo manca, al suo posto compare \"" + FileNameParser.FormatError + "\". " +
                 "In alternativa scegli \"Personalizzato\" e scrivi il testo a mano.",
                 "Come nominare i file delle foto", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }        private void loadCornice()
@@ -818,11 +819,10 @@ namespace LDCornici
         }
 
         //COLORE SFONDO
-        //il pulsante mostra il colore di sfondo in uso, con il testo leggibile
+        //il pulsante mostra il colore di sfondo in uso, come quelli del nome e delle statistiche
         private void AggiornaPulsanteSfondo()
         {
             BTN_ColoreSfondo.BackColor = coloreSfondo;
-            BTN_ColoreSfondo.ForeColor = ColorInstrument.ContrastColor(coloreSfondo);
         }
 
         private void BTN_CancellaSfondo_Click(object sender, EventArgs e)
