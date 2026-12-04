@@ -29,6 +29,12 @@
     <Setting Name="ColoreSfondo" Type="System.Drawing.Color" Scope="User">
       <Value Profile="(Default)">White</Value>
     </Setting>
+    <Setting Name="NomeAttivo" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="StatisticheAttive" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
     <Setting Name="PrimaConfigurazione" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>LD - Cornici: mock-up finestra principale (v2)</title>
+<!--
+  Mock-up (not the real UI). Sizes are in logical pixels at 100% scaling.
+  Views are chosen with the hash: #testo | #esporta | #screen
+  The preview is exactly the size of the frame, so the window width follows the frame's aspect ratio.
+  Window content height 640 (+31 title bar = 671). A 1080p screen at 150% offers 720 - 32 taskbar = 688.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12px "Segoe UI", "Noto Sans", "DejaVu Sans", Arial, sans-serif; color: #1b1b1b; background: #fff; }
+  .screen { width: 1280px; height: 720px; position: relative; background: linear-gradient(135deg,#2d6aa8,#173b63); overflow: hidden; }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; background: #1c1c1cdd; color: #fff; font-size: 11px; display: flex; align-items: center; padding: 0 12px; gap: 14px; }
+  .taskbar b { display:inline-block; width: 18px; height: 18px; background:#4aa3ff; border-radius: 3px; }
+  .window { width: 887px; background: #f0f0f0; border: 1px solid #707070; box-shadow: 0 8px 30px #0006; position: relative; }
+  .titlebar { height: 31px; background: #fff; display:flex; align-items:center; padding: 0 10px; gap: 8px; border-bottom: 1px solid #ddd; }
+  .titlebar i { width: 16px; height: 16px; border-radius: 3px; background: #c9a227; display:inline-block; }
+  .titlebar span.w { margin-left:auto; }
+  .client { height: 640px; display: grid; grid-template-columns: 60px 445px 380px; grid-template-rows: 616px 24px; }
+
+  .tools { padding: 8px 6px; display:flex; flex-direction: column; gap: 6px; background:#e9e9e9; border-right: 1px solid #cfcfcf; }
+  .tool { height: 48px; border: 1px solid #adadad; background: #fdfdfd; border-radius: 3px; display:flex; flex-direction: column; align-items:center; justify-content:center; line-height: 1; }
+  .tool small { font-size: 9px; margin-top: 3px; color:#444; }
+  .tool.sep { margin-top: 14px; }
+  .tool.dis { opacity: .38; }
+  .tool.on { background:#cfe6fb; border-color:#0f6cbd; }
+
+  .preview { position: relative; background:#fff; overflow:hidden; }
+  .photo { position:absolute; left:-128px; top:14px; width: 730px; height: 487px; background: linear-gradient(#8fc4ee 0%, #cfe6f7 55%, #6aa258 55%, #4f8a41 100%); }
+  .photo::before { content:""; position:absolute; left: 331px; top: 80px; width: 80px; height: 80px; border-radius: 50%; background:#e0b48f; }
+  .photo::after { content:""; position:absolute; left: 291px; top: 160px; width: 160px; height: 327px; border-radius: 68px 68px 0 0; background:#c0392b; }
+  .frame { position:absolute; inset:0; box-shadow: inset 0 0 0 25px #16356b, inset 0 0 0 28px #d4af37; }
+  .band { position:absolute; left: 0; right:0; bottom:0; height: 114px; background:#16356b; }
+  .txt { position:absolute; color:#fff; white-space:nowrap; transform: translateX(-50%); }
+  .txt.name { left: 50%; top: 511px; font: 700 27px "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif; letter-spacing:.5px; }
+  .txt.s { font: 15px "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif; top: 550px; }
+  .hover { outline: 1.5px dashed #ffd24a; outline-offset: 3px; }
+  .zoomhint { position:absolute; right: 8px; top: 8px; background:#000a; color:#fff; padding: 3px 8px; border-radius: 3px; font-size: 11px; }
+  .lockhint { position:absolute; left: 8px; top: 8px; background:#0f6cbd; color:#fff; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+
+  .side { padding: 8px 10px; border-left: 1px solid #cfcfcf; display:flex; flex-direction: column; gap: 6px; background:#f0f0f0; overflow: hidden; }
+  .sec { border: 1px solid #d0d0d0; border-radius: 3px; background:#f7f7f7; padding: 4px 8px; }
+  .row { display:flex; align-items:center; gap: 6px; margin: 4px 0; }
+  .tb { flex:1; height: 22px; border:1px solid #8a8a8a; background:#fff; padding: 2px 5px; font-size: 11px; white-space:nowrap; overflow:hidden; text-overflow: ellipsis; min-width:0; }
+  .tb.ro { background:#eee; color:#555; }
+  .lbl { width: 54px; color:#333; }
+  .lbl.b { font-weight: 600; width: 50px; }
+  .btn { height: 24px; min-width: 28px; padding: 0 8px; border:1px solid #adadad; background:#fdfdfd; border-radius:3px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size: 11px; }
+  .btn.primary { background:#0f6cbd; color:#fff; border-color:#0b5394; font-weight:600; height: 42px; font-size: 14px; width: 100%; }
+  .btn.nav { height: 32px; width: 36px; }
+  .radio, .check { display:inline-flex; align-items:center; gap: 4px; }
+  .radio::before { content:""; width: 11px; height: 11px; border:1px solid #666; border-radius:50%; background:#fff; }
+  .radio.on::before { background: radial-gradient(#0f6cbd 40%, #fff 45%); }
+  .check::before { content:""; width: 11px; height: 11px; border:1px solid #666; background:#fff; }
+  .check.on::before { background: #0f6cbd; box-shadow: inset 0 0 0 2px #fff; }
+  .sw { width: 18px; height: 18px; border:1px solid #777; display:inline-block; }
+  .tabs { display:flex; gap: 2px; margin-top: 2px; }
+  .tab { padding: 5px 16px; border:1px solid #c4c4c4; border-bottom: none; background:#e4e4e4; border-radius: 3px 3px 0 0; font-weight:600; color:#444; }
+  .tab.on { background:#fff; color:#000; }
+  .tabbody { flex:1; border: 1px solid #c4c4c4; background:#fff; margin-top:-7px; padding: 8px; display:none; overflow:hidden; }
+  .tabbody.on { display:block; }
+  .tabbody .sec { margin-bottom: 6px; padding: 3px 8px; }
+  .tabbody h4 { margin: 4px 0 0; font-size: 11px; color:#444; font-weight:600; }
+  .hint { color:#666; font-size: 11px; margin-top: 4px; }
+  .action { border-top: 1px solid #cfcfcf; padding-top: 8px; }
+  .action .info { line-height: 1.25; min-width: 0; flex: 1; }
+  .action .info b { font-size: 13px; }
+  .action .info div { color:#555; white-space:nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .save { color:#444; font-size: 11px; margin: 6px 0; white-space:nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .save b { color:#000; font-weight: 600; }
+  .status { grid-column: 1 / span 3; background:#e6e6e6; border-top:1px solid #cfcfcf; display:flex; align-items:center; padding: 0 10px; gap: 20px; color:#333; font-size: 11px; }
+  .status .ok { color:#107c10; font-weight:600; }
+  .status .ok::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#107c10; margin-right:6px; }
+  .ico { display:block; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<template id="win">
+<div class="window" id="window">
+  <div class="titlebar"><i></i><span>LD - Cornici - v.2.0.0</span><span class="w"><svg width="90" height="14" viewBox="0 0 90 14" fill="none" stroke="#444" stroke-width="1.2"><path d="M8 7h10"/><rect x="40" y="2" width="10" height="10"/><path d="M72 2l10 10M82 2L72 12"/></svg></span></div>
+  <div class="client">
+
+    <div class="tools">
+      <div class="tool" data-lockable><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="2"><path d="M10 3v14M3 10h14"/></svg><small>Zoom +</small></div>
+      <div class="tool" data-lockable><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="2"><path d="M3 10h14"/></svg><small>Zoom -</small></div>
+      <div class="tool sep" data-lockable><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="1.8"><path d="M4 10a6 6 0 1 0 2-4.5"/><path d="M3 3v4h4"/></svg><small>Antiorario</small></div>
+      <div class="tool" data-lockable><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="1.8"><path d="M16 10a6 6 0 1 1-2-4.5"/><path d="M17 3v4h-4"/></svg><small>Orario</small></div>
+      <div class="tool sep" data-lockable><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="1.8"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><small>Adatta</small></div>
+      <div class="tool sep" id="lockbtn"><svg class="ico" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="1.8"><rect x="4" y="9" width="12" height="9" rx="1"/><path id="shackle" d="M7 9V6a3 3 0 0 1 6 0v1"/></svg><small>Blocca foto</small></div>
+    </div>
+
+    <div class="preview">
+      <div class="photo"></div>
+      <div class="frame"></div>
+      <div class="band"></div>
+      <div class="txt name hover">MARCO ROSSI</div>
+      <div class="txt s" style="left:25%">Milan</div>
+      <div class="txt s" style="left:50%">12/03/2012</div>
+      <div class="txt s" style="left:74%">62 kg</div>
+      <div class="txt s" style="left:74%;top:570px">150 cm</div>
+      <div class="zoomhint" id="zoomhint">Zoom 118% · rotella = zoom</div>
+      <div class="lockhint" id="lockhint" style="display:none">Foto bloccata</div>
+    </div>
+
+    <div class="side">
+      <div class="sec">
+        <div class="row"><span class="lbl b">Cornice</span><div class="tb">C:\Cornici\13x18_milan.png</div><span class="btn">…</span></div>
+        <div class="row"><span class="lbl b">Foto</span><span class="radio">Singola</span><span class="radio on">Cartella</span></div>
+        <div class="row"><span class="lbl b"></span><div class="tb">C:\Foto\Milan\Rossi_Milan_12-03-2012_62_150.jpg</div><span class="btn">…</span></div>
+        <div class="row"><span class="lbl b">Sfondo</span><span class="sw" style="background:#fff"></span><span style="flex:1">Bianco</span><span class="btn">Colore…</span><span class="btn">Bianco</span></div>
+      </div>
+
+      <div class="tabs"><div class="tab" data-t="testo">Testo</div><div class="tab" data-t="esporta">Esporta</div></div>
+
+      <div class="tabbody" id="tb-testo">
+        <div class="sec">
+          <div class="row"><span class="check on">Nome attivo</span><span style="flex:1"></span><span class="radio on">Dal file</span><span class="radio">Personalizzato</span></div>
+          <div class="row"><div class="tb ro">Rossi</div><span class="btn">Font…</span><span class="btn"><span class="sw" style="background:#fff;width:12px;height:12px"></span>&nbsp;Colore</span></div>
+        </div>
+        <div class="sec">
+          <div class="row"><span class="check on">Statistiche attive</span><span style="flex:1"></span><span class="radio on">Dal file</span><span class="radio">Personalizzato</span></div>
+          <div class="row"><span class="lbl">Squadra</span><div class="tb ro">Milan</div><span class="btn">Aa</span></div>
+          <div class="row"><span class="lbl">Nascita</span><div class="tb ro">12-03-2012</div><span class="btn">Aa</span></div>
+          <div class="row"><span class="lbl">Peso</span><div class="tb ro">62</div><span class="btn">Aa</span></div>
+          <div class="row"><span class="lbl">Altezza</span><div class="tb ro">150</div><span class="btn">Aa</span></div>
+          <div class="row"><span class="btn"><span class="sw" style="background:#fff;width:12px;height:12px"></span>&nbsp;Colore statistiche</span></div>
+        </div>
+        <div class="row"><span class="btn">Posizioni testi predefinite</span></div>
+        <div class="hint">Trascina i testi sull'anteprima per spostarli.</div>
+      </div>
+
+      <div class="tabbody" id="tb-esporta">
+        <div class="sec">
+          <h4>Dimensione</h4>
+          <div class="row"><div class="tb" style="flex:0 0 60px;text-align:right">100</div><span>%  della cornice  =  <b>1535 × 2126 px</b></span></div>
+        </div>
+        <div class="sec">
+          <h4>Formato</h4>
+          <div class="row"><span class="radio on">PNG</span><span class="radio">JPEG</span><span class="radio">BMP</span></div>
+        </div>
+        <div class="sec">
+          <h4>Nome del file</h4>
+          <div class="row"><span class="radio on">Prima</span><span class="radio">Dopo</span><span class="radio">Non aggiungere</span></div>
+          <div class="row"><div class="tb">FRAMED_</div></div>
+        </div>
+      </div>
+
+      <div class="action">
+        <div class="row" style="margin-top:0"><span class="btn nav"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M10 2L4 7l6 5z" fill="#222"/></svg></span><span class="btn nav"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M4 2l6 5-6 5z" fill="#222"/></svg></span><div class="info"><b>Foto 3 di 25</b><div>Rossi_Milan_12-03-2012_62_150.jpg</div></div></div>
+        <div class="save">Verrà salvato come: <b>FRAMED_Rossi_Milan_12-03-2012_62_150.png</b></div>
+        <span class="btn primary">Salva e avanti&nbsp;<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2"><path d="M2 2l5 5-5 5M7 2l5 5-5 5"/></svg></span>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="ok">Salvato: FRAMED_Rossi_Milan_12-03-2012_62_150.png</span>
+      <span>Posizione e zoom mantenuti dalla foto precedente</span>
+      <span style="margin-left:auto">Cornice 1535 × 2126 px · Foto 6000 × 4000 px</span>
+    </div>
+  </div>
+</div>
+</template>
+
+<script>
+(function () {
+  const view = (location.hash || '#testo').slice(1);
+  const root = document.getElementById('root');
+  const win = document.getElementById('win').content.cloneNode(true);
+  const locked = (view === 'esporta');   // the "esporta" picture also shows the locked-photo state
+  if (locked) {
+    win.querySelectorAll('[data-lockable]').forEach(e => e.classList.add('dis'));
+    win.getElementById('lockbtn').classList.add('on');
+    win.getElementById('shackle').setAttribute('d', 'M7 9V6a3 3 0 0 1 6 0v3');
+    win.getElementById('zoomhint').style.display = 'none';
+    win.getElementById('lockhint').style.display = 'block';
+  }
+  if (view === 'screen') {
+    const s = document.createElement('div'); s.className = 'screen';
+    const w = win.querySelector('.window');
+    w.style.position = 'absolute'; w.style.left = '180px'; w.style.top = '6px';
+    s.appendChild(w);
+    const t = document.createElement('div'); t.className = 'taskbar';
+    t.innerHTML = '<b></b><span>Esplora file</span><span style="margin-left:auto">1920 × 1080 a 150% = 1280 × 720 logici · barra applicazioni 32 px · finestra 671 px</span>';
+    s.appendChild(t);
+    root.appendChild(s);
+  } else {
+    root.appendChild(win);
+  }
+  const tab = (view === 'esporta') ? 'esporta' : 'testo';
+  document.querySelectorAll('.tab').forEach(e => e.classList.toggle('on', e.dataset.t === tab));
+  document.getElementById('tb-' + tab).classList.add('on');
+})();
+</script>
+</body>
+</html>

@@ -1,11 +1,13 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.IO;
+using System.Linq;
 using System.Drawing.Text;
 using System.Text.RegularExpressions;
+using System.Diagnostics;
 
 namespace LDCornici
 {
@@ -17,6 +19,7 @@ namespace LDCornici
         private int selectedGiocatore;
         private Bitmap Cornice;
         private Bitmap Giocatore;
+        private Bitmap GiocatoreAnteprima;
         private Color coloreSfondo;
         private float ratioCornice = 1.0f;
         private float ratioEsportazione = 1.0f;
@@ -43,20 +46,35 @@ namespace LDCornici
             tp.SetToolTip(BTN_Orario, "Ruota la foto del giocatore in senso orario");
             tp.SetToolTip(BTN_ZoomIN, "Avvicina la foto del giocatore");
             tp.SetToolTip(BTN_ZoomOut, "Allontana la foto del giocatore");
-            tp.SetToolTip(BTN_Reset, "Azzera tutte le impostazioni di rotazione, zoom e posizione");
+            tp.SetToolTip(BTN_Adatta, "Adatta la foto alla cornice: azzera rotazione, zoom e posizione della foto");
+            tp.SetToolTip(BTN_CentraOrizzontale, "Centra in orizzontale, nella cornice, l'ultimo testo toccato (all'inizio il nome)");
+            tp.SetToolTip(BTN_CentraVerticale, "Centra in verticale, nella cornice, l'ultimo testo toccato (all'inizio il nome)");
+            tp.SetToolTip(BTN_BloccaFoto, "Blocca la foto: non si può più spostare, ingrandire o ruotare. I testi si possono ancora spostare");
+            tp.SetToolTip(BTN_PosizioniTesti, "Riporta nome e statistiche nelle posizioni predefinite");
             tp.SetToolTip(BTN_Esporta, "Esporta il file immagine così composto");
             tp.SetToolTip(BTN_ColoreSfondo, "Inserisce un colore di sfondo");
-            tp.SetToolTip(BTN_CancellaSfondo, "Toglie il colore di sfondo");
+            tp.SetToolTip(BTN_CancellaSfondo, "Ripristina lo sfondo bianco");
             tp.SetToolTip(BTN_ColoreNome, "Scegli il colore del nome del giocatore");
             tp.SetToolTip(BTN_FontNome, "Scegli il font del nome del giocatore");
-            tp.SetToolTip(BTN_MoveNome, "Abilita la modalità di spostamento del nome, disabilitarla per muovere la foto del giocatore");
             tp.SetToolTip(NUD_PercentualeEsportazione, "Specifica la dimensione di esportazione in percentuale sulla dimensione della cornice di partenza");
             tp.SetToolTip(BTN_Avanti, "Passa alla prossima foto senza salvare");
             tp.SetToolTip(BTN_SalvaEAvanti, "Salva la foto corrente e passa alla successiva");
+            tp.SetToolTip(BTN_GuidaNomeFile, "Come scrivere il nome del file della foto");
             tp.SetToolTip(TBX_Peso, "Peso del giocatore");
             tp.SetToolTip(TBX_Altezza, "Altezza del giocatore");
             tp.SetToolTip(TBX_Squadra, "Squadra del giocatore");
             tp.SetToolTip(TBX_DataNascita, "Data di nascita del giocatore");
+
+            //il testo "Verrà salvato come" segue le opzioni del nome del file
+            TBX_AggiuntaNomeFile.TextChanged += (s, e) => AggiornaInfoFoto();
+            RDB_Prima.CheckedChanged += (s, e) => AggiornaInfoFoto();
+            RDB_Dopo.CheckedChanged += (s, e) => AggiornaInfoFoto();
+            RDB_NonAggiungere.CheckedChanged += (s, e) => AggiornaInfoFoto();
+            CBX_FormatoEsportazioneBatch.SelectedIndexChanged += (s, e) => AggiornaInfoFoto();
+
+            //la rotella del mouse sull'anteprima ingrandisce la foto
+            filtroRotella = new FiltroRotellaMouse(this);
+            Application.AddMessageFilter(filtroRotella);
 
             posizioneDataNascita = new PointF(Properties.Settings.Default.PosizioneDataNascitaX, Properties.Settings.Default.PosizioneDataNascitaY);
             posizionePeso = new PointF(Properties.Settings.Default.PosizionePesoX, Properties.Settings.Default.PosizionePesoY);
@@ -70,17 +88,44 @@ namespace LDCornici
             fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
+            foreach (TextBox tb in new[] { TBX_NomeGiocatore, TBX_Squadra, TBX_DataNascita, TBX_Peso, TBX_Altezza })
+            {
+                tb.TextChanged += (s, e) => EvidenziaErrore((TextBox)s);
+                EvidenziaErrore(tb);
+            }
+            CBX_NomeGiocatore.Checked = Properties.Settings.Default.NomeAttivo;
+            CBX_Statistiche.Checked = Properties.Settings.Default.StatisticheAttive;
+            //i pulsanti dei colori mostrano i colori salvati
+            BTN_ColoreNome.BackColor = coloreNome;
+            BTN_ColoreStatistiche.BackColor = coloreStatistiche;
             if(Properties.Settings.Default.PrimaConfigurazione)
             {
-                coloreSfondo = Color.FromArgb(0, Color.White);
-                Properties.Settings.Default.ColoreSfondo = Color.FromArgb(0, Color.White);
+                coloreSfondo = Color.White;
+                Properties.Settings.Default.ColoreSfondo = Color.White;
                 Properties.Settings.Default.PrimaConfigurazione = false;
                 Properties.Settings.Default.Save();
+
+                //primo avvio: i testi sono tutti a zero, si mettono nelle posizioni predefinite con la prima foto
+                posizioniTestiDaImpostare = true;
             }
             else
                 coloreSfondo = Properties.Settings.Default.ColoreSfondo;
+
+            //lo sfondo e' sempre un colore pieno: dove la foto non copre la cornice l'esportazione e' bianca
+            //(PNG compreso). Un colore trasparente salvato da una versione precedente diventa bianco.
+            if (coloreSfondo.A == 0)
+                coloreSfondo = Color.White;
+            AggiornaPulsanteSfondo();
         }
 
+        //sfondo rosso nella casella che contiene l'errore del nome del file
+        private static void EvidenziaErrore(TextBox tb)
+        {
+            if (tb.Text == FileNameParser.FormatError)
+                tb.BackColor = Color.FromArgb(255, 160, 160);
+            else
+                tb.ResetBackColor();
+        }
         //CARICAMENTO CORNICE E GIOCATORE
 
         private void BTN_FileCornice_Click(object sender, EventArgs e)
@@ -136,18 +181,29 @@ namespace LDCornici
             {
                 try
                 {
-                    OpenFileDialog ofd = new OpenFileDialog();
-                    ofd.CheckFileExists = true;
-                    ofd.CheckPathExists = true;
-                    ofd.Multiselect = true;
-                    ofd.Title = "Seleziona più foto dei giocatori";
-                    ofd.Filter = "file immagine|*.jpg; *.jpeg; *.png; *.gif; *.tiff;";
-
-                    if (ofd.ShowDialog() == DialogResult.OK)
+                    using (FolderBrowserDialog fbd = new FolderBrowserDialog())
                     {
-                        elencoPathGiocatori = ofd.FileNames;
-                        if (elencoPathGiocatori.Length > 0)
+                        fbd.UseDescriptionForTitle = true;
+                        fbd.Description = "Seleziona la cartella con le foto dei giocatori";
+                        if (!string.IsNullOrEmpty(TBX_FileGiocatore.Text))
                         {
+                            string cartella = Path.GetDirectoryName(TBX_FileGiocatore.Text);
+                            if (!string.IsNullOrEmpty(cartella) && Directory.Exists(cartella))
+                                fbd.InitialDirectory = cartella;
+                        }
+                        if (fbd.ShowDialog() == DialogResult.OK)
+                        {
+                            string[] estensioni = { ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff" };
+                            string[] files = Directory.GetFiles(fbd.SelectedPath)
+                                .Where(p => estensioni.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+                                .OrderBy(p => p, StringComparer.CurrentCultureIgnoreCase)
+                                .ToArray();
+                            if (files.Length == 0)
+                            {
+                                MessageBox.Show("La cartella non contiene foto (jpg, png, gif, tiff).", "Cartella vuota", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                return;
+                            }
+                            elencoPathGiocatori = files;
                             selectedGiocatore = 0;
                             TBX_FileGiocatore.Text = elencoPathGiocatori[0];
                             loadGiocatore(elencoPathGiocatori[0]);
@@ -156,33 +212,53 @@ namespace LDCornici
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileSfondo_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileGiocatore_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
-
-        private void loadCornice()
+        private void BTN_GuidaNomeFile_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show(
+                "Il nome, la squadra e le statistiche vengono letti dal NOME DEL FILE della foto (non dalla cartella).\r\n\r\n" +
+                "Formato:\r\n    Nome_Squadra_DataNascita_Peso_Altezza.jpg\r\n\r\n" +
+                "Esempio:\r\n    Mario Rossi_Lions_15-03-2008_72_178.jpg\r\n\r\n" +
+                "Regole:\r\n" +
+                " - i 5 campi sono separati dal carattere underscore ( _ )\r\n" +
+                " - dentro un campo non usare l'underscore; gli spazi vanno bene\r\n" +
+                " - l'ordine è sempre: nome, squadra, data di nascita, peso, altezza\r\n" +
+                " - l'estensione (.jpg, .png, ...) non fa parte dell'ultimo campo\r\n\r\n" +
+                "Se il nome del file non ha underscore, tutto il nome viene usato come nome del giocatore.\r\n" +
+                "Se un altro campo manca, al suo posto compare \"" + FileNameParser.FormatError + "\". " +
+                "In alternativa scegli \"Personalizzato\" e scrivi il testo a mano.",
+                "Come nominare i file delle foto", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }        private void loadCornice()
         {
             try
             {
-                Cornice = (Bitmap)Bitmap.FromFile(pathCornice);
-                Graphics g = this.CreateGraphics();
-                Cornice.SetResolution(g.DpiX, g.DpiY);
+                //carico la cornice in memoria, cosi' il file non resta bloccato, e libero quella precedente
+                Bitmap nuovaCornice = ImageFiles.Load(pathCornice, false);
+                using (Graphics g = this.CreateGraphics())
+                    nuovaCornice.SetResolution(g.DpiX, g.DpiY);
+                if (Cornice != null)
+                    Cornice.Dispose();
+                Cornice = nuovaCornice;
+
+                //se c'e' gia' una foto ne ricordo l'inquadratura: l'anteprima cambia dimensione con la cornice
+                PhotoPlacement? inquadratura = CatturaInquadratura();
+
+                //adatto la finestra alla cornice
+                AdattaAnteprimaAllaCornice();
 
                 ratioCornice = (Convert.ToSingle(PictBox.Height) / Convert.ToSingle(Cornice.Height));
 
-                //proporzione senza considerare i dpi
-                double ratioVista = (Convert.ToDouble(PictBox.Height) / Convert.ToDouble(Cornice.Height));
-
-                //adatto la form alla cornice
-                int deltaX = Convert.ToInt32(PictBox.Width - Cornice.Width * ratioVista);
-                PictBox.Width = Convert.ToInt32(Cornice.Width * ratioVista);
-
-                this.Width -= deltaX;
+                if (inquadratura.HasValue)
+                    ApplicaInquadratura(inquadratura.Value);
 
                 CalcoloDimensioniEsportazione();
 
                 GBX_Giocatore.Enabled = true;
+
+                AggiornaInfoFoto();
 
                 //aggiorno la picturebox
                 PictBox.Invalidate();
@@ -193,13 +269,32 @@ namespace LDCornici
             }
         }
 
-        private void loadGiocatore(string path)
+        private bool loadGiocatore(string path)
         {
             try
             {             
-                Giocatore = (Bitmap)Bitmap.FromFile(path);
-                Graphics g = this.CreateGraphics();
-                Giocatore.SetResolution(g.DpiX, g.DpiY);
+                //la foto viene letta in memoria (con l'orientamento EXIF), cosi' il file non resta bloccato.
+                //se la foto e' gia' stata preparata in background la uso subito, altrimenti la carico adesso;
+                //la foto precedente viene liberata
+                LoadedPhoto foto = precaricamento.Take(path);
+                if (foto == null)
+                {
+                    float dpiX, dpiY;
+                    LeggiDpi(out dpiX, out dpiY);
+                    foto = PhotoLoader.Load(path, dpiX, dpiY);
+                }
+                Bitmap nuovoGiocatore = foto.Original;
+                Bitmap nuovaAnteprima = foto.Preview;
+
+                //ricordo posizione e zoom della foto attuale: di solito vanno bene anche per la successiva
+                PhotoPlacement? inquadratura = CatturaInquadratura();
+
+                if (Giocatore != null)
+                    Giocatore.Dispose();
+                if (GiocatoreAnteprima != null)
+                    GiocatoreAnteprima.Dispose();
+                Giocatore = nuovoGiocatore;
+                GiocatoreAnteprima = nuovaAnteprima;
 
                 pathGiocatore = path;
 
@@ -210,16 +305,75 @@ namespace LDCornici
                 TBX_DataNascita.Text = calculateDataNascita(pathGiocatore);
                 TBX_Squadra.Text = calculateSquadra(pathGiocatore);
 
-                //imposto la posizione e lo zoom del giocatore per farlo stare perfettamente nel riquadro
+                //primo avvio: ora che i testi sono noti li metto nelle posizioni predefinite
+                if (posizioniTestiDaImpostare)
+                {
+                    posizioniTestiDaImpostare = false;
+                    ImpostaPosizioniPredefiniteTesti();
+                }
+
+                //imposto la posizione e lo zoom del giocatore per farlo stare perfettamente nel riquadro,
+                //poi riporto l'inquadratura della foto precedente (la rotazione torna a zero)
                 resetPosizioneGiocatore();
+                if (inquadratura.HasValue)
+                    ApplicaInquadratura(inquadratura.Value);
+
+                AggiornaInfoFoto();
 
                 //aggiorno la picturebox
                 PictBox.Invalidate();
+
+                //in modalita' cartella preparo in background la foto successiva
+                AvviaPrecaricamento();
+                return true;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException)
+            {
+                //il file e' stato spostato o cancellato dopo aver scelto la cartella
+                return false;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [loadCornice]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [loadGiocatore]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
+        }
+
+        //PRECARICAMENTO DELLA FOTO SUCCESSIVA
+
+        //se il precaricamento dovesse dare problemi basta metterlo a false: le foto si caricano al momento
+        private const bool PrecaricamentoAttivo = true;
+
+        private readonly PhotoPrefetcher precaricamento = new PhotoPrefetcher();
+
+        private void AvviaPrecaricamento()
+        {
+            if (!PrecaricamentoAttivo || elencoPathGiocatori.Length < 2)
+            {
+                precaricamento.Discard();
+                return;
+            }
+
+            string prossimo = elencoPathGiocatori[(selectedGiocatore + 1) % elencoPathGiocatori.Length];
+            float dpiX, dpiY;
+            LeggiDpi(out dpiX, out dpiY);
+            precaricamento.Start(prossimo, dpiX, dpiY);
+        }
+
+        private void LeggiDpi(out float dpiX, out float dpiY)
+        {
+            using (Graphics g = this.CreateGraphics())
+            {
+                dpiX = g.DpiX;
+                dpiY = g.DpiY;
+            }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            Application.RemoveMessageFilter(filtroRotella);
+            precaricamento.Dispose();
+            base.OnFormClosed(e);
         }
 
         private void centraGiocatore()
@@ -243,13 +397,6 @@ namespace LDCornici
             }
         }
 
-        //FONT IN PIXEL: la dimensione in punti viene convertita a 96 DPI fissi, cosi' il testo ha la stessa
-        //dimensione rispetto alla cornice qualunque sia la scala di Windows (100%, 125%, 150%...)
-        private static Font FontPx(Font f)
-        {
-            return new Font(f.FontFamily, f.SizeInPoints * 96.0f / 72.0f, f.Style, GraphicsUnit.Pixel);
-        }
-
         //GESTIONE FINESTRA DI DISEGNO
 
         private Matrix w2v = new Matrix();
@@ -269,168 +416,112 @@ namespace LDCornici
 
         private void paint(Graphics g, bool paintEvent, Size areaDisegno, Matrix startMatrix)
         {
-            g.Transform = startMatrix.Clone();
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            CardRenderer.Paint(g, CreaStatoDisegno(), paintEvent, areaDisegno, startMatrix);
+        }
 
-            //colore di sfondo
-            g.FillRectangle(new SolidBrush(coloreSfondo), new Rectangle(-1, -1, areaDisegno.Width + 2, areaDisegno.Height + 2));
-
-            //se non c'è ne un sfondo, ne una cornice e è un evento di disegno della finestra
-            if (paintEvent && Cornice == null && Giocatore == null)
+        //raccoglie dalla finestra tutto quello che serve per disegnare la figurina
+        private CardRenderState CreaStatoDisegno()
+        {
+            return new CardRenderState
             {
-                g.DrawString("Aggiungere una foto e una cornice", new Font("Arial", 20), new SolidBrush(ColorInstrument.ContrastColor(coloreSfondo)), new PointF(0f, 0f));
-            }
-
-            //se c'è uno sfondo la disegno
-            if (Giocatore != null)
-            {
-                Matrix m = startMatrix.Clone();
-                m.Multiply(w2v);
-
-                g.Transform = m;
-
-                g.DrawImage(Giocatore, posizioneGiocatore);
-            }
-
-            //se c'è una cornice la disegno
-            if (Cornice != null)
-            {
-                g.Transform = startMatrix.Clone();
-                g.ScaleTransform(Convert.ToSingle(ratioCornice), Convert.ToSingle(ratioCornice));
-                g.DrawImage(Cornice, new Point(0, 0));
-            }           
- 
-            //se devo scrivere il nome del giocatore
-            if(CBX_NomeGiocatore.Checked)
-            {
-                g.Transform = startMatrix.Clone();
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF p = new PointF(posizioneNome.X - dimNome.Width / 2.0f, posizioneNome.Y);
-                using (Font fp = FontPx(fontNome)) g.DrawString(TBX_NomeGiocatore.Text, fp, new SolidBrush(coloreNome), p);
-            }
-
-            //se devo scrivere le statistiche del giocatore
-            if(CBX_Statistiche.Checked)
-            {
-                //DATA DI NASCITA
-                g.Transform = startMatrix.Clone();
-                //ruoto la matrice per scrivere in verticale
-                //g.TranslateTransform(posizioneStatistiche.X, posizioneStatistiche.Y );
-                //g.RotateTransform(-90);
-                //g.TranslateTransform(-posizioneStatistiche.X, -posizioneStatistiche.Y);
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF pst = new PointF(posizioneDataNascita.X - dimDataNascita.Width / 2.0f, posizioneDataNascita.Y);
-                using (Font fp = FontPx(fontStatistiche)) g.DrawString(TBX_DataNascita.Text, fp, new SolidBrush(coloreStatistiche), pst);
-
-                //SQUADRA
-                g.Transform = startMatrix.Clone();
-                //ruoto la matrice per scrivere in verticale
-                //g.TranslateTransform(posizioneSquadra.X, posizioneSquadra.Y);
-                //g.RotateTransform(-90);
-                //g.TranslateTransform(-posizioneSquadra.X, -posizioneSquadra.Y);
-                //calcolo la posizione in alto a sinistra del testo, la variabile posizioneNome è riferita al centro del testo                
-                PointF psq = new PointF(posizioneSquadra.X - dimSquadra.Width / 2.0f, posizioneSquadra.Y);
-                using (Font fp = FontPx(fontSquadra)) g.DrawString(TBX_Squadra.Text, fp, new SolidBrush(coloreStatistiche), psq);
-
-                //PESO
-                g.Transform = startMatrix.Clone();          
-                PointF pps = new PointF(posizionePeso.X - dimPeso.Width / 2.0f, posizionePeso.Y);
-                using (Font fp = FontPx(fontPeso)) g.DrawString(TBX_Peso.Text, fp, new SolidBrush(coloreStatistiche), pps);
-
-                //ALTEZZA
-                g.Transform = startMatrix.Clone();           
-                PointF pal = new PointF(posizioneAltezza.X - dimAltezza.Width / 2.0f, posizioneAltezza.Y);
-                using (Font fp = FontPx(fontAltezza)) g.DrawString(TBX_Altezza.Text, fp, new SolidBrush(coloreStatistiche), pal);
-            }
+                Sfondo = coloreSfondo,
+                Cornice = Cornice,
+                RatioCornice = ratioCornice,
+                Giocatore = Giocatore,
+                GiocatoreAnteprima = GiocatoreAnteprima,
+                WorldToView = w2v,
+                PosizioneGiocatore = posizioneGiocatore,
+                NomeAttivo = CBX_NomeGiocatore.Checked,
+                StatisticheAttive = CBX_Statistiche.Checked,
+                Nome = TBX_NomeGiocatore.Text,
+                Squadra = TBX_Squadra.Text,
+                DataNascita = TBX_DataNascita.Text,
+                Peso = TBX_Peso.Text,
+                Altezza = TBX_Altezza.Text,
+                FontNome = fontNome,
+                FontStatistiche = fontStatistiche,
+                FontSquadra = fontSquadra,
+                FontPeso = fontPeso,
+                FontAltezza = fontAltezza,
+                ColoreNome = coloreNome,
+                ColoreStatistiche = coloreStatistiche,
+                PosizioneNome = posizioneNome,
+                PosizioneDataNascita = posizioneDataNascita,
+                PosizioneSquadra = posizioneSquadra,
+                PosizionePeso = posizionePeso,
+                PosizioneAltezza = posizioneAltezza,
+                DimNome = dimNome,
+                DimDataNascita = dimDataNascita,
+                DimSquadra = dimSquadra,
+                DimPeso = dimPeso,
+                DimAltezza = dimAltezza
+            };
         }
 
         //SPOSTAMENTO GIOCATORE O NOME
 
+        //Si trascina quello che c'e' sotto il mouse: un testo, oppure la foto (se non e' bloccata).
         private void PictBox_MouseDown(object sender, MouseEventArgs e)
         {
-            Point p;
-            Rectangle r;
-            switch (tipoSpostamento)
+            tipoSpostamento = TipoSottoIlMouse(e.Location);
+            if (tipoSpostamento != tipoMovimentoMouse.SpostaGiocatore)
+                ultimoTestoSelezionato = tipoSpostamento;
+            if (tipoSpostamento == tipoMovimentoMouse.SpostaGiocatore)
             {
-                case tipoMovimentoMouse.SpostaGiocatore:
-                        mouseDown = true;
-                        mousePosition = transformPoint(v2w, e.Location);
-                    break;
-
-                case tipoMovimentoMouse.SpostaNome:
-                        //hit test del nome
-                        p = e.Location;
-                        r = new Rectangle(new Point(Convert.ToInt32(posizioneNome.X - dimNome.Width / 2.0f), Convert.ToInt32(posizioneNome.Y)), dimNome.ToSize());
-                        if (r.Contains(p))
-                        {
-                            mouseDown = true;
-                            mousePosition = p;
-                        }
-                    break;
-
-                case tipoMovimentoMouse.SpostaDataNascita:
-                        HitTest_CampiStatistiche(e, out p, out r);
-                    break;
-
-                case tipoMovimentoMouse.SpostaSquadra:
-                        HitTest_CampiStatistiche(e, out p, out r);
-                    break;
-
-                case tipoMovimentoMouse.SpostaAltezza:
-                    HitTest_CampiStatistiche(e, out p, out r);
-                    break;
-
-                case tipoMovimentoMouse.SpostaPeso:
-                    HitTest_CampiStatistiche(e, out p, out r);
-                    break;
-            }
-        }
-
-        private void HitTest_CampiStatistiche(MouseEventArgs e, out Point p, out Rectangle r)
-        {
-            //hit test delle statistiche
-            p = e.Location;
-            r = new Rectangle(new Point(Convert.ToInt32(posizioneDataNascita.X - dimDataNascita.Width / 2.0f), Convert.ToInt32(posizioneDataNascita.Y)), new Size(dimDataNascita.ToSize().Width, dimDataNascita.ToSize().Height));
-            if (r.Contains(p))
-            {
-                tipoSpostamento = tipoMovimentoMouse.SpostaDataNascita;
-                mouseDown = true;
-                mousePosition = p;
+                if (Giocatore != null && !fotoBloccata)
+                {
+                    mouseDown = true;
+                    mousePosition = transformPoint(v2w, e.Location);
+                }
             }
             else
             {
-                //hit test della squadra
-                r = new Rectangle(new Point(Convert.ToInt32(posizioneSquadra.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizioneSquadra.Y)), new Size(dimSquadra.ToSize().Width, dimSquadra.ToSize().Height));
-                if (r.Contains(p))
-                {
-                    tipoSpostamento = tipoMovimentoMouse.SpostaSquadra;
-                    mouseDown = true;
-                    mousePosition = p;
-                }
-                else
-                {
-                    //hit test del peso
-                    r = new Rectangle(new Point(Convert.ToInt32(posizionePeso.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizionePeso.Y)), new Size(dimPeso.ToSize().Width, dimPeso.ToSize().Height));
-                    if (r.Contains(p))
-                    {
-                        tipoSpostamento = tipoMovimentoMouse.SpostaPeso;
-                        mouseDown = true;
-                        mousePosition = p;
-                    }
-                    else
-                    {
-                        //hit test dell'altezza
-                        r = new Rectangle(new Point(Convert.ToInt32(posizioneAltezza.X - dimSquadra.Width / 2.0f), Convert.ToInt32(posizioneAltezza.Y)), new Size(dimAltezza.ToSize().Width, dimAltezza.ToSize().Height));
-                        if (r.Contains(p))
-                        {
-                            tipoSpostamento = tipoMovimentoMouse.SpostaAltezza;
-                            mouseDown = true;
-                            mousePosition = p;
-                        }
-                    }
-                }
+                //i testi si spostano in coordinate dell'anteprima
+                mouseDown = true;
+                mousePosition = e.Location;
             }
+        }
+
+        private static Rectangle RettangoloTesto(PointF posizione, SizeF dimensione)
+        {
+            return new Rectangle(new Point(Convert.ToInt32(posizione.X - dimensione.Width / 2.0f), Convert.ToInt32(posizione.Y - dimensione.Height / 2.0f)), dimensione.ToSize());
+        }
+
+        //quale testo e' sotto il punto (solo i testi attivi); se nessuno, SpostaGiocatore.
+        //Si parte dall'ultimo disegnato, cioe' quello che si vede sopra gli altri.
+        private tipoMovimentoMouse TipoSottoIlMouse(Point p)
+        {
+            if (CBX_Statistiche.Checked)
+            {
+                if (RettangoloTesto(posizioneAltezza, dimAltezza).Contains(p))
+                    return tipoMovimentoMouse.SpostaAltezza;
+                if (RettangoloTesto(posizionePeso, dimPeso).Contains(p))
+                    return tipoMovimentoMouse.SpostaPeso;
+                if (RettangoloTesto(posizioneSquadra, dimSquadra).Contains(p))
+                    return tipoMovimentoMouse.SpostaSquadra;
+                if (RettangoloTesto(posizioneDataNascita, dimDataNascita).Contains(p))
+                    return tipoMovimentoMouse.SpostaDataNascita;
+            }
+
+            if (CBX_NomeGiocatore.Checked && RettangoloTesto(posizioneNome, dimNome).Contains(p))
+                return tipoMovimentoMouse.SpostaNome;
+
+            return tipoMovimentoMouse.SpostaGiocatore;
+        }
+
+        //il cursore dice cosa si sposterebbe: mano sui testi, croce sulla foto, normale se la foto e' bloccata
+        private void AggiornaCursore(Point p)
+        {
+            Cursor cursore;
+            if (TipoSottoIlMouse(p) != tipoMovimentoMouse.SpostaGiocatore)
+                cursore = Cursors.Hand;
+            else if (Giocatore == null || fotoBloccata)
+                cursore = Cursors.Default;
+            else
+                cursore = Cursors.SizeAll;
+
+            if (PictBox.Cursor != cursore)
+                PictBox.Cursor = cursore;
         }
 
         private void PictBox_MouseUp(object sender, MouseEventArgs e)
@@ -491,6 +582,13 @@ namespace LDCornici
 
         private void PictBox_MouseMove(object sender, MouseEventArgs e)
         {
+            //senza pulsante premuto si cambia solo il cursore
+            if (!mouseDown)
+            {
+                AggiornaCursore(e.Location);
+                return;
+            }
+
             switch (tipoSpostamento)
             {
                 case tipoMovimentoMouse.SpostaGiocatore:
@@ -581,40 +679,74 @@ namespace LDCornici
 
         //GESTIONE PULSANTI ZOOM E ROTAZIONE
 
-        private void BTN_ZoomOut_MouseDown(object sender, MouseEventArgs e)
+        private void BTN_ZoomOut_Click(object sender, EventArgs e)
         {
-            startTimer(() => {
-                ZoomCentrato(1.0f / zoomRatio);
-            }); 
+            ZoomCentrato(1.0f / zoomRatio);
         }
-
-        private void BTN_ZoomOut_MouseUp(object sender, MouseEventArgs e)
+        private void BTN_ZoomIN_Click(object sender, EventArgs e)
         {
-            stopTimer();
+            ZoomCentrato(zoomRatio);
         }
-
-        private void BTN_ZoomIN_MouseDown(object sender, MouseEventArgs e)
-        {
-            startTimer(() =>
-            {
-                ZoomCentrato(zoomRatio);                
-            }); 
-        }
-
-        private void BTN_ZoomIN_MouseUp(object sender, MouseEventArgs e)
-        {
-            stopTimer();
-        }
-
         private void ZoomCentrato(float ratio)
         {
-            if (Giocatore != null)
-            {
-                //centro del centro dell'immagine del giocatore nel mondo
-                PointF p = new PointF(PictBox.Width / 2, PictBox.Height / 2);
+            ZoomSu(new PointF(PictBox.Width / 2, PictBox.Height / 2), ratio);
+        }
 
+        //ROTELLA DEL MOUSE
+
+        private const float rotellaRatio = 1.15f;
+
+        private readonly FiltroRotellaMouse filtroRotella;
+
+        //Intercetta la rotella: i messaggi vanno al controllo con il fuoco, e l'anteprima non lo prende
+        //(altrimenti toglierebbe il fuoco alle caselle di testo solo passandoci sopra).
+        private sealed class FiltroRotellaMouse : IMessageFilter
+        {
+            private const int WM_MOUSEWHEEL = 0x020A;
+            private readonly InserimentoCornice_Form finestra;
+
+            public FiltroRotellaMouse(InserimentoCornice_Form finestra)
+            {
+                this.finestra = finestra;
+            }
+
+            public bool PreFilterMessage(ref Message m)
+            {
+                if (m.Msg != WM_MOUSEWHEEL)
+                    return false;
+
+                long lp = m.LParam.ToInt64();
+                long wp = m.WParam.ToInt64();
+                int x = (short)(lp & 0xFFFF);
+                int y = (short)((lp >> 16) & 0xFFFF);
+                int delta = (short)((wp >> 16) & 0xFFFF);
+                return finestra.GestisciRotella(new Point(x, y), delta);
+            }
+        }
+
+        //true se la rotella e' stata usata sull'anteprima
+        private bool GestisciRotella(Point posizioneSchermo, int delta)
+        {
+            //solo se questa finestra e' quella attiva (non una finestra di dialogo) e il mouse e' sull'anteprima
+            if (Form.ActiveForm != this || !PictBox.RectangleToScreen(PictBox.ClientRectangle).Contains(posizioneSchermo))
+                return false;
+
+            if (Giocatore != null && !fotoBloccata && delta != 0)
+            {
+                double scatti = delta / 120.0;
+                Point puntoVista = PictBox.PointToClient(posizioneSchermo);
+                ZoomSu(new PointF(puntoVista.X, puntoVista.Y), Convert.ToSingle(Math.Pow(rotellaRatio, scatti)));
+            }
+            return true;
+        }
+
+        //ingrandisce la foto tenendo fermo il punto p dell'anteprima
+        private void ZoomSu(PointF p, float ratio)
+        {
+            if (Giocatore != null && !fotoBloccata)
+            {
                 //trovo il punto della vista che corrisponde al centro dell'immagine
-                PointF p1 = transformPoint(w2v, p);
+                PointF p1 = transformPoint(v2w, p);
 
                 //zoom
                 v2w.Scale(1.0f / ratio, 1.0f / ratio);
@@ -639,11 +771,11 @@ namespace LDCornici
 
         private void BTN_Orario_MouseDown(object sender, MouseEventArgs e)
         {
-            startTimer(() => {
+            startTimer(passi => {
                 if (Giocatore != null)
                 {
                     w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
-                    w2v.Rotate(rotationRatio);
+                    w2v.Rotate(rotationRatio * passi);
                     w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
                     PictBox.Invalidate();
                 }
@@ -657,11 +789,11 @@ namespace LDCornici
 
         private void BTN_Antiorario_MouseDown(object sender, MouseEventArgs e)
         {
-            startTimer(() => {
+            startTimer(passi => {
                 if (Giocatore != null)
                 {
                     w2v.Translate(posizioneGiocatore.X + Giocatore.Width / 2, posizioneGiocatore.Y + Giocatore.Height / 2);
-                    w2v.Rotate(-rotationRatio);
+                    w2v.Rotate(-rotationRatio * passi);
                     w2v.Translate(-(posizioneGiocatore.X + Giocatore.Width / 2), -(posizioneGiocatore.Y + Giocatore.Height / 2));
                     PictBox.Invalidate();
                 }
@@ -678,22 +810,75 @@ namespace LDCornici
         private Point transformPoint(Matrix m, Point pt)
         {
             Point[] p = new Point[] { new Point(pt.X, pt.Y) };
-            v2w.TransformPoints(p);
+            m.TransformPoints(p);
             return p[0];
         }
 
         private PointF transformPoint(Matrix m, PointF pt)
         {
             PointF[] p = new PointF[] { new PointF(pt.X, pt.Y) };
-            v2w.TransformPoints(p);
+            m.TransformPoints(p);
             return p[0];
         }
 
+        //CENTRATURA DEL TESTO NELLA CORNICE
+        //Agisce sull'ultimo testo toccato col mouse (all'inizio il nome). La posizione e' il centro del testo.
+        private tipoMovimentoMouse ultimoTestoSelezionato = tipoMovimentoMouse.SpostaNome;
+        private void CentraTesto(bool orizzontale, bool verticale)
+        {
+            tipoMovimentoMouse t = ultimoTestoSelezionato;
+            if (t != tipoMovimentoMouse.SpostaNome && !CBX_Statistiche.Checked)
+                t = tipoMovimentoMouse.SpostaNome;
+            float cx = PictBox.Width / 2.0f;
+            float cy = PictBox.Height / 2.0f;
+            switch (t)
+            {
+                case tipoMovimentoMouse.SpostaDataNascita: posizioneDataNascita = Centrato(posizioneDataNascita, cx, cy, orizzontale, verticale); break;
+                case tipoMovimentoMouse.SpostaSquadra: posizioneSquadra = Centrato(posizioneSquadra, cx, cy, orizzontale, verticale); break;
+                case tipoMovimentoMouse.SpostaPeso: posizionePeso = Centrato(posizionePeso, cx, cy, orizzontale, verticale); break;
+                case tipoMovimentoMouse.SpostaAltezza: posizioneAltezza = Centrato(posizioneAltezza, cx, cy, orizzontale, verticale); break;
+                default: posizioneNome = Centrato(posizioneNome, cx, cy, orizzontale, verticale); break;
+            }
+            SalvaPosizioniTesti();
+            PictBox.Invalidate();
+        }
+        private static PointF Centrato(PointF p, float cx, float cy, bool orizzontale, bool verticale)
+        {
+            return new PointF(orizzontale ? cx : p.X, verticale ? cy : p.Y);
+        }
+        private void SalvaPosizioniTesti()
+        {
+            Properties.Settings.Default.PosizioneNomeX = posizioneNome.X;
+            Properties.Settings.Default.PosizioneNomeY = posizioneNome.Y;
+            Properties.Settings.Default.PosizioneDataNascitaX = posizioneDataNascita.X;
+            Properties.Settings.Default.PosizioneDataNascitaY = posizioneDataNascita.Y;
+            Properties.Settings.Default.PosizioneSquadraX = posizioneSquadra.X;
+            Properties.Settings.Default.PosizioneSquadraY = posizioneSquadra.Y;
+            Properties.Settings.Default.PosizioneAltezzaX = posizioneAltezza.X;
+            Properties.Settings.Default.PosizioneAltezzaY = posizioneAltezza.Y;
+            Properties.Settings.Default.PosizionePesoX = posizionePeso.X;
+            Properties.Settings.Default.PosizionePesoY = posizionePeso.Y;
+            Properties.Settings.Default.Save();
+        }
+        private void BTN_CentraOrizzontale_Click(object sender, EventArgs e)
+        {
+            CentraTesto(true, false);
+        }
+        private void BTN_CentraVerticale_Click(object sender, EventArgs e)
+        {
+            CentraTesto(false, true);
+        }
         //COLORE SFONDO
+        //il pulsante mostra il colore di sfondo in uso, come quelli del nome e delle statistiche
+        private void AggiornaPulsanteSfondo()
+        {
+            BTN_ColoreSfondo.BackColor = coloreSfondo;
+        }
 
         private void BTN_CancellaSfondo_Click(object sender, EventArgs e)
         {
-            coloreSfondo = Color.FromArgb(0,Color.White);
+            coloreSfondo = Color.White;
+            AggiornaPulsanteSfondo();
             Properties.Settings.Default.ColoreSfondo = coloreSfondo;
             Properties.Settings.Default.Save();
             PictBox.Invalidate();
@@ -702,11 +887,11 @@ namespace LDCornici
         private void BTN_ColoreSfondo_Click(object sender, EventArgs e)
         {
             ColorDialog cd = new ColorDialog();
+            cd.Color = coloreSfondo;
             if(cd.ShowDialog() == DialogResult.OK)
             {
-                BTN_ColoreSfondo.BackColor = cd.Color;
-                BTN_ColoreSfondo.ForeColor = ColorInstrument.ContrastColor(cd.Color);
                 coloreSfondo = cd.Color;
+                AggiornaPulsanteSfondo();
                 PictBox.Invalidate();
                 Properties.Settings.Default.ColoreSfondo = coloreSfondo;
                 Properties.Settings.Default.Save();
@@ -715,15 +900,177 @@ namespace LDCornici
 
         //RESET FOTO GIOCATORE
 
-        private void BTN_Reset_Click(object sender, EventArgs e)
+        //adatta la foto alla cornice: i testi non si toccano
+        private void BTN_Adatta_Click(object sender, EventArgs e)
         {
-            if(Giocatore != null)
+            if (Giocatore != null && !fotoBloccata)
                 resetPosizioneGiocatore();
+        }
+
+        //riporta i testi nelle posizioni predefinite (e le salva): la foto non si tocca
+        private void BTN_PosizioniTesti_Click(object sender, EventArgs e)
+        {
+            DialogResult risposta = MessageBox.Show("Ripristinare le posizioni predefinite dei testi?\r\nLe posizioni attuali di nome e statistiche andranno perse.",
+                "Posizioni testi", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (risposta != DialogResult.Yes)
+                return;
+
+            ImpostaPosizioniPredefiniteTesti();
+        }
+
+        //true al primo avvio, finche' i testi non hanno una posizione
+        private bool posizioniTestiDaImpostare = false;
+
+        private void ImpostaPosizioniPredefiniteTesti()
+        {
             resetPosizioneNome();
             resetPosizioneDataNascita();
             resetPosizioneSquadra();
             resetPosizioneAltezza();
             resetPosizionePeso();
+            PictBox.Invalidate();
+        }
+
+        //BLOCCO DELLA FOTO
+
+        private bool fotoBloccata = false;
+
+        private void BTN_BloccaFoto_CheckedChanged(object sender, EventArgs e)
+        {
+            fotoBloccata = BTN_BloccaFoto.Checked;
+            BTN_BloccaFoto.Text = fotoBloccata ? "\uE72E" : "\uE785";
+            //foto bloccata: pulsante rosso, cosi' si vede subito
+            if (fotoBloccata)
+            {
+                BTN_BloccaFoto.BackColor = Color.IndianRed;
+                BTN_BloccaFoto.ForeColor = Color.White;
+            }
+            else
+            {
+                BTN_BloccaFoto.BackColor = Color.FromArgb(253, 236, 214);
+                BTN_BloccaFoto.ForeColor = Color.FromArgb(0, 84, 166);
+            }
+            stopTimer();
+
+            //con la foto bloccata zoom, rotazione e adattamento non servono
+            BTN_ZoomIN.Enabled = !fotoBloccata;
+            BTN_ZoomOut.Enabled = !fotoBloccata;
+            BTN_Antiorario.Enabled = !fotoBloccata;
+            BTN_Orario.Enabled = !fotoBloccata;
+            BTN_Adatta.Enabled = !fotoBloccata;
+
+            LBL_Stato.Text = fotoBloccata
+                ? "Foto bloccata: si possono spostare solo i testi."
+                : "Trascina i testi sull'anteprima per spostarli.";
+        }
+
+        //INQUADRATURA DELLA FOTO
+
+        //posizione e zoom attuali della foto, relativi all'anteprima (null se non c'e' una foto)
+        private PhotoPlacement? CatturaInquadratura()
+        {
+            if (Giocatore == null || PictBox.Width <= 0 || PictBox.Height <= 0)
+                return null;
+
+            float[] m = w2v.Elements;
+            double scala = PreviewSizing.ViewScale(m[0], m[1]);
+
+            //centro della foto, dal mondo alla vista
+            PointF[] centro = { new PointF(posizioneGiocatore.X + Giocatore.Width / 2.0f, posizioneGiocatore.Y + Giocatore.Height / 2.0f) };
+            w2v.TransformPoints(centro);
+
+            return PhotoPlacement.Registra(scala, centro[0].X, centro[0].Y, PictBox.Width, PictBox.Height, Giocatore.Width, Giocatore.Height);
+        }
+
+        //mette la foto attuale nell'inquadratura data, senza rotazione
+        private void ApplicaInquadratura(PhotoPlacement inquadratura)
+        {
+            if (Giocatore == null || PictBox.Width <= 0 || PictBox.Height <= 0)
+                return;
+
+            double scala, centroX, centroY;
+            inquadratura.Applica(PictBox.Width, PictBox.Height, Giocatore.Width, Giocatore.Height, out scala, out centroX, out centroY);
+
+            float s = Convert.ToSingle(scala);
+            w2v.Dispose();
+            v2w.Dispose();
+            w2v = new Matrix();
+            v2w = new Matrix();
+            w2v.Scale(s, s);
+            v2w.Scale(1.0f / s, 1.0f / s);
+
+            //il centro della foto, dalla vista al mondo
+            posizioneGiocatore = new Point(
+                Convert.ToInt32(centroX / scala - Giocatore.Width / 2.0),
+                Convert.ToInt32(centroY / scala - Giocatore.Height / 2.0));
+
+            PictBox.Invalidate();
+        }
+
+        //ANTEPRIMA
+
+        //l'anteprima ha la stessa proporzione della cornice e la finestra si adatta alla sua larghezza
+        private void AdattaAnteprimaAllaCornice()
+        {
+            int altezzaDisponibile = pnlAnteprima.ClientSize.Height;
+
+            //la finestra non deve uscire dallo schermo: in quel caso si riduce anche l'altezza dell'anteprima
+            int bordiFinestra = this.Width - this.ClientSize.Width;
+            Rectangle areaLavoro = Screen.FromControl(this).WorkingArea;
+            int larghezzaMassima = areaLavoro.Width - bordiFinestra - pnlStrumenti.Width - pnlLaterale.Width;
+
+            double proporzione = Convert.ToDouble(Cornice.Width) / Convert.ToDouble(Cornice.Height);
+            int altezza = altezzaDisponibile;
+            int larghezza = Convert.ToInt32(altezza * proporzione);
+            if (larghezza > larghezzaMassima)
+            {
+                larghezza = larghezzaMassima;
+                altezza = Convert.ToInt32(larghezza / proporzione);
+            }
+            larghezza = Math.Max(larghezza, 100);
+            altezza = Math.Max(altezza, 100);
+
+            this.ClientSize = new Size(pnlStrumenti.Width + larghezza + pnlLaterale.Width, this.ClientSize.Height);
+            PictBox.Size = new Size(larghezza, altezza);
+            PictBox.Location = new Point(0, (altezzaDisponibile - altezza) / 2);
+
+            //se la finestra e' piu' larga di prima, tengo il bordo destro dentro lo schermo
+            if (this.Right > areaLavoro.Right)
+                this.Left = Math.Max(areaLavoro.Left, areaLavoro.Right - this.Width);
+        }
+
+        //testi sotto la finestra: foto corrente, nome del file che verra' salvato, misure di cornice e foto
+        private void AggiornaInfoFoto()
+        {
+            if (Cornice != null && Giocatore != null)
+                LBL_InfoImmagini.Text = "Cornice " + Cornice.Width + " x " + Cornice.Height + " px   |   Foto " + Giocatore.Width + " x " + Giocatore.Height + " px";
+            else if (Cornice != null)
+                LBL_InfoImmagini.Text = "Cornice " + Cornice.Width + " x " + Cornice.Height + " px";
+            else
+                LBL_InfoImmagini.Text = "";
+
+            if (Giocatore == null || string.IsNullOrEmpty(pathGiocatore))
+            {
+                LBL_NumeroFoto.Text = "";
+                LBL_FileFoto.Text = "";
+                LBL_NomeSalvataggio.Text = "";
+                return;
+            }
+
+            LBL_NumeroFoto.Text = elencoPathGiocatori.Length > 0
+                ? "Foto " + (selectedGiocatore + 1) + " di " + elencoPathGiocatori.Length
+                : "Foto singola";
+            LBL_FileFoto.Text = Path.GetFileName(pathGiocatore);
+
+            //in modalita' cartella il formato e' quello scelto; in modalita' singola lo sceglie la finestra di salvataggio
+            string nome = Path.GetFileNameWithoutExtension(CalcolaNomeFile(pathGiocatore, TBX_AggiuntaNomeFile.Text));
+            if (RDB_Cartella.Checked)
+            {
+                string[] estensioni = { ".png", ".jpg", ".bmp" };
+                int i = CBX_FormatoEsportazioneBatch.SelectedIndex;
+                nome += estensioni[(i >= 0 && i < estensioni.Length) ? i : 0];
+            }
+            LBL_NomeSalvataggio.Text = "Verrà salvato come: " + nome;
         }
 
         private void resetPosizioneGiocatore()
@@ -781,6 +1128,9 @@ namespace LDCornici
         {
             try
             { 
+                //l'esportazione blocca la finestra: mostro il cursore di attesa
+                Cursor.Current = Cursors.WaitCursor;
+
                 //uso gli stessi DPI della finestra (e quindi di immagini e font dell'anteprima),
                 //altrimenti con scala schermo > 100% cornice, foto e testi vengono esportati in scala ridotta
                 float dpiX, dpiY;
@@ -803,13 +1153,16 @@ namespace LDCornici
 
                     //solo metadati del file: i pixel non cambiano
                     bmp.SetResolution(96.0f, 96.0f);
-                    bmp.Save(path, imgForm);
+                    ImageFiles.Save(bmp, path, imgForm);
                 }
 
-                MessageBox.Show("File Salvato.", "Successo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Cursor.Current = Cursors.Default;
+                //nessuna finestra da chiudere dopo ogni foto: l'esito si legge nella barra sotto la finestra
+                LBL_Stato.Text = "Salvato: " + Path.GetFileName(path);
             }
             catch (Exception ex)
             {
+                Cursor.Current = Cursors.Default;
                 MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [EsportaFile]", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -837,14 +1190,44 @@ namespace LDCornici
 
         //TIMER PER AZIONI RIPETUTE
 
-        private void startTimer(Action my_tick)
+        private const int intervalloTimer = 50;
+        private const int ritardoRipetizione = 400;
+
+        //my_tick riceve il numero di "passi": 1 e' il passo normale (un intervallo del timer).
+        //Se il PC e' lento e il disegno richiede piu' tempo, il passo e' piu' grande (fino a un massimo),
+        //cosi' zoom e rotazione hanno la stessa velocita' su ogni computer.
+        private void startTimer(Action<float> my_tick)
         {
+            //un solo timer alla volta: quello precedente viene fermato e liberato
+            if (t != null)
+            {
+                t.Stop();
+                t.Dispose();
+            }
             t = new Timer();
-            t.Interval = 50;
-            t.Tick += (s, e) => my_tick();
+            //la ripetizione parte solo se il pulsante resta premuto: un clic normale fa un solo passo
+            t.Interval = ritardoRipetizione;
+
+            Stopwatch cronometro = Stopwatch.StartNew();
+            double ultimoTick = 0;
+            t.Tick += (s, e) =>
+            {
+                if (t.Interval != intervalloTimer)
+                {
+                    //finito il ritardo: da qui si ripete a passo regolare
+                    t.Interval = intervalloTimer;
+                    cronometro.Restart();
+                    ultimoTick = 0;
+                    return;
+                }
+                double adesso = cronometro.Elapsed.TotalMilliseconds;
+                float passi = (float)Math.Min(4.0, Math.Max(0.0, (adesso - ultimoTick) / intervalloTimer));
+                ultimoTick = adesso;
+                my_tick(passi);
+            };
             t.Start();
             //ESEGUO IL TICK SUBITO LA PRIMA VOLTA
-            my_tick();
+            my_tick(1.0f);
         }
 
         private void stopTimer()
@@ -877,49 +1260,8 @@ namespace LDCornici
             }
             catch(Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void BTN_MoveNome_Click(object sender, EventArgs e)
-        {
-            //ABILITA O DISABILITA LO SPOSTAMENTO DEL NOME
-            switch (tipoSpostamento)
-            {
-                case tipoMovimentoMouse.SpostaGiocatore:
-                        BTN_MoveNome.BackColor = Color.Lime;
-                        tipoSpostamento = tipoMovimentoMouse.SpostaNome;
-                    break;
-
-                case tipoMovimentoMouse.SpostaNome:
-                        BTN_MoveNome.BackColor = SystemColors.Control;
-                        tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
-                    break;
-
-                case tipoMovimentoMouse.SpostaDataNascita:
-                        BTN_MoveNome.BackColor = Color.Lime;
-                        tipoSpostamento = tipoMovimentoMouse.SpostaNome;
-                        BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    break;
-
-                case tipoMovimentoMouse.SpostaSquadra:
-                        BTN_MoveNome.BackColor = Color.Lime;
-                        tipoSpostamento = tipoMovimentoMouse.SpostaNome;
-                        BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    break;
-
-                case tipoMovimentoMouse.SpostaAltezza:
-                    BTN_MoveNome.BackColor = Color.Lime;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaNome;
-                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    break;
-
-                case tipoMovimentoMouse.SpostaPeso:
-                    BTN_MoveNome.BackColor = Color.Lime;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaNome;
-                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    break;
-            }   
         }
 
         private void BTN_ColoreNome_Click(object sender, EventArgs e)
@@ -956,13 +1298,15 @@ namespace LDCornici
 
         private void CBX_NomeGiocatore_CheckedChanged(object sender, EventArgs e)
         {
+            Properties.Settings.Default.NomeAttivo = CBX_NomeGiocatore.Checked;
+            Properties.Settings.Default.Save();
             PictBox.Invalidate();
         }
 
         private void resetPosizioneNome()
         {
             calcolaDimTesto();
-            posizioneNome = new Point(PictBox.Width / 2, (PictBox.Height - Convert.ToInt32(dimNome.Height) * 2));
+            posizioneNome = new Point(PictBox.Width / 2, PictBox.Height - Convert.ToInt32(dimNome.Height * 1.5f));
             Properties.Settings.Default.PosizioneNomeX = posizioneNome.X;
             Properties.Settings.Default.PosizioneNomeY = posizioneNome.Y;
             Properties.Settings.Default.Save();
@@ -971,22 +1315,13 @@ namespace LDCornici
         private void calcolaDimTesto()
         {
             using (Graphics gv = this.CreateGraphics())
-            using (Font fp = FontPx(fontNome))
+            using (Font fp = CardRenderer.FontPx(fontNome))
                 dimNome = gv.MeasureString(TBX_NomeGiocatore.Text, fp);
         }
 
         private string calculateNomeGiocatore(string filename)
         {
-            try
-            {
-                string s = Path.GetFileNameWithoutExtension(filename);
-                s = s.Remove(s.IndexOf("_"));
-                return s;
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Nome(filename);
         }
 
         private void TBX_NomeGiocatore_TextChanged(object sender, EventArgs e)
@@ -1012,6 +1347,8 @@ namespace LDCornici
             RDB_NonAggiungere.Enabled = RDB_Singola.Checked;
             if (RDB_NonAggiungere.Checked && RDB_Cartella.Checked)
                 RDB_Prima.Checked = true;
+
+            AggiornaInfoFoto();
         }
 
         private void BTN_Avanti_Click(object sender, EventArgs e)
@@ -1063,21 +1400,44 @@ namespace LDCornici
                 if(selectedGiocatore == elencoPathGiocatori.Length -1)
                     MessageBox.Show("Lista terminata, riparto dal primo elemento", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 selectedGiocatore = (selectedGiocatore + 1) % elencoPathGiocatori.Length;
-                loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
+                CaricaDallaLista(1);
             }
         }
-
         private void PrecedenteGiocatore()
         {
             if (elencoPathGiocatori.Length > 0)
             {
                 selectedGiocatore = (selectedGiocatore == 0) ? elencoPathGiocatori.Length - 1 : selectedGiocatore - 1 ;
-
-                loadGiocatore(elencoPathGiocatori[selectedGiocatore]);
+                CaricaDallaLista(-1);
             }
         }
-
-        private string CalcolaNomeFile(string path, string aggiunta)
+        //Carica la foto selezionata. Se il file non esiste piu' (cancellato o spostato dopo la scelta della cartella)
+        //lo toglie dall'elenco e passa alla foto vicina nella direzione indicata (1 avanti, -1 indietro).
+        private void CaricaDallaLista(int direzione)
+        {
+            int saltate = 0;
+            while (elencoPathGiocatori.Length > 0)
+            {
+                if (selectedGiocatore >= elencoPathGiocatori.Length)
+                    selectedGiocatore = 0;
+                string path = elencoPathGiocatori[selectedGiocatore];
+                if (File.Exists(path) && loadGiocatore(path))
+                    break;
+                if (File.Exists(path))
+                    break; //errore diverso da "file mancante": gia' segnalato all'utente
+                //tolgo il file mancante dall'elenco
+                elencoPathGiocatori = elencoPathGiocatori.Where((p, i) => i != selectedGiocatore).ToArray();
+                saltate++;
+                if (direzione < 0)
+                    selectedGiocatore = (selectedGiocatore == 0) ? elencoPathGiocatori.Length - 1 : selectedGiocatore - 1;
+                //in avanti l'indice punta gia' alla foto seguente
+            }
+            if (elencoPathGiocatori.Length == 0 && saltate > 0)
+                MessageBox.Show("Le foto della cartella non esistono più. Scegli di nuovo la cartella.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (saltate > 0)
+                MessageBox.Show(saltate + " foto non trovate (cancellate o spostate): tolte dall'elenco.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            AggiornaInfoFoto();
+        }        private string CalcolaNomeFile(string path, string aggiunta)
         {
             //path di salvataggio
             string pathSalvataggio = Path.GetDirectoryName(path) + "\\";
@@ -1115,44 +1475,6 @@ namespace LDCornici
         private SizeF dimPeso = new SizeF();
         private SizeF dimAltezza = new SizeF();
 
-        private void BTN_MoveStatistiche_Click(object sender, EventArgs e)
-        {
-            //ABILITA O DISABILITA LO SPOSTAMENTO DELLE STATISTICHE
-            switch (tipoSpostamento)
-            {
-                case tipoMovimentoMouse.SpostaGiocatore:
-                    BTN_MoveStatistiche.BackColor = Color.Lime;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaDataNascita;
-                    break;
-
-                case tipoMovimentoMouse.SpostaDataNascita:
-                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
-                    break;
-
-                case tipoMovimentoMouse.SpostaPeso:
-                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
-                    break;
-
-                case tipoMovimentoMouse.SpostaAltezza:
-                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
-                    break;
-
-                case tipoMovimentoMouse.SpostaSquadra:
-                    BTN_MoveStatistiche.BackColor = SystemColors.Control;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
-                    break;
-
-                case tipoMovimentoMouse.SpostaNome:
-                    BTN_MoveStatistiche.BackColor = Color.Lime;
-                    tipoSpostamento = tipoMovimentoMouse.SpostaDataNascita;
-                    BTN_MoveNome.BackColor = SystemColors.Control;
-                    break;
-            }   
-        }
-
         private void BTN_FontStatistiche_Click(object sender, EventArgs e)
         {
             try
@@ -1170,7 +1492,7 @@ namespace LDCornici
             }
             catch(Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1191,7 +1513,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1212,7 +1534,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1233,7 +1555,7 @@ namespace LDCornici
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Errore", ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1255,10 +1577,10 @@ namespace LDCornici
         {
             using (Graphics gv = this.CreateGraphics())
             {
-                using (Font fp = FontPx(fontStatistiche)) dimDataNascita = gv.MeasureString(TBX_DataNascita.Text, fp);
-                using (Font fp = FontPx(fontPeso)) dimPeso = gv.MeasureString(TBX_Peso.Text, fp);
-                using (Font fp = FontPx(fontAltezza)) dimAltezza = gv.MeasureString(TBX_Altezza.Text, fp);
-                using (Font fp = FontPx(fontSquadra)) dimSquadra = gv.MeasureString(TBX_Squadra.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontStatistiche)) dimDataNascita = gv.MeasureString(TBX_DataNascita.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontPeso)) dimPeso = gv.MeasureString(TBX_Peso.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontAltezza)) dimAltezza = gv.MeasureString(TBX_Altezza.Text, fp);
+                using (Font fp = CardRenderer.FontPx(fontSquadra)) dimSquadra = gv.MeasureString(TBX_Squadra.Text, fp);
             }
         }
 
@@ -1300,58 +1622,22 @@ namespace LDCornici
 
         private string calculateDataNascita(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-               
-                return componenti[2];
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.DataNascita(pathGiocatore);
         }
 
         private string calculateSquadra(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-
-                return componenti[1];
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Squadra(pathGiocatore);
         }
 
         private string calculatePeso(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-
-                return componenti[3];
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Peso(pathGiocatore);
         }
 
         private string calculateAltezza(string pathGiocatore)
         {
-            try
-            {
-                String[] componenti = pathGiocatore.Split('_');
-
-                return componenti[4].Substring(0,componenti[4].LastIndexOf('.'));
-            }
-            catch
-            {
-                return "filename format ERROR";
-            }
+            return FileNameParser.Altezza(pathGiocatore);
         }
 
         private void TBX_Statistiche_TextChanged(object sender, EventArgs e)
@@ -1362,6 +1648,8 @@ namespace LDCornici
 
         private void CBX_Statistiche_CheckedChanged(object sender, EventArgs e)
         {
+            Properties.Settings.Default.StatisticheAttive = CBX_Statistiche.Checked;
+            Properties.Settings.Default.Save();
             PictBox.Invalidate();
         }
 
