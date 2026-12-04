@@ -299,8 +299,6 @@ namespace LDCornici
             // CBX_Statistiche
             // 
             this.CBX_Statistiche.AutoSize = true;
-            this.CBX_Statistiche.Checked = true;
-            this.CBX_Statistiche.CheckState = CheckState.Checked;
             this.CBX_Statistiche.Cursor = Cursors.Hand;
             this.CBX_Statistiche.Location = new Point(8, 18);
             this.CBX_Statistiche.Name = "CBX_Statistiche";
