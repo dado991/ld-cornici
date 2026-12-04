@@ -106,6 +106,7 @@ namespace LDCornici
             //(PNG compreso). Un colore trasparente salvato da una versione precedente diventa bianco.
             if (coloreSfondo.A == 0)
                 coloreSfondo = Color.White;
+            AggiornaPulsanteSfondo();
         }
 
         //CARICAMENTO CORNICE E GIOCATORE
@@ -802,10 +803,17 @@ namespace LDCornici
         }
 
         //COLORE SFONDO
+        //il pulsante mostra il colore di sfondo in uso, con il testo leggibile
+        private void AggiornaPulsanteSfondo()
+        {
+            BTN_ColoreSfondo.BackColor = coloreSfondo;
+            BTN_ColoreSfondo.ForeColor = ColorInstrument.ContrastColor(coloreSfondo);
+        }
 
         private void BTN_CancellaSfondo_Click(object sender, EventArgs e)
         {
             coloreSfondo = Color.White;
+            AggiornaPulsanteSfondo();
             Properties.Settings.Default.ColoreSfondo = coloreSfondo;
             Properties.Settings.Default.Save();
             PictBox.Invalidate();
@@ -814,11 +822,11 @@ namespace LDCornici
         private void BTN_ColoreSfondo_Click(object sender, EventArgs e)
         {
             ColorDialog cd = new ColorDialog();
+            cd.Color = coloreSfondo;
             if(cd.ShowDialog() == DialogResult.OK)
             {
-                BTN_ColoreSfondo.BackColor = cd.Color;
-                BTN_ColoreSfondo.ForeColor = ColorInstrument.ContrastColor(cd.Color);
                 coloreSfondo = cd.Color;
+                AggiornaPulsanteSfondo();
                 PictBox.Invalidate();
                 Properties.Settings.Default.ColoreSfondo = coloreSfondo;
                 Properties.Settings.Default.Save();

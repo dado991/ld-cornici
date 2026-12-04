@@ -876,7 +876,7 @@ namespace LDCornici
             this.BTN_ColoreSfondo.TabIndex = 2;
             this.BTN_ColoreSfondo.TabStop = false;
             this.BTN_ColoreSfondo.Text = "Colore Sfondo";
-            this.BTN_ColoreSfondo.UseVisualStyleBackColor = true;
+            this.BTN_ColoreSfondo.UseVisualStyleBackColor = false;
             this.BTN_ColoreSfondo.Click += new System.EventHandler(this.BTN_ColoreSfondo_Click);
             // 
             // BTN_CancellaSfondo
