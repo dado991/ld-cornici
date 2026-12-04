@@ -18,6 +18,7 @@ Windows desktop tool (WinForms, C#) that places a player's photo inside a transp
 ## Requirements
 
 - Windows 10 or Windows 11, 64-bit. The release is self-contained, so nothing needs to be installed.
+- Older Windows (Windows 7 SP1, 8, 8.1) is not supported by version 2.x. On those systems use [version 1.9.0](https://github.com/dado991/ld-cornici/releases/tag/v1.9.0), which is built on .NET Framework 4.8 (needs .NET Framework 4.8 installed).
 - To build: the .NET 10 SDK (see `global.json`). Visual Studio is optional; use a version that supports .NET 10.
 
 ## Build

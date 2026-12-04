@@ -29,3 +29,6 @@ Thumbs.db
 build/
 # Release packages made by scripts/publish.ps1
 artifacts/
+
+# Kiro IDE files (local only)
+.kiro/
