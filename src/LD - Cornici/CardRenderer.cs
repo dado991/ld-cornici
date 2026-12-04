@@ -159,6 +159,9 @@ namespace LDCornici
         //la posizione e' riferita al centro del testo: calcolo l'angolo in alto a sinistra
         private static void DisegnaTesto(Graphics g, string testo, Font font, Color colore, PointF posizione, SizeF dimensione)
         {
+            //se il nome del file non ha il formato giusto il testo di errore resta nella casella ma non va sulla foto
+            if (testo == FileNameParser.FormatError)
+                return;
             PointF p = new PointF(posizione.X - dimensione.Width / 2.0f, posizione.Y);
             using (Font fp = FontPx(font))
             using (SolidBrush br = new SolidBrush(colore))

@@ -86,6 +86,8 @@ namespace LDCornici
             fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
+            CBX_NomeGiocatore.Checked = Properties.Settings.Default.NomeAttivo;
+            CBX_Statistiche.Checked = Properties.Settings.Default.StatisticheAttive;
             //i pulsanti dei colori mostrano i colori salvati
             BTN_ColoreNome.BackColor = coloreNome;
             BTN_ColoreStatistiche.BackColor = coloreStatistiche;
@@ -1222,6 +1224,8 @@ namespace LDCornici
 
         private void CBX_NomeGiocatore_CheckedChanged(object sender, EventArgs e)
         {
+            Properties.Settings.Default.NomeAttivo = CBX_NomeGiocatore.Checked;
+            Properties.Settings.Default.Save();
             PictBox.Invalidate();
         }
 
@@ -1570,6 +1574,8 @@ namespace LDCornici
 
         private void CBX_Statistiche_CheckedChanged(object sender, EventArgs e)
         {
+            Properties.Settings.Default.StatisticheAttive = CBX_Statistiche.Checked;
+            Properties.Settings.Default.Save();
             PictBox.Invalidate();
         }
 

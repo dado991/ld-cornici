@@ -134,6 +134,28 @@ namespace LDCornici.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool NomeAttivo {
+            get {
+                return ((bool)(this["NomeAttivo"]));
+            }
+            set {
+                this["NomeAttivo"] = value;
+            }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool StatisticheAttive {
+            get {
+                return ((bool)(this["StatisticheAttive"]));
+            }
+            set {
+                this["StatisticheAttive"] = value;
+            }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool PrimaConfigurazione {
             get {
                 return ((bool)(this["PrimaConfigurazione"]));
