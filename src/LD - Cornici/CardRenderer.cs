@@ -132,15 +132,15 @@ namespace LDCornici
 
             //se devo scrivere il nome del giocatore
             if (s.NomeAttivo)
-                DisegnaTesto(g, s.Nome, s.FontNome, s.ColoreNome, s.PosizioneNome, s.DimNome);
+                DisegnaTesto(g, s.Nome, s.FontNome, s.ColoreNome, s.PosizioneNome);
 
             //se devo scrivere le statistiche del giocatore
             if (s.StatisticheAttive)
             {
-                DisegnaTesto(g, s.DataNascita, s.FontStatistiche, s.ColoreStatistiche, s.PosizioneDataNascita, s.DimDataNascita);
-                DisegnaTesto(g, s.Squadra, s.FontSquadra, s.ColoreStatistiche, s.PosizioneSquadra, s.DimSquadra);
-                DisegnaTesto(g, s.Peso, s.FontPeso, s.ColoreStatistiche, s.PosizionePeso, s.DimPeso);
-                DisegnaTesto(g, s.Altezza, s.FontAltezza, s.ColoreStatistiche, s.PosizioneAltezza, s.DimAltezza);
+                DisegnaTesto(g, s.DataNascita, s.FontStatistiche, s.ColoreStatistiche, s.PosizioneDataNascita);
+                DisegnaTesto(g, s.Squadra, s.FontSquadra, s.ColoreStatistiche, s.PosizioneSquadra);
+                DisegnaTesto(g, s.Peso, s.FontPeso, s.ColoreStatistiche, s.PosizionePeso);
+                DisegnaTesto(g, s.Altezza, s.FontAltezza, s.ColoreStatistiche, s.PosizioneAltezza);
             }
         }
 
@@ -156,16 +156,19 @@ namespace LDCornici
             return PreviewSizing.CanUsePreview(viewScale, previewScale);
         }
 
-        //la posizione e' riferita al centro del testo: calcolo l'angolo in alto a sinistra
-        private static void DisegnaTesto(Graphics g, string testo, Font font, Color colore, PointF posizione, SizeF dimensione)
+        //la posizione e' il centro del testo, in orizzontale e in verticale; il testo e' allineato al centro
+        private static void DisegnaTesto(Graphics g, string testo, Font font, Color colore, PointF posizione)
         {
             //se il nome del file non ha il formato giusto il testo di errore resta nella casella ma non va sulla foto
             if (testo == FileNameParser.FormatError)
                 return;
-            PointF p = new PointF(posizione.X - dimensione.Width / 2.0f, posizione.Y);
             using (Font fp = FontPx(font))
             using (SolidBrush br = new SolidBrush(colore))
-                g.DrawString(testo, fp, br, p);
-        }
-    }
+            using (StringFormat sf = new StringFormat())
+            {
+                sf.Alignment = StringAlignment.Center;
+                sf.LineAlignment = StringAlignment.Center;
+                g.DrawString(testo, fp, br, posizione, sf);
+            }
+        }    }
 }

@@ -100,6 +100,8 @@ namespace LDCornici
             this.BTN_CancellaSfondo = new Button();
             this.pnlStrumenti = new Panel();
             this.BTN_ZoomIN = new Button();
+            this.BTN_CentraOrizzontale = new Button();
+            this.BTN_CentraVerticale = new Button();
             this.BTN_ZoomOut = new Button();
             this.BTN_Antiorario = new Button();
             this.BTN_Orario = new Button();
@@ -923,6 +925,8 @@ namespace LDCornici
             this.pnlStrumenti.Controls.Add(this.BTN_Orario);
             this.pnlStrumenti.Controls.Add(this.BTN_Adatta);
             this.pnlStrumenti.Controls.Add(this.BTN_BloccaFoto);
+            this.pnlStrumenti.Controls.Add(this.BTN_CentraOrizzontale);
+            this.pnlStrumenti.Controls.Add(this.BTN_CentraVerticale);
             this.pnlStrumenti.Dock = DockStyle.Left;
             this.pnlStrumenti.Name = "pnlStrumenti";
             this.pnlStrumenti.Size = new Size(60, 618);
@@ -1015,6 +1019,34 @@ namespace LDCornici
             this.BTN_BloccaFoto.TextAlign = ContentAlignment.MiddleCenter;
             this.BTN_BloccaFoto.UseVisualStyleBackColor = true;
             this.BTN_BloccaFoto.CheckedChanged += new System.EventHandler(this.BTN_BloccaFoto_CheckedChanged);
+            // 
+            // BTN_CentraOrizzontale
+            // 
+            this.BTN_CentraOrizzontale.Cursor = Cursors.Hand;
+            this.BTN_CentraOrizzontale.Font = new Font("Segoe UI Symbol", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_CentraOrizzontale.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_CentraOrizzontale.Location = new Point(7, 372);
+            this.BTN_CentraOrizzontale.Name = "BTN_CentraOrizzontale";
+            this.BTN_CentraOrizzontale.Size = new Size(45, 45);
+            this.BTN_CentraOrizzontale.TabIndex = 6;
+            this.BTN_CentraOrizzontale.TabStop = false;
+            this.BTN_CentraOrizzontale.Text = "\u2194";
+            this.BTN_CentraOrizzontale.UseVisualStyleBackColor = true;
+            this.BTN_CentraOrizzontale.Click += new System.EventHandler(this.BTN_CentraOrizzontale_Click);
+            // 
+            // BTN_CentraVerticale
+            // 
+            this.BTN_CentraVerticale.Cursor = Cursors.Hand;
+            this.BTN_CentraVerticale.Font = new Font("Segoe UI Symbol", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_CentraVerticale.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_CentraVerticale.Location = new Point(7, 423);
+            this.BTN_CentraVerticale.Name = "BTN_CentraVerticale";
+            this.BTN_CentraVerticale.Size = new Size(45, 45);
+            this.BTN_CentraVerticale.TabIndex = 7;
+            this.BTN_CentraVerticale.TabStop = false;
+            this.BTN_CentraVerticale.Text = "\u2195";
+            this.BTN_CentraVerticale.UseVisualStyleBackColor = true;
+            this.BTN_CentraVerticale.Click += new System.EventHandler(this.BTN_CentraVerticale_Click);
             // 
             // statusStrip
             // 
@@ -1111,6 +1143,8 @@ namespace LDCornici
         private Button BTN_CancellaSfondo;
 
         private Button BTN_ZoomIN;
+        private Button BTN_CentraOrizzontale;
+        private Button BTN_CentraVerticale;
         private Button BTN_ZoomOut;
         private Button BTN_Antiorario;
         private Button BTN_Orario;

@@ -47,6 +47,8 @@ namespace LDCornici
             tp.SetToolTip(BTN_ZoomIN, "Avvicina la foto del giocatore");
             tp.SetToolTip(BTN_ZoomOut, "Allontana la foto del giocatore");
             tp.SetToolTip(BTN_Adatta, "Adatta la foto alla cornice: azzera rotazione, zoom e posizione della foto");
+            tp.SetToolTip(BTN_CentraOrizzontale, "Centra in orizzontale, nella cornice, l'ultimo testo toccato (all'inizio il nome)");
+            tp.SetToolTip(BTN_CentraVerticale, "Centra in verticale, nella cornice, l'ultimo testo toccato (all'inizio il nome)");
             tp.SetToolTip(BTN_BloccaFoto, "Blocca la foto: non si può più spostare, ingrandire o ruotare. I testi si possono ancora spostare");
             tp.SetToolTip(BTN_PosizioniTesti, "Riporta nome e statistiche nelle posizioni predefinite");
             tp.SetToolTip(BTN_Esporta, "Esporta il file immagine così composto");
@@ -462,7 +464,8 @@ namespace LDCornici
         private void PictBox_MouseDown(object sender, MouseEventArgs e)
         {
             tipoSpostamento = TipoSottoIlMouse(e.Location);
-
+            if (tipoSpostamento != tipoMovimentoMouse.SpostaGiocatore)
+                ultimoTestoSelezionato = tipoSpostamento;
             if (tipoSpostamento == tipoMovimentoMouse.SpostaGiocatore)
             {
                 if (Giocatore != null && !fotoBloccata)
@@ -481,7 +484,7 @@ namespace LDCornici
 
         private static Rectangle RettangoloTesto(PointF posizione, SizeF dimensione)
         {
-            return new Rectangle(new Point(Convert.ToInt32(posizione.X - dimensione.Width / 2.0f), Convert.ToInt32(posizione.Y)), dimensione.ToSize());
+            return new Rectangle(new Point(Convert.ToInt32(posizione.X - dimensione.Width / 2.0f), Convert.ToInt32(posizione.Y - dimensione.Height / 2.0f)), dimensione.ToSize());
         }
 
         //quale testo e' sotto il punto (solo i testi attivi); se nessuno, SpostaGiocatore.
@@ -818,6 +821,53 @@ namespace LDCornici
             return p[0];
         }
 
+        //CENTRATURA DEL TESTO NELLA CORNICE
+        //Agisce sull'ultimo testo toccato col mouse (all'inizio il nome). La posizione e' il centro del testo.
+        private tipoMovimentoMouse ultimoTestoSelezionato = tipoMovimentoMouse.SpostaNome;
+        private void CentraTesto(bool orizzontale, bool verticale)
+        {
+            tipoMovimentoMouse t = ultimoTestoSelezionato;
+            if (t != tipoMovimentoMouse.SpostaNome && !CBX_Statistiche.Checked)
+                t = tipoMovimentoMouse.SpostaNome;
+            float cx = PictBox.Width / 2.0f;
+            float cy = PictBox.Height / 2.0f;
+            switch (t)
+            {
+                case tipoMovimentoMouse.SpostaDataNascita: posizioneDataNascita = Centrato(posizioneDataNascita, cx, cy, orizzontale, verticale); break;
+                case tipoMovimentoMouse.SpostaSquadra: posizioneSquadra = Centrato(posizioneSquadra, cx, cy, orizzontale, verticale); break;
+                case tipoMovimentoMouse.SpostaPeso: posizionePeso = Centrato(posizionePeso, cx, cy, orizzontale, verticale); break;
+                case tipoMovimentoMouse.SpostaAltezza: posizioneAltezza = Centrato(posizioneAltezza, cx, cy, orizzontale, verticale); break;
+                default: posizioneNome = Centrato(posizioneNome, cx, cy, orizzontale, verticale); break;
+            }
+            SalvaPosizioniTesti();
+            PictBox.Invalidate();
+        }
+        private static PointF Centrato(PointF p, float cx, float cy, bool orizzontale, bool verticale)
+        {
+            return new PointF(orizzontale ? cx : p.X, verticale ? cy : p.Y);
+        }
+        private void SalvaPosizioniTesti()
+        {
+            Properties.Settings.Default.PosizioneNomeX = posizioneNome.X;
+            Properties.Settings.Default.PosizioneNomeY = posizioneNome.Y;
+            Properties.Settings.Default.PosizioneDataNascitaX = posizioneDataNascita.X;
+            Properties.Settings.Default.PosizioneDataNascitaY = posizioneDataNascita.Y;
+            Properties.Settings.Default.PosizioneSquadraX = posizioneSquadra.X;
+            Properties.Settings.Default.PosizioneSquadraY = posizioneSquadra.Y;
+            Properties.Settings.Default.PosizioneAltezzaX = posizioneAltezza.X;
+            Properties.Settings.Default.PosizioneAltezzaY = posizioneAltezza.Y;
+            Properties.Settings.Default.PosizionePesoX = posizionePeso.X;
+            Properties.Settings.Default.PosizionePesoY = posizionePeso.Y;
+            Properties.Settings.Default.Save();
+        }
+        private void BTN_CentraOrizzontale_Click(object sender, EventArgs e)
+        {
+            CentraTesto(true, false);
+        }
+        private void BTN_CentraVerticale_Click(object sender, EventArgs e)
+        {
+            CentraTesto(false, true);
+        }
         //COLORE SFONDO
         //il pulsante mostra il colore di sfondo in uso, come quelli del nome e delle statistiche
         private void AggiornaPulsanteSfondo()
@@ -1256,7 +1306,7 @@ namespace LDCornici
         private void resetPosizioneNome()
         {
             calcolaDimTesto();
-            posizioneNome = new Point(PictBox.Width / 2, (PictBox.Height - Convert.ToInt32(dimNome.Height) * 2));
+            posizioneNome = new Point(PictBox.Width / 2, PictBox.Height - Convert.ToInt32(dimNome.Height * 1.5f));
             Properties.Settings.Default.PosizioneNomeX = posizioneNome.X;
             Properties.Settings.Default.PosizioneNomeY = posizioneNome.Y;
             Properties.Settings.Default.Save();
