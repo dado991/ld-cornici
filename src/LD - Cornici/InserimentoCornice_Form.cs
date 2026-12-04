@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.IO;
+using System.Linq;
 using System.Drawing.Text;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
@@ -56,6 +57,7 @@ namespace LDCornici
             tp.SetToolTip(NUD_PercentualeEsportazione, "Specifica la dimensione di esportazione in percentuale sulla dimensione della cornice di partenza");
             tp.SetToolTip(BTN_Avanti, "Passa alla prossima foto senza salvare");
             tp.SetToolTip(BTN_SalvaEAvanti, "Salva la foto corrente e passa alla successiva");
+            tp.SetToolTip(BTN_GuidaNomeFile, "Come scrivere il nome del file della foto");
             tp.SetToolTip(TBX_Peso, "Peso del giocatore");
             tp.SetToolTip(TBX_Altezza, "Altezza del giocatore");
             tp.SetToolTip(TBX_Squadra, "Squadra del giocatore");
@@ -158,18 +160,29 @@ namespace LDCornici
             {
                 try
                 {
-                    OpenFileDialog ofd = new OpenFileDialog();
-                    ofd.CheckFileExists = true;
-                    ofd.CheckPathExists = true;
-                    ofd.Multiselect = true;
-                    ofd.Title = "Seleziona più foto dei giocatori";
-                    ofd.Filter = "file immagine|*.jpg; *.jpeg; *.png; *.gif; *.tiff;";
-
-                    if (ofd.ShowDialog() == DialogResult.OK)
+                    using (FolderBrowserDialog fbd = new FolderBrowserDialog())
                     {
-                        elencoPathGiocatori = ofd.FileNames;
-                        if (elencoPathGiocatori.Length > 0)
+                        fbd.UseDescriptionForTitle = true;
+                        fbd.Description = "Seleziona la cartella con le foto dei giocatori";
+                        if (!string.IsNullOrEmpty(TBX_FileGiocatore.Text))
                         {
+                            string cartella = Path.GetDirectoryName(TBX_FileGiocatore.Text);
+                            if (!string.IsNullOrEmpty(cartella) && Directory.Exists(cartella))
+                                fbd.InitialDirectory = cartella;
+                        }
+                        if (fbd.ShowDialog() == DialogResult.OK)
+                        {
+                            string[] estensioni = { ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff" };
+                            string[] files = Directory.GetFiles(fbd.SelectedPath)
+                                .Where(p => estensioni.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+                                .OrderBy(p => p, StringComparer.CurrentCultureIgnoreCase)
+                                .ToArray();
+                            if (files.Length == 0)
+                            {
+                                MessageBox.Show("La cartella non contiene foto (jpg, png, gif, tiff).", "Cartella vuota", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                return;
+                            }
+                            elencoPathGiocatori = files;
                             selectedGiocatore = 0;
                             TBX_FileGiocatore.Text = elencoPathGiocatori[0];
                             loadGiocatore(elencoPathGiocatori[0]);
@@ -178,12 +191,25 @@ namespace LDCornici
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileSfondo_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message + "\r\n\r\n" + ex.StackTrace, "Errore [BTN_FileGiocatore_Click]", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
-
-        private void loadCornice()
+        private void BTN_GuidaNomeFile_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show(
+                "Il nome, la squadra e le statistiche vengono letti dal NOME DEL FILE della foto (non dalla cartella).\r\n\r\n" +
+                "Formato:\r\n    Nome_Squadra_DataNascita_Peso_Altezza.jpg\r\n\r\n" +
+                "Esempio:\r\n    Mario Rossi_Lions_15-03-2008_72_178.jpg\r\n\r\n" +
+                "Regole:\r\n" +
+                " - i 5 campi sono separati dal carattere underscore ( _ )\r\n" +
+                " - dentro un campo non usare l'underscore; gli spazi vanno bene\r\n" +
+                " - l'ordine è sempre: nome, squadra, data di nascita, peso, altezza\r\n" +
+                " - l'estensione (.jpg, .png, ...) non fa parte dell'ultimo campo\r\n\r\n" +
+                "Se un campo manca o il nome non rispetta il formato, al suo posto compare \"" + FileNameParser.FormatError + "\". " +
+                "In alternativa scegli \"Personalizzato\" e scrivi il testo a mano.",
+                "Come nominare i file delle foto", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }        private void loadCornice()
         {
             try
             {
@@ -623,31 +649,14 @@ namespace LDCornici
 
         //GESTIONE PULSANTI ZOOM E ROTAZIONE
 
-        private void BTN_ZoomOut_MouseDown(object sender, MouseEventArgs e)
+        private void BTN_ZoomOut_Click(object sender, EventArgs e)
         {
-            startTimer(passi => {
-                ZoomCentrato(1.0f / Convert.ToSingle(Math.Pow(zoomRatio, passi)));
-            }); 
+            ZoomCentrato(1.0f / zoomRatio);
         }
-
-        private void BTN_ZoomOut_MouseUp(object sender, MouseEventArgs e)
+        private void BTN_ZoomIN_Click(object sender, EventArgs e)
         {
-            stopTimer();
+            ZoomCentrato(zoomRatio);
         }
-
-        private void BTN_ZoomIN_MouseDown(object sender, MouseEventArgs e)
-        {
-            startTimer(passi =>
-            {
-                ZoomCentrato(Convert.ToSingle(Math.Pow(zoomRatio, passi)));
-            }); 
-        }
-
-        private void BTN_ZoomIN_MouseUp(object sender, MouseEventArgs e)
-        {
-            stopTimer();
-        }
-
         private void ZoomCentrato(float ratio)
         {
             ZoomSu(new PointF(PictBox.Width / 2, PictBox.Height / 2), ratio);
@@ -846,6 +855,7 @@ namespace LDCornici
         private void BTN_BloccaFoto_CheckedChanged(object sender, EventArgs e)
         {
             fotoBloccata = BTN_BloccaFoto.Checked;
+            BTN_BloccaFoto.Text = fotoBloccata ? "\uE72E" : "\uE785";
             stopTimer();
 
             //con la foto bloccata zoom, rotazione e adattamento non servono
@@ -1087,6 +1097,7 @@ namespace LDCornici
         //TIMER PER AZIONI RIPETUTE
 
         private const int intervalloTimer = 50;
+        private const int ritardoRipetizione = 400;
 
         //my_tick riceve il numero di "passi": 1 e' il passo normale (un intervallo del timer).
         //Se il PC e' lento e il disegno richiede piu' tempo, il passo e' piu' grande (fino a un massimo),
@@ -1100,12 +1111,21 @@ namespace LDCornici
                 t.Dispose();
             }
             t = new Timer();
-            t.Interval = intervalloTimer;
+            //la ripetizione parte solo se il pulsante resta premuto: un clic normale fa un solo passo
+            t.Interval = ritardoRipetizione;
 
             Stopwatch cronometro = Stopwatch.StartNew();
             double ultimoTick = 0;
             t.Tick += (s, e) =>
             {
+                if (t.Interval != intervalloTimer)
+                {
+                    //finito il ritardo: da qui si ripete a passo regolare
+                    t.Interval = intervalloTimer;
+                    cronometro.Restart();
+                    ultimoTick = 0;
+                    return;
+                }
                 double adesso = cronometro.Elapsed.TotalMilliseconds;
                 float passi = (float)Math.Min(4.0, Math.Max(0.0, (adesso - ultimoTick) / intervalloTimer));
                 ultimoTick = adesso;

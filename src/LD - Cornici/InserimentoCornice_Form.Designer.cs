@@ -63,6 +63,7 @@ namespace LDCornici
             this.BTN_Altezza = new Button();
             this.BTN_PosizioniTesti = new Button();
             this.label3 = new Label();
+        this.BTN_GuidaNomeFile = new Button();
             this.tabEsporta = new TabPage();
             this.GBX_Dimensione = new GroupBox();
             this.NUD_PercentualeEsportazione = new NumericUpDown();
@@ -174,6 +175,7 @@ namespace LDCornici
             this.tabTesto.Controls.Add(this.GBX_Statistiche);
             this.tabTesto.Controls.Add(this.BTN_PosizioniTesti);
             this.tabTesto.Controls.Add(this.label3);
+            this.tabTesto.Controls.Add(this.BTN_GuidaNomeFile);
             this.tabTesto.Name = "tabTesto";
             this.tabTesto.Padding = new Padding(3);
             this.tabTesto.TabIndex = 0;
@@ -486,6 +488,17 @@ namespace LDCornici
             this.label3.Size = new Size(279, 13);
             this.label3.TabIndex = 3;
             this.label3.Text = "<Nome>_<Squadra>_<Data Nascita>_<Peso>_<Altezza>";
+            // 
+            // BTN_GuidaNomeFile
+            // 
+            this.BTN_GuidaNomeFile.Cursor = Cursors.Hand;
+            this.BTN_GuidaNomeFile.Location = new Point(290, 277);
+            this.BTN_GuidaNomeFile.Name = "BTN_GuidaNomeFile";
+            this.BTN_GuidaNomeFile.Size = new Size(24, 24);
+            this.BTN_GuidaNomeFile.TabIndex = 4;
+            this.BTN_GuidaNomeFile.Text = "?";
+            this.BTN_GuidaNomeFile.UseVisualStyleBackColor = true;
+            this.BTN_GuidaNomeFile.Click += new System.EventHandler(this.BTN_GuidaNomeFile_Click);
             // 
             // tabEsporta
             // 
@@ -899,37 +912,38 @@ namespace LDCornici
             // 
             // BTN_ZoomIN
             // 
-            this.BTN_ZoomIN.BackgroundImage = ((Image)(resources.GetObject("BTN_ZoomIN.BackgroundImage")));
-            this.BTN_ZoomIN.BackgroundImageLayout = ImageLayout.Zoom;
             this.BTN_ZoomIN.Cursor = Cursors.Hand;
+            this.BTN_ZoomIN.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_ZoomIN.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_ZoomIN.Text = "\uE8A3";
             this.BTN_ZoomIN.Location = new Point(7, 10);
             this.BTN_ZoomIN.Name = "BTN_ZoomIN";
             this.BTN_ZoomIN.Size = new Size(45, 45);
             this.BTN_ZoomIN.TabIndex = 0;
             this.BTN_ZoomIN.TabStop = false;
             this.BTN_ZoomIN.UseVisualStyleBackColor = true;
-            this.BTN_ZoomIN.MouseDown += new MouseEventHandler(this.BTN_ZoomIN_MouseDown);
-            this.BTN_ZoomIN.MouseUp += new MouseEventHandler(this.BTN_ZoomIN_MouseUp);
+            this.BTN_ZoomIN.Click += new System.EventHandler(this.BTN_ZoomIN_Click);
             // 
             // BTN_ZoomOut
             // 
-            this.BTN_ZoomOut.BackgroundImage = global::LDCornici.Properties.Resources._out;
-            this.BTN_ZoomOut.BackgroundImageLayout = ImageLayout.Zoom;
             this.BTN_ZoomOut.Cursor = Cursors.Hand;
+            this.BTN_ZoomOut.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_ZoomOut.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_ZoomOut.Text = "\uE71F";
             this.BTN_ZoomOut.Location = new Point(7, 61);
             this.BTN_ZoomOut.Name = "BTN_ZoomOut";
             this.BTN_ZoomOut.Size = new Size(45, 45);
             this.BTN_ZoomOut.TabIndex = 1;
             this.BTN_ZoomOut.TabStop = false;
             this.BTN_ZoomOut.UseVisualStyleBackColor = true;
-            this.BTN_ZoomOut.MouseDown += new MouseEventHandler(this.BTN_ZoomOut_MouseDown);
-            this.BTN_ZoomOut.MouseUp += new MouseEventHandler(this.BTN_ZoomOut_MouseUp);
+            this.BTN_ZoomOut.Click += new System.EventHandler(this.BTN_ZoomOut_Click);
             // 
             // BTN_Antiorario
             // 
-            this.BTN_Antiorario.BackgroundImage = ((Image)(resources.GetObject("BTN_Antiorario.BackgroundImage")));
-            this.BTN_Antiorario.BackgroundImageLayout = ImageLayout.Zoom;
             this.BTN_Antiorario.Cursor = Cursors.Hand;
+            this.BTN_Antiorario.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_Antiorario.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_Antiorario.Text = "\uE7A7";
             this.BTN_Antiorario.Location = new Point(7, 126);
             this.BTN_Antiorario.Name = "BTN_Antiorario";
             this.BTN_Antiorario.Size = new Size(45, 45);
@@ -941,9 +955,10 @@ namespace LDCornici
             // 
             // BTN_Orario
             // 
-            this.BTN_Orario.BackgroundImage = ((Image)(resources.GetObject("BTN_Orario.BackgroundImage")));
-            this.BTN_Orario.BackgroundImageLayout = ImageLayout.Zoom;
             this.BTN_Orario.Cursor = Cursors.Hand;
+            this.BTN_Orario.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_Orario.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_Orario.Text = "\uE7A6";
             this.BTN_Orario.Location = new Point(7, 177);
             this.BTN_Orario.Name = "BTN_Orario";
             this.BTN_Orario.Size = new Size(45, 45);
@@ -955,9 +970,10 @@ namespace LDCornici
             // 
             // BTN_Adatta
             // 
-            this.BTN_Adatta.BackgroundImage = ((Image)(resources.GetObject("BTN_Reset.BackgroundImage")));
-            this.BTN_Adatta.BackgroundImageLayout = ImageLayout.Zoom;
             this.BTN_Adatta.Cursor = Cursors.Hand;
+            this.BTN_Adatta.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_Adatta.ForeColor = Color.FromArgb(0, 84, 166);
+            this.BTN_Adatta.Text = "\uE740";
             this.BTN_Adatta.Location = new Point(7, 242);
             this.BTN_Adatta.Name = "BTN_Adatta";
             this.BTN_Adatta.Size = new Size(45, 45);
@@ -970,13 +986,14 @@ namespace LDCornici
             // 
             this.BTN_BloccaFoto.Appearance = Appearance.Button;
             this.BTN_BloccaFoto.Cursor = Cursors.Hand;
-            this.BTN_BloccaFoto.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Regular, GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_BloccaFoto.Font = new Font("Segoe MDL2 Assets", 20F, FontStyle.Regular, GraphicsUnit.Point);
+            this.BTN_BloccaFoto.ForeColor = Color.FromArgb(0, 84, 166);
             this.BTN_BloccaFoto.Location = new Point(7, 307);
             this.BTN_BloccaFoto.Name = "BTN_BloccaFoto";
             this.BTN_BloccaFoto.Size = new Size(45, 45);
             this.BTN_BloccaFoto.TabIndex = 5;
             this.BTN_BloccaFoto.TabStop = false;
-            this.BTN_BloccaFoto.Text = "Blocca";
+            this.BTN_BloccaFoto.Text = "\uE785";
             this.BTN_BloccaFoto.TextAlign = ContentAlignment.MiddleCenter;
             this.BTN_BloccaFoto.UseVisualStyleBackColor = true;
             this.BTN_BloccaFoto.CheckedChanged += new System.EventHandler(this.BTN_BloccaFoto_CheckedChanged);
@@ -1107,6 +1124,7 @@ namespace LDCornici
         private Button BTN_Altezza;
         private Button BTN_PosizioniTesti;
         private Label label3;
+        private Button BTN_GuidaNomeFile;
 
         private GroupBox GBX_Dimensione;
         private NumericUpDown NUD_PercentualeEsportazione;
