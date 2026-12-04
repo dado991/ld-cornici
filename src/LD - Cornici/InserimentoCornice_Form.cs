@@ -889,6 +889,17 @@ namespace LDCornici
         {
             fotoBloccata = BTN_BloccaFoto.Checked;
             BTN_BloccaFoto.Text = fotoBloccata ? "\uE72E" : "\uE785";
+            //foto bloccata: pulsante rosso, cosi' si vede subito
+            if (fotoBloccata)
+            {
+                BTN_BloccaFoto.BackColor = Color.IndianRed;
+                BTN_BloccaFoto.ForeColor = Color.White;
+            }
+            else
+            {
+                BTN_BloccaFoto.ResetBackColor();
+                BTN_BloccaFoto.ForeColor = Color.FromArgb(0, 84, 166);
+            }
             stopTimer();
 
             //con la foto bloccata zoom, rotazione e adattamento non servono

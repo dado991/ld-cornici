@@ -7,6 +7,7 @@ namespace LDCornici
     /// Estrae nome, squadra, data di nascita, peso e altezza dal nome del file della foto.
     /// Formato: Nome_Squadra_DataNascita_Peso_Altezza.estensione
     /// Si usa solo il nome del file, mai il percorso della cartella.
+    /// Gli spazi all'inizio e alla fine di ogni campo si tolgono: di solito sono un errore di battitura.
     /// </summary>
     public static class FileNameParser
     {
@@ -25,7 +26,7 @@ namespace LDCornici
             //senza underscore il nome del file e' il nome del giocatore (le statistiche restano in errore)
             if (name.Length == 0)
                 return FormatError;
-            return i < 0 ? name : name.Substring(0, i);
+            return i < 0 ? name.Trim() : name.Substring(0, i).Trim();
         }
 
         public static string Squadra(string path)
@@ -51,7 +52,7 @@ namespace LDCornici
         private static string Part(string path, int index)
         {
             string[] parts = NameWithoutExtension(path).Split('_');
-            return index < parts.Length ? parts[index] : FormatError;
+            return index < parts.Length ? parts[index].Trim() : FormatError;
         }
 
         // Il nome del file si ricava a mano: la barra rovesciata e la barra normale

@@ -663,7 +663,7 @@ namespace LDCornici
             this.TBX_AggiuntaNomeFile.Name = "TBX_AggiuntaNomeFile";
             this.TBX_AggiuntaNomeFile.Size = new Size(320, 20);
             this.TBX_AggiuntaNomeFile.TabIndex = 3;
-            this.TBX_AggiuntaNomeFile.Text = "FRAMED_";
+            this.TBX_AggiuntaNomeFile.Text = "FIGURINA-";
             // 
             // pnlAzioni
             // 

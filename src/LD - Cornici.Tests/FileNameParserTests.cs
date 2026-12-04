@@ -75,6 +75,15 @@ namespace LDCornici.Tests
         }
 
         [Fact]
+        public void SpaziAIniziEFine_VengonoTolti()
+        {
+            string path = " Rossi Mario _ Milan _12-03-2012_62_150 .jpg";
+            Assert.Equal("Rossi Mario", FileNameParser.Nome(path));
+            Assert.Equal("Milan", FileNameParser.Squadra(path));
+            Assert.Equal("150", FileNameParser.Altezza(path));
+            Assert.Equal("TIZIO CAIO", FileNameParser.Nome(" TIZIO CAIO .jpg"));
+        }
+        [Fact]
         public void NomeSenzaUnderscore_UsaIlNomeDelFileComeNome()
         {
             Assert.Equal("TIZIO CAIO", FileNameParser.Nome(@"C:\giocatori\TIZIO CAIO.jpg"));
