@@ -771,7 +771,7 @@ namespace LDCornici
             this.pnlFile.Controls.Add(this.GBX_Sfondo);
             this.pnlFile.Dock = DockStyle.Top;
             this.pnlFile.Name = "pnlFile";
-            this.pnlFile.Size = new Size(364, 160);
+            this.pnlFile.Size = new Size(364, 202);
             this.pnlFile.TabIndex = 0;
             // 
             // GBX_Cornice
@@ -780,7 +780,7 @@ namespace LDCornici
             this.GBX_Cornice.Controls.Add(this.BTN_FileCornice);
             this.GBX_Cornice.Location = new Point(0, 0);
             this.GBX_Cornice.Name = "GBX_Cornice";
-            this.GBX_Cornice.Size = new Size(364, 46);
+            this.GBX_Cornice.Size = new Size(364, 62);
             this.GBX_Cornice.TabIndex = 0;
             this.GBX_Cornice.TabStop = false;
             this.GBX_Cornice.Text = "Cornice";
@@ -788,19 +788,21 @@ namespace LDCornici
             // TBX_FileCornice
             // 
             this.TBX_FileCornice.BackColor = SystemColors.Window;
-            this.TBX_FileCornice.Location = new Point(8, 16);
+            this.TBX_FileCornice.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            this.TBX_FileCornice.Location = new Point(8, 23);
             this.TBX_FileCornice.Name = "TBX_FileCornice";
             this.TBX_FileCornice.ReadOnly = true;
-            this.TBX_FileCornice.Size = new Size(312, 20);
+            this.TBX_FileCornice.Size = new Size(296, 25);
             this.TBX_FileCornice.TabIndex = 0;
             this.TBX_FileCornice.TabStop = false;
             // 
             // BTN_FileCornice
             // 
             this.BTN_FileCornice.Cursor = Cursors.Hand;
-            this.BTN_FileCornice.Location = new Point(326, 15);
+            this.BTN_FileCornice.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
+            this.BTN_FileCornice.Location = new Point(310, 21);
             this.BTN_FileCornice.Name = "BTN_FileCornice";
-            this.BTN_FileCornice.Size = new Size(30, 23);
+            this.BTN_FileCornice.Size = new Size(46, 29);
             this.BTN_FileCornice.TabIndex = 1;
             this.BTN_FileCornice.TabStop = false;
             this.BTN_FileCornice.Text = "...";
@@ -814,9 +816,9 @@ namespace LDCornici
             this.GBX_Giocatore.Controls.Add(this.TBX_FileGiocatore);
             this.GBX_Giocatore.Controls.Add(this.BTN_FileGiocatore);
             this.GBX_Giocatore.Enabled = false;
-            this.GBX_Giocatore.Location = new Point(0, 48);
+            this.GBX_Giocatore.Location = new Point(0, 64);
             this.GBX_Giocatore.Name = "GBX_Giocatore";
-            this.GBX_Giocatore.Size = new Size(364, 66);
+            this.GBX_Giocatore.Size = new Size(364, 92);
             this.GBX_Giocatore.TabIndex = 1;
             this.GBX_Giocatore.TabStop = false;
             this.GBX_Giocatore.Text = "Foto Giocatore";
@@ -825,7 +827,8 @@ namespace LDCornici
             // 
             this.RDB_Singola.AutoSize = true;
             this.RDB_Singola.Checked = true;
-            this.RDB_Singola.Location = new Point(8, 15);
+            this.RDB_Singola.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
+            this.RDB_Singola.Location = new Point(8, 20);
             this.RDB_Singola.Name = "RDB_Singola";
             this.RDB_Singola.Size = new Size(60, 17);
             this.RDB_Singola.TabIndex = 0;
@@ -837,7 +840,8 @@ namespace LDCornici
             // RDB_Cartella
             // 
             this.RDB_Cartella.AutoSize = true;
-            this.RDB_Cartella.Location = new Point(80, 15);
+            this.RDB_Cartella.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
+            this.RDB_Cartella.Location = new Point(100, 20);
             this.RDB_Cartella.Name = "RDB_Cartella";
             this.RDB_Cartella.Size = new Size(97, 17);
             this.RDB_Cartella.TabIndex = 1;
@@ -847,19 +851,21 @@ namespace LDCornici
             // TBX_FileGiocatore
             // 
             this.TBX_FileGiocatore.BackColor = SystemColors.Window;
-            this.TBX_FileGiocatore.Location = new Point(8, 37);
+            this.TBX_FileGiocatore.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            this.TBX_FileGiocatore.Location = new Point(8, 54);
             this.TBX_FileGiocatore.Name = "TBX_FileGiocatore";
             this.TBX_FileGiocatore.ReadOnly = true;
-            this.TBX_FileGiocatore.Size = new Size(312, 20);
+            this.TBX_FileGiocatore.Size = new Size(296, 25);
             this.TBX_FileGiocatore.TabIndex = 2;
             this.TBX_FileGiocatore.TabStop = false;
             // 
             // BTN_FileGiocatore
             // 
             this.BTN_FileGiocatore.Cursor = Cursors.Hand;
-            this.BTN_FileGiocatore.Location = new Point(326, 36);
+            this.BTN_FileGiocatore.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
+            this.BTN_FileGiocatore.Location = new Point(310, 52);
             this.BTN_FileGiocatore.Name = "BTN_FileGiocatore";
-            this.BTN_FileGiocatore.Size = new Size(30, 23);
+            this.BTN_FileGiocatore.Size = new Size(46, 29);
             this.BTN_FileGiocatore.TabIndex = 3;
             this.BTN_FileGiocatore.TabStop = false;
             this.BTN_FileGiocatore.Text = "...";
@@ -871,7 +877,7 @@ namespace LDCornici
             this.GBX_Sfondo.Controls.Add(this.LBL_Sfondo);
             this.GBX_Sfondo.Controls.Add(this.BTN_CancellaSfondo);
             this.GBX_Sfondo.Controls.Add(this.BTN_ColoreSfondo);
-            this.GBX_Sfondo.Location = new Point(0, 116);
+            this.GBX_Sfondo.Location = new Point(0, 158);
             this.GBX_Sfondo.Name = "GBX_Sfondo";
             this.GBX_Sfondo.Size = new Size(364, 42);
             this.GBX_Sfondo.TabIndex = 2;
