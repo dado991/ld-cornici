@@ -7,10 +7,10 @@
     that runs on Windows 10 and 11 (64-bit) without installing anything.
 
     Steps: restore and build, run the tests, publish self-contained with ReadyToRun, add the
-    beta notes, make the zip.
+    release notes, make the zip.
 
 .PARAMETER Version
-    Version written in the program (title bar and file properties). Default: 2.0.0-beta.1
+    Version written in the program (title bar and file properties). Default: 2.0.0
 
 .PARAMETER SingleFile
     Publish one single .exe instead of a folder. The single file starts a little differently
@@ -30,7 +30,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = '2.0.0-beta.1',
+    [string]$Version = '2.0.0',
     [switch]$SingleFile,
     [switch]$SkipTests,
     [string]$Output
@@ -44,7 +44,7 @@ if (-not $Output) { $Output = Join-Path $root 'artifacts' }
 $src      = Join-Path $root 'src'
 $solution = Join-Path $src 'LD - Cornici.sln'
 $project  = Join-Path (Join-Path $src 'LD - Cornici') 'LD - Cornici.csproj'
-$notes    = Join-Path $PSScriptRoot 'README-BETA.txt'
+$notes    = Join-Path $PSScriptRoot 'README.txt'
 
 function Invoke-Dotnet {
     param([string[]]$Arguments)
@@ -89,8 +89,12 @@ if ($SingleFile) {
 Invoke-Dotnet $arguments
 
 # 4. Notes and zip
-if (Test-Path $notes) { Copy-Item $notes (Join-Path $publishDir 'README-BETA.txt') }
+if (Test-Path $notes) { Copy-Item $notes (Join-Path $publishDir 'README.txt') }
 Compress-Archive -Path (Join-Path $publishDir '*') -DestinationPath $zipPath -CompressionLevel Optimal
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$stream = [System.IO.File]::OpenRead($zipPath)
+try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLower() } finally { $stream.Dispose(); $sha.Dispose() }
+Set-Content -Path "$zipPath.sha256" -Value "$hash  $(Split-Path $zipPath -Leaf)" -Encoding ascii
 
 $files = Get-ChildItem $publishDir -Recurse -File
 $unpackedMb = [math]::Round((($files | Measure-Object Length -Sum).Sum) / 1MB, 1)
@@ -99,4 +103,5 @@ $zipMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
 Write-Host ''
 Write-Host "Ready: $zipPath" -ForegroundColor Green
 Write-Host "  zip: $zipMb MB, unpacked: $unpackedMb MB, files: $($files.Count)"
+Write-Host "  sha256: $hash"
 Write-Host "  run: $(Join-Path $publishDir 'LD - Cornici.exe')"

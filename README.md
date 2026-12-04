@@ -35,7 +35,7 @@ The executable is written to `src\LD - Cornici\bin\Release\net10.0-windows\`. Th
 .\scripts\publish.ps1 -SingleFile   # one single .exe
 ```
 
-The script runs the tests, publishes a self-contained build for 64-bit Windows 10 and 11 with ReadyToRun (nothing to install on the target PC), and writes a zip to `artifacts\`. The default version is `2.0.0-beta.1`; change it with `-Version`.
+The script runs the tests, publishes a self-contained build for 64-bit Windows 10 and 11 with ReadyToRun (nothing to install on the target PC), and writes a zip to `artifacts\`. It also writes a SHA-256 file next to the zip. The default version is `2.0.0`; change it with `-Version`.
 
 ## Tests
 
