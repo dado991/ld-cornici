@@ -160,7 +160,7 @@ namespace LDCornici
             this.pnlLaterale.Controls.Add(this.pnlFile);
             this.pnlLaterale.Dock = DockStyle.Right;
             this.pnlLaterale.Name = "pnlLaterale";
-            this.pnlLaterale.Padding = new Padding(8, 6, 8, 6);
+            this.pnlLaterale.Padding = new Padding(8, 4, 8, 4);
             this.pnlLaterale.Size = new Size(380, 618);
             this.pnlLaterale.TabIndex = 1;
             // 
@@ -196,7 +196,7 @@ namespace LDCornici
             this.GBX_NomeGiocatore.Controls.Add(this.BTN_FontNome);
             this.GBX_NomeGiocatore.Location = new Point(4, 4);
             this.GBX_NomeGiocatore.Name = "GBX_NomeGiocatore";
-            this.GBX_NomeGiocatore.Size = new Size(338, 76);
+            this.GBX_NomeGiocatore.Size = new Size(338, 72);
             this.GBX_NomeGiocatore.TabIndex = 0;
             this.GBX_NomeGiocatore.TabStop = false;
             this.GBX_NomeGiocatore.Text = "Nome Giocatore";
@@ -293,9 +293,9 @@ namespace LDCornici
             this.GBX_Statistiche.Controls.Add(this.LBL_CampoAltezza);
             this.GBX_Statistiche.Controls.Add(this.TBX_Altezza);
             this.GBX_Statistiche.Controls.Add(this.BTN_Altezza);
-            this.GBX_Statistiche.Location = new Point(4, 86);
+            this.GBX_Statistiche.Location = new Point(4, 78);
             this.GBX_Statistiche.Name = "GBX_Statistiche";
-            this.GBX_Statistiche.Size = new Size(338, 158);
+            this.GBX_Statistiche.Size = new Size(338, 148);
             this.GBX_Statistiche.TabIndex = 1;
             this.GBX_Statistiche.TabStop = false;
             this.GBX_Statistiche.Text = "Statistiche e Squadra";
@@ -383,14 +383,14 @@ namespace LDCornici
             // LBL_CampoNascita
             // 
             this.LBL_CampoNascita.AutoSize = true;
-            this.LBL_CampoNascita.Location = new Point(8, 77);
+            this.LBL_CampoNascita.Location = new Point(8, 75);
             this.LBL_CampoNascita.Name = "LBL_CampoNascita";
             this.LBL_CampoNascita.TabIndex = 7;
             this.LBL_CampoNascita.Text = "Nascita";
             // 
             // TBX_DataNascita
             // 
-            this.TBX_DataNascita.Location = new Point(66, 74);
+            this.TBX_DataNascita.Location = new Point(66, 72);
             this.TBX_DataNascita.Name = "TBX_DataNascita";
             this.TBX_DataNascita.ReadOnly = true;
             this.TBX_DataNascita.Size = new Size(198, 20);
@@ -401,7 +401,7 @@ namespace LDCornici
             // BTN_FontDataNascita
             // 
             this.BTN_FontDataNascita.Cursor = Cursors.Hand;
-            this.BTN_FontDataNascita.Location = new Point(270, 72);
+            this.BTN_FontDataNascita.Location = new Point(270, 70);
             this.BTN_FontDataNascita.Name = "BTN_FontDataNascita";
             this.BTN_FontDataNascita.Size = new Size(60, 24);
             this.BTN_FontDataNascita.TabIndex = 9;
@@ -413,14 +413,14 @@ namespace LDCornici
             // LBL_CampoPeso
             // 
             this.LBL_CampoPeso.AutoSize = true;
-            this.LBL_CampoPeso.Location = new Point(8, 103);
+            this.LBL_CampoPeso.Location = new Point(8, 99);
             this.LBL_CampoPeso.Name = "LBL_CampoPeso";
             this.LBL_CampoPeso.TabIndex = 10;
             this.LBL_CampoPeso.Text = "Peso";
             // 
             // TBX_Peso
             // 
-            this.TBX_Peso.Location = new Point(66, 100);
+            this.TBX_Peso.Location = new Point(66, 96);
             this.TBX_Peso.Name = "TBX_Peso";
             this.TBX_Peso.ReadOnly = true;
             this.TBX_Peso.Size = new Size(198, 20);
@@ -431,7 +431,7 @@ namespace LDCornici
             // BTN_Peso
             // 
             this.BTN_Peso.Cursor = Cursors.Hand;
-            this.BTN_Peso.Location = new Point(270, 98);
+            this.BTN_Peso.Location = new Point(270, 94);
             this.BTN_Peso.Name = "BTN_Peso";
             this.BTN_Peso.Size = new Size(60, 24);
             this.BTN_Peso.TabIndex = 12;
@@ -443,14 +443,14 @@ namespace LDCornici
             // LBL_CampoAltezza
             // 
             this.LBL_CampoAltezza.AutoSize = true;
-            this.LBL_CampoAltezza.Location = new Point(8, 129);
+            this.LBL_CampoAltezza.Location = new Point(8, 123);
             this.LBL_CampoAltezza.Name = "LBL_CampoAltezza";
             this.LBL_CampoAltezza.TabIndex = 13;
             this.LBL_CampoAltezza.Text = "Altezza";
             // 
             // TBX_Altezza
             // 
-            this.TBX_Altezza.Location = new Point(66, 126);
+            this.TBX_Altezza.Location = new Point(66, 120);
             this.TBX_Altezza.Name = "TBX_Altezza";
             this.TBX_Altezza.ReadOnly = true;
             this.TBX_Altezza.Size = new Size(198, 20);
@@ -461,7 +461,7 @@ namespace LDCornici
             // BTN_Altezza
             // 
             this.BTN_Altezza.Cursor = Cursors.Hand;
-            this.BTN_Altezza.Location = new Point(270, 124);
+            this.BTN_Altezza.Location = new Point(270, 118);
             this.BTN_Altezza.Name = "BTN_Altezza";
             this.BTN_Altezza.Size = new Size(60, 24);
             this.BTN_Altezza.TabIndex = 15;
@@ -473,7 +473,7 @@ namespace LDCornici
             // BTN_PosizioniTesti
             // 
             this.BTN_PosizioniTesti.Cursor = Cursors.Hand;
-            this.BTN_PosizioniTesti.Location = new Point(4, 250);
+            this.BTN_PosizioniTesti.Location = new Point(4, 232);
             this.BTN_PosizioniTesti.Name = "BTN_PosizioniTesti";
             this.BTN_PosizioniTesti.Size = new Size(190, 26);
             this.BTN_PosizioniTesti.TabIndex = 2;
@@ -485,7 +485,7 @@ namespace LDCornici
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new Point(4, 282);
+            this.label3.Location = new Point(4, 262);
             this.label3.Name = "label3";
             this.label3.Size = new Size(279, 13);
             this.label3.TabIndex = 3;
@@ -494,7 +494,7 @@ namespace LDCornici
             // BTN_GuidaNomeFile
             // 
             this.BTN_GuidaNomeFile.Cursor = Cursors.Hand;
-            this.BTN_GuidaNomeFile.Location = new Point(290, 277);
+            this.BTN_GuidaNomeFile.Location = new Point(200, 231);
             this.BTN_GuidaNomeFile.Name = "BTN_GuidaNomeFile";
             this.BTN_GuidaNomeFile.Size = new Size(24, 24);
             this.BTN_GuidaNomeFile.TabIndex = 4;
@@ -678,7 +678,7 @@ namespace LDCornici
             this.pnlAzioni.Controls.Add(this.BTN_Esporta);
             this.pnlAzioni.Dock = DockStyle.Bottom;
             this.pnlAzioni.Name = "pnlAzioni";
-            this.pnlAzioni.Size = new Size(364, 122);
+            this.pnlAzioni.Size = new Size(364, 110);
             this.pnlAzioni.TabIndex = 1;
             // 
             // BTN_Indietro
@@ -732,7 +732,7 @@ namespace LDCornici
             // LBL_NomeSalvataggio
             // 
             this.LBL_NomeSalvataggio.AutoEllipsis = true;
-            this.LBL_NomeSalvataggio.Location = new Point(0, 52);
+            this.LBL_NomeSalvataggio.Location = new Point(0, 48);
             this.LBL_NomeSalvataggio.Name = "LBL_NomeSalvataggio";
             this.LBL_NomeSalvataggio.Size = new Size(364, 16);
             this.LBL_NomeSalvataggio.TabIndex = 4;
@@ -742,9 +742,9 @@ namespace LDCornici
             this.BTN_SalvaEAvanti.BackColor = SystemColors.Control;
             this.BTN_SalvaEAvanti.Cursor = Cursors.Hand;
             this.BTN_SalvaEAvanti.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold, GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_SalvaEAvanti.Location = new Point(0, 74);
+            this.BTN_SalvaEAvanti.Location = new Point(0, 66);
             this.BTN_SalvaEAvanti.Name = "BTN_SalvaEAvanti";
-            this.BTN_SalvaEAvanti.Size = new Size(364, 46);
+            this.BTN_SalvaEAvanti.Size = new Size(364, 42);
             this.BTN_SalvaEAvanti.TabIndex = 5;
             this.BTN_SalvaEAvanti.TabStop = false;
             this.BTN_SalvaEAvanti.Text = "Salva e avanti";
@@ -757,9 +757,9 @@ namespace LDCornici
             this.BTN_Esporta.BackColor = SystemColors.Control;
             this.BTN_Esporta.Cursor = Cursors.Hand;
             this.BTN_Esporta.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold, GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_Esporta.Location = new Point(0, 74);
+            this.BTN_Esporta.Location = new Point(0, 66);
             this.BTN_Esporta.Name = "BTN_Esporta";
-            this.BTN_Esporta.Size = new Size(364, 46);
+            this.BTN_Esporta.Size = new Size(364, 42);
             this.BTN_Esporta.TabIndex = 6;
             this.BTN_Esporta.TabStop = false;
             this.BTN_Esporta.Text = "Esporta...";
@@ -773,7 +773,7 @@ namespace LDCornici
             this.pnlFile.Controls.Add(this.GBX_Sfondo);
             this.pnlFile.Dock = DockStyle.Top;
             this.pnlFile.Name = "pnlFile";
-            this.pnlFile.Size = new Size(364, 202);
+            this.pnlFile.Size = new Size(364, 188);
             this.pnlFile.TabIndex = 0;
             // 
             // GBX_Cornice
@@ -782,7 +782,7 @@ namespace LDCornici
             this.GBX_Cornice.Controls.Add(this.BTN_FileCornice);
             this.GBX_Cornice.Location = new Point(0, 0);
             this.GBX_Cornice.Name = "GBX_Cornice";
-            this.GBX_Cornice.Size = new Size(364, 62);
+            this.GBX_Cornice.Size = new Size(364, 58);
             this.GBX_Cornice.TabIndex = 0;
             this.GBX_Cornice.TabStop = false;
             this.GBX_Cornice.Text = "Cornice";
@@ -791,7 +791,7 @@ namespace LDCornici
             // 
             this.TBX_FileCornice.BackColor = SystemColors.Window;
             this.TBX_FileCornice.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.TBX_FileCornice.Location = new Point(8, 23);
+            this.TBX_FileCornice.Location = new Point(8, 21);
             this.TBX_FileCornice.Name = "TBX_FileCornice";
             this.TBX_FileCornice.ReadOnly = true;
             this.TBX_FileCornice.Size = new Size(296, 25);
@@ -802,7 +802,7 @@ namespace LDCornici
             // 
             this.BTN_FileCornice.Cursor = Cursors.Hand;
             this.BTN_FileCornice.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            this.BTN_FileCornice.Location = new Point(310, 21);
+            this.BTN_FileCornice.Location = new Point(310, 19);
             this.BTN_FileCornice.Name = "BTN_FileCornice";
             this.BTN_FileCornice.Size = new Size(46, 29);
             this.BTN_FileCornice.TabIndex = 1;
@@ -818,9 +818,9 @@ namespace LDCornici
             this.GBX_Giocatore.Controls.Add(this.TBX_FileGiocatore);
             this.GBX_Giocatore.Controls.Add(this.BTN_FileGiocatore);
             this.GBX_Giocatore.Enabled = false;
-            this.GBX_Giocatore.Location = new Point(0, 64);
+            this.GBX_Giocatore.Location = new Point(0, 60);
             this.GBX_Giocatore.Name = "GBX_Giocatore";
-            this.GBX_Giocatore.Size = new Size(364, 92);
+            this.GBX_Giocatore.Size = new Size(364, 84);
             this.GBX_Giocatore.TabIndex = 1;
             this.GBX_Giocatore.TabStop = false;
             this.GBX_Giocatore.Text = "Foto Giocatore";
@@ -830,7 +830,7 @@ namespace LDCornici
             this.RDB_Singola.AutoSize = true;
             this.RDB_Singola.Checked = true;
             this.RDB_Singola.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.RDB_Singola.Location = new Point(8, 20);
+            this.RDB_Singola.Location = new Point(8, 18);
             this.RDB_Singola.Name = "RDB_Singola";
             this.RDB_Singola.Size = new Size(60, 17);
             this.RDB_Singola.TabIndex = 0;
@@ -843,7 +843,7 @@ namespace LDCornici
             // 
             this.RDB_Cartella.AutoSize = true;
             this.RDB_Cartella.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.RDB_Cartella.Location = new Point(100, 20);
+            this.RDB_Cartella.Location = new Point(100, 18);
             this.RDB_Cartella.Name = "RDB_Cartella";
             this.RDB_Cartella.Size = new Size(97, 17);
             this.RDB_Cartella.TabIndex = 1;
@@ -854,7 +854,7 @@ namespace LDCornici
             // 
             this.TBX_FileGiocatore.BackColor = SystemColors.Window;
             this.TBX_FileGiocatore.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.TBX_FileGiocatore.Location = new Point(8, 54);
+            this.TBX_FileGiocatore.Location = new Point(8, 48);
             this.TBX_FileGiocatore.Name = "TBX_FileGiocatore";
             this.TBX_FileGiocatore.ReadOnly = true;
             this.TBX_FileGiocatore.Size = new Size(296, 25);
@@ -865,7 +865,7 @@ namespace LDCornici
             // 
             this.BTN_FileGiocatore.Cursor = Cursors.Hand;
             this.BTN_FileGiocatore.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            this.BTN_FileGiocatore.Location = new Point(310, 52);
+            this.BTN_FileGiocatore.Location = new Point(310, 46);
             this.BTN_FileGiocatore.Name = "BTN_FileGiocatore";
             this.BTN_FileGiocatore.Size = new Size(46, 29);
             this.BTN_FileGiocatore.TabIndex = 3;
@@ -879,9 +879,9 @@ namespace LDCornici
             this.GBX_Sfondo.Controls.Add(this.LBL_Sfondo);
             this.GBX_Sfondo.Controls.Add(this.BTN_CancellaSfondo);
             this.GBX_Sfondo.Controls.Add(this.BTN_ColoreSfondo);
-            this.GBX_Sfondo.Location = new Point(0, 158);
+            this.GBX_Sfondo.Location = new Point(0, 146);
             this.GBX_Sfondo.Name = "GBX_Sfondo";
-            this.GBX_Sfondo.Size = new Size(364, 42);
+            this.GBX_Sfondo.Size = new Size(364, 40);
             this.GBX_Sfondo.TabIndex = 2;
             this.GBX_Sfondo.TabStop = false;
             this.GBX_Sfondo.Text = "Sfondo";
