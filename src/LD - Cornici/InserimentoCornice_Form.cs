@@ -86,6 +86,11 @@ namespace LDCornici
             fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
+            foreach (TextBox tb in new[] { TBX_NomeGiocatore, TBX_Squadra, TBX_DataNascita, TBX_Peso, TBX_Altezza })
+            {
+                tb.TextChanged += (s, e) => EvidenziaErrore((TextBox)s);
+                EvidenziaErrore(tb);
+            }
             CBX_NomeGiocatore.Checked = Properties.Settings.Default.NomeAttivo;
             CBX_Statistiche.Checked = Properties.Settings.Default.StatisticheAttive;
             //i pulsanti dei colori mostrano i colori salvati
@@ -111,6 +116,14 @@ namespace LDCornici
             AggiornaPulsanteSfondo();
         }
 
+        //sfondo rosso nella casella che contiene l'errore del nome del file
+        private static void EvidenziaErrore(TextBox tb)
+        {
+            if (tb.Text == FileNameParser.FormatError)
+                tb.BackColor = Color.FromArgb(255, 160, 160);
+            else
+                tb.ResetBackColor();
+        }
         //CARICAMENTO CORNICE E GIOCATORE
 
         private void BTN_FileCornice_Click(object sender, EventArgs e)
