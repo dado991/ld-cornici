@@ -32,12 +32,16 @@ The executable is written to `src\LD - Cornici\bin\Release\net10.0-windows\`. Th
 ## Release package
 
 ```powershell
-.\scripts\publish.ps1               # folder package (recommended)
-.\scripts\publish.ps1 -SingleFile   # one single .exe
-.\scripts\publish.ps1 -Installer    # also builds the Setup.exe installer (needs Inno Setup 6)
+.\scripts\publish.ps1
 ```
 
-The script runs the tests, publishes a self-contained build for 64-bit Windows 10 and 11 with ReadyToRun (nothing to install on the target PC), and writes a zip to `artifacts\`. With `-Installer` it also builds `LD-Cornici-<version>-Setup.exe` from `installer\LD-Cornici.iss` (per-user install, no administrator rights; needs Inno Setup 6, `winget install JRSoftware.InnoSetup`). A SHA-256 file is written next to the zip and the installer. The default version is `2.0.0`; change it with `-Version`.
+The script runs the tests, publishes self-contained builds for 64-bit Windows 10 and 11 with ReadyToRun (nothing to install on the target PC), and writes three files to `artifacts\`. Every release has all three:
+
+- `LD-Cornici-<version>-win-x64-folder.zip`: the zipped folder package.
+- `LD-Cornici-<version>-Setup.exe`: the installer, built from `installer\LD-Cornici.iss` (per-user install, no administrator rights). It needs Inno Setup 6: `winget install JRSoftware.InnoSetup`.
+- `LD-Cornici-<version>-win-x64.exe`: the single exe file.
+
+A SHA-256 file is written next to each one. The default version is `2.0.1`; change it with `-Version`.
 
 ## Tests
 

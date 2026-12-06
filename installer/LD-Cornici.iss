@@ -1,9 +1,9 @@
 ; Inno Setup script for LD - Cornici.
-; Built by scripts\publish.ps1 -Installer. Direct use:
-;   ISCC.exe /DAppVersion=2.0.0 /DSourceDir=<published folder> /DOutputDir=<folder> LD-Cornici.iss
+; Built by scripts\publish.ps1. Direct use:
+;   ISCC.exe /DAppVersion=2.0.1 /DSourceDir=<published folder> /DOutputDir=<folder> LD-Cornici.iss
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.0.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\artifacts\LD-Cornici-" + AppVersion + "-win-x64-folder"

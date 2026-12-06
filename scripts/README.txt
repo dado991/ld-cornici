@@ -1,4 +1,4 @@
-﻿LD - Cornici 2.0.0
+﻿LD - Cornici 2.0.1
 ==================
 
 ITALIANO
@@ -7,7 +7,7 @@ Requisiti: Windows 10 (versione 1607 o successiva) o Windows 11, 64 bit.
 Non serve installare nulla: il runtime .NET e' incluso nella cartella.
 
 Installazione (consigliata)
-Doppio clic su "LD-Cornici-2.0.0-Setup.exe" e segui la procedura. Non servono i diritti di
+Doppio clic su "LD-Cornici-2.0.1-Setup.exe" e segui la procedura. Non servono i diritti di
 amministratore. Il programma si trova poi nel menu Start e si disinstalla da
 Impostazioni > App. Se compare SmartScreen: Ulteriori informazioni, "Esegui comunque".
 
@@ -20,7 +20,7 @@ Uso senza installazione (zip)
    Se compare "Windows ha protetto il PC" (SmartScreen): Ulteriori informazioni,
    poi "Esegui comunque". Il programma non e' firmato digitalmente.
 4. Per verificare il download: il file .sha256 accanto allo zip contiene l'impronta
-   SHA-256 (in PowerShell: Get-FileHash .\LD-Cornici-2.0.0-win-x64-folder.zip).
+   SHA-256 (in PowerShell: Get-FileHash .\LD-Cornici-2.0.1-win-x64-folder.zip).
 
 Nomi dei file delle foto
 Nome, squadra e statistiche si leggono dal nome del file:
@@ -41,7 +41,7 @@ ENGLISH
 -------
 Requirements: Windows 10 (version 1607 or later) or Windows 11, 64-bit.
 Nothing to install: the .NET runtime is inside the folder.
-Run "LD-Cornici-2.0.0-Setup.exe" (no administrator rights needed), or unzip the whole package and run "LD - Cornici.exe". The program is not code-signed,
+Run "LD-Cornici-2.0.1-Setup.exe" (no administrator rights needed), or unzip the whole package and run "LD - Cornici.exe". The program is not code-signed,
 so SmartScreen may warn: More info, then Run anyway. The .sha256 file next to the zip
 holds its SHA-256 hash. Photo file names must look like
 Name_Team_BirthDate_Weight_Height.jpg (see the "?" button in the program).
