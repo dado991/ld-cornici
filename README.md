@@ -57,7 +57,7 @@ src/
 ## Notes
 - Code, comments and UI text are in Italian.
 - Version 3.0.0 has the interface and features of the 2.0.0 rewrite, built on .NET Framework 4.8. Version 2.0.0 (.NET 10) was withdrawn because it did not run on many PCs with older Windows 10.
-- User settings are stored in the .NET Framework location, so the settings saved by 1.9.0 are read again.
+- User settings are stored per user in `%LOCALAPPDATA%\LD`, in a folder named after the program version. Settings saved by an earlier version (1.9.0, 2.0.0) are not imported, so the first start of 3.0.0 uses the default values.
 - The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is DPI-unaware in its manifest, so Windows scales the window as before.
 - The batch folder picker is the classic Windows folder tree, because the newer dialog options are not available in .NET Framework.
 
