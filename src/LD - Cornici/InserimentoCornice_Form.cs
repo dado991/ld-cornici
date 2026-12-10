@@ -405,7 +405,7 @@ namespace LDCornici
         private bool mouseDown = false;
         private tipoMovimentoMouse tipoSpostamento = tipoMovimentoMouse.SpostaGiocatore;
 
-        private const float zoomRatio = 1.1f;
+        private const float zoomRatio = 1.05f;
         private const float rotationRatio = 1.0f;
 
         private void PictBox_Paint(object sender, PaintEventArgs e)
