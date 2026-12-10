@@ -1,0 +1,13 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+
+[*.cs]
+charset = utf-8-bom
+indent_size = 4
+
+[*.{csproj,props,targets,resx,settings,manifest,json,yml,yaml}]
+indent_size = 2
