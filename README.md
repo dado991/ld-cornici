@@ -16,48 +16,50 @@ Windows desktop tool (WinForms, C#) that places a player's photo inside a transp
 - Text positions, fonts and colours are saved as user settings and restored at the next start.
 
 ## Requirements
-
-- Windows 10 (1903 or later) or Windows 11. .NET Framework 4.8 is included in these versions, nothing to install.
-- To build: Visual Studio 2019 or later, or MSBuild with the .NET Framework 4.8 targeting pack (Developer Pack, or the NuGet package `Microsoft.NETFramework.ReferenceAssemblies.net48`).
+- Windows 10 (1903 or later) or Windows 11, 64-bit or 32-bit. .NET Framework 4.8 is included in these versions, nothing to install.
+- Older Windows 10 builds (before 1903), Windows 8.1 and Windows 7 SP1 work only after installing [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48).
+- To build: the .NET SDK (see `global.json`; the SDK brings the .NET Framework 4.8 reference assemblies through NuGet) or Visual Studio 2022. No targeting pack needs to be installed.
 
 ## Build
-
 ```powershell
-msbuild "src\LD - Cornici.sln" /p:Configuration=Release
+dotnet build "src\LD - Cornici.sln" -c Release
 ```
+The executable is written to `src\LD - Cornici\bin\Release\net48\`. Keep the DLLs and `LD - Cornici.exe.config` next to the exe.
 
-The executable is written to `src\LD - Cornici\bin\Release\`.
-
-If only the .NET Framework runtime is installed (no targeting pack), extract the NuGet package `Microsoft.NETFramework.ReferenceAssemblies.net48` and point MSBuild at it:
-
+## Tests
 ```powershell
-$fw  = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
-$ref = "<extracted package>\build\.NETFramework\v4.8"
-& "$fw\MSBuild.exe" "src\LD - Cornici.sln" /p:Configuration=Release /p:FrameworkPathOverride="$ref"
+dotnet test "src\LD - Cornici.sln" -c Release
 ```
+The tests run on .NET Framework 4.8 and cover the logic that does not need a window, such as reading the player data from the photo file name.
 
 ## Repository layout
 
 ```
 assets/                     Source artwork (icon)
 LICENSE                     All rights reserved
-.kiro/specs/net48-dpi-fix/    Design notes for the .NET 4.8 retarget and DPI fix
+global.json                 .NET SDK version used to build
 src/
   LD - Cornici.sln          Visual Studio solution
+  LD - Cornici.Core/        Logic without any window (file name parser, photo placement, preview size rules)
+  LD - Cornici.Tests/       xUnit tests for LD - Cornici.Core
   LD - Cornici/
+    LD - Cornici.csproj     SDK-style project (net48)
+    CardRenderer.cs         Draws the card (preview and export)
+    ImageFiles.cs           Reads and writes image files (EXIF orientation, JPEG quality, reduced preview copy)
+    PhotoPrefetcher.cs      Prepares the next photo in the background
     Program.cs              Entry point
     InserimentoCornice_Form.*   Main (and only) window: UI, drawing, export
-    Properties/             Assembly info, resources, user settings
+    Properties/             Assembly info, resources, user settings, application manifest
     Resources/              Toolbar button images
     app.config              Default values for the user settings
 ```
 
 ## Notes
-
 - Code, comments and UI text are in Italian.
-- The project targets .NET Framework 4.8 (retargeted from 4.0).
-- ClickOnce publishing settings were removed from the project file.
-- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is still DPI-unaware in its manifest, so Windows scales the window as before.
+- Version 3.0.0 has the interface and features of the 2.0.0 rewrite, built on .NET Framework 4.8. Version 2.0.0 (.NET 10) was withdrawn because it did not run on many PCs with older Windows 10.
+- User settings are stored in the .NET Framework location, so the settings saved by 1.9.0 are read again.
+- The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is DPI-unaware in its manifest, so Windows scales the window as before.
+- The batch folder picker is the classic Windows folder tree, because the newer dialog options are not available in .NET Framework.
 
 ## License
 
