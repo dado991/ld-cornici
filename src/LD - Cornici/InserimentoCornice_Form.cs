@@ -102,14 +102,15 @@ namespace LDCornici
             {
                 coloreSfondo = Color.White;
                 Properties.Settings.Default.ColoreSfondo = Color.White;
-                Properties.Settings.Default.PrimaConfigurazione = false;
-                Properties.Settings.Default.Save();
 
                 //primo avvio: i testi sono tutti a zero, si mettono nelle posizioni predefinite con la prima foto
                 posizioniTestiDaImpostare = true;
             }
             else
                 coloreSfondo = Properties.Settings.Default.ColoreSfondo;
+            //posizioni salvate tutte a zero (un avvio precedente senza foto): come al primo avvio
+            if (posizioneNome.IsEmpty && posizioneSquadra.IsEmpty && posizioneDataNascita.IsEmpty && posizionePeso.IsEmpty && posizioneAltezza.IsEmpty)
+                posizioniTestiDaImpostare = true;
 
             //lo sfondo e' sempre un colore pieno: dove la foto non copre la cornice l'esportazione e' bianca
             //(PNG compreso). Un colore trasparente salvato da una versione precedente diventa bianco.
@@ -252,6 +253,12 @@ namespace LDCornici
 
                 if (inquadratura.HasValue)
                     ApplicaInquadratura(inquadratura.Value);
+                //primo avvio: la cornice da' la dimensione all'anteprima, quindi i testi vanno al centro adesso
+                if (posizioniTestiDaImpostare)
+                {
+                    posizioniTestiDaImpostare = false;
+                    ImpostaPosizioniPredefiniteTesti();
+                }
 
                 CalcoloDimensioniEsportazione();
 
@@ -927,6 +934,8 @@ namespace LDCornici
             resetPosizioneSquadra();
             resetPosizioneAltezza();
             resetPosizionePeso();
+            Properties.Settings.Default.PrimaConfigurazione = false;
+            Properties.Settings.Default.Save();
             PictBox.Invalidate();
         }
 
@@ -1305,7 +1314,7 @@ namespace LDCornici
         private void resetPosizioneNome()
         {
             calcolaDimTesto();
-            posizioneNome = new Point(PictBox.Width / 2, PictBox.Height - Convert.ToInt32(dimNome.Height * 1.5f));
+            posizioneNome = new Point(PictBox.Width / 2, PictBox.Height / 2);
             Properties.Settings.Default.PosizioneNomeX = posizioneNome.X;
             Properties.Settings.Default.PosizioneNomeY = posizioneNome.Y;
             Properties.Settings.Default.Save();
@@ -1583,10 +1592,17 @@ namespace LDCornici
             }
         }
 
+        //posizioni predefinite: nome al centro della cornice, statistiche centrate e una sotto l'altra sotto il nome (squadra, data, peso, altezza)
+        private int YStatistica(int riga)
+        {
+            calcolaDimTesto();
+            float altezzaRiga = dimSquadra.Height;
+            return Convert.ToInt32(PictBox.Height / 2.0f + dimNome.Height / 2.0f + altezzaRiga * (riga + 0.5f));
+        }
         private void resetPosizioneDataNascita()
         {
             calcolaDimStatistiche();
-            posizioneDataNascita = new Point(10 + Convert.ToInt32(dimDataNascita.Width / 2.0f), PictBox.Height / 2);
+            posizioneDataNascita = new Point(PictBox.Width / 2, YStatistica(1));
             Properties.Settings.Default.PosizioneDataNascitaX = posizioneDataNascita.X;
             Properties.Settings.Default.PosizioneDataNascitaY = posizioneDataNascita.Y;
             Properties.Settings.Default.Save();
@@ -1595,7 +1611,7 @@ namespace LDCornici
         private void resetPosizioneSquadra()
         {
             calcolaDimStatistiche();
-            posizioneSquadra = new Point(10 + Convert.ToInt32(dimSquadra.Width / 2.0f), PictBox.Height / 2);
+            posizioneSquadra = new Point(PictBox.Width / 2, YStatistica(0));
             Properties.Settings.Default.PosizioneSquadraX = posizioneSquadra.X;
             Properties.Settings.Default.PosizioneSquadraY = posizioneSquadra.Y;
             Properties.Settings.Default.Save();
@@ -1604,7 +1620,7 @@ namespace LDCornici
         private void resetPosizionePeso()
         {
             calcolaDimStatistiche();
-            posizionePeso = new Point(10 + Convert.ToInt32(dimPeso.Width / 2.0f), PictBox.Height / 2);
+            posizionePeso = new Point(PictBox.Width / 2, YStatistica(2));
             Properties.Settings.Default.PosizionePesoX = posizionePeso.X;
             Properties.Settings.Default.PosizionePesoY = posizionePeso.Y;
             Properties.Settings.Default.Save();
@@ -1613,7 +1629,7 @@ namespace LDCornici
         private void resetPosizioneAltezza()
         {
             calcolaDimStatistiche();
-            posizioneAltezza = new Point(10 + Convert.ToInt32(dimAltezza.Width / 2.0f), PictBox.Height / 2);
+            posizioneAltezza = new Point(PictBox.Width / 2, YStatistica(3));
             Properties.Settings.Default.PosizioneAltezzaX = posizioneAltezza.X;
             Properties.Settings.Default.PosizioneAltezzaY = posizioneAltezza.Y;
             Properties.Settings.Default.Save();
