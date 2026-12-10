@@ -32,8 +32,14 @@ dotnet test "src\LD - Cornici.sln" -c Release
 ```
 The tests run on .NET Framework 4.8 and cover the logic that does not need a window, such as reading the player data from the photo file name.
 
-## Repository layout
+## Release package
+```powershell
+.\scripts\publish.ps1               # zip package
+.\scripts\publish.ps1 -Installer    # also builds the Setup.exe installer (needs Inno Setup 6)
+```
+The script builds, runs the tests and writes a zip to `artifacts\`, with a SHA-256 file. With `-Installer` it also builds `LD-Cornici-<version>-Setup.exe` from `installer\LD-Cornici.iss` (per-user install, no administrator rights; `winget install JRSoftware.InnoSetup`). The installer stops with a message if .NET Framework 4.8 is missing. The version is read from `AssemblyInfo.cs`.
 
+## Repository layout
 ```
 assets/                     Source artwork (icon)
 LICENSE                     All rights reserved
