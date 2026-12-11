@@ -56,6 +56,8 @@ namespace LDCornici
             tp.SetToolTip(BTN_CancellaSfondo, "Ripristina lo sfondo bianco");
             tp.SetToolTip(BTN_ColoreNome, "Scegli il colore del nome del giocatore");
             tp.SetToolTip(BTN_FontNome, "Scegli il font del nome del giocatore");
+            tp.SetToolTip(NUD_BordoNome, "Spessore del bordo di tutti i testi in pixel (0 = nessun bordo)");
+            tp.SetToolTip(BTN_ColoreBordoNome, "Scegli il colore del bordo di tutti i testi");
             tp.SetToolTip(NUD_PercentualeEsportazione, "Specifica la dimensione di esportazione in percentuale sulla dimensione della cornice di partenza");
             tp.SetToolTip(BTN_Avanti, "Passa alla prossima foto senza salvare");
             tp.SetToolTip(BTN_SalvaEAvanti, "Salva la foto corrente e passa alla successiva");
@@ -87,6 +89,8 @@ namespace LDCornici
             fontAltezza = Properties.Settings.Default.FontAltezza;
             fontSquadra = Properties.Settings.Default.FontSquadra;
             coloreNome = Properties.Settings.Default.ColoreNome;
+            bordoNomeSpessore = Properties.Settings.Default.BordoNomeSpessore;
+            coloreBordoNome = Properties.Settings.Default.ColoreBordoNome;
             coloreStatistiche = Properties.Settings.Default.ColoreStatistiche;
             foreach (TextBox tb in new[] { TBX_NomeGiocatore, TBX_Squadra, TBX_DataNascita, TBX_Peso, TBX_Altezza })
             {
@@ -97,6 +101,8 @@ namespace LDCornici
             CBX_Statistiche.Checked = Properties.Settings.Default.StatisticheAttive;
             //i pulsanti dei colori mostrano i colori salvati
             BTN_ColoreNome.BackColor = coloreNome;
+            BTN_ColoreBordoNome.BackColor = coloreBordoNome;
+            NUD_BordoNome.Value = (decimal)Math.Min(Math.Max(bordoNomeSpessore, (float)NUD_BordoNome.Minimum), (float)NUD_BordoNome.Maximum);
             BTN_ColoreStatistiche.BackColor = coloreStatistiche;
             if(Properties.Settings.Default.PrimaConfigurazione)
             {
@@ -450,6 +456,8 @@ namespace LDCornici
                 FontPeso = fontPeso,
                 FontAltezza = fontAltezza,
                 ColoreNome = coloreNome,
+                BordoNomeSpessore = bordoNomeSpessore,
+                ColoreBordoNome = coloreBordoNome,
                 ColoreStatistiche = coloreStatistiche,
                 PosizioneNome = posizioneNome,
                 PosizioneDataNascita = posizioneDataNascita,
@@ -700,7 +708,6 @@ namespace LDCornici
 
         //ROTELLA DEL MOUSE
 
-        private const float rotellaRatio = 1.15f;
 
         private readonly FiltroRotellaMouse filtroRotella;
 
@@ -741,7 +748,7 @@ namespace LDCornici
             {
                 double scatti = delta / 120.0;
                 Point puntoVista = PictBox.PointToClient(posizioneSchermo);
-                ZoomSu(new PointF(puntoVista.X, puntoVista.Y), Convert.ToSingle(Math.Pow(rotellaRatio, scatti)));
+                ZoomSu(new PointF(puntoVista.X, puntoVista.Y), Convert.ToSingle(Math.Pow(zoomRatio, scatti)));
             }
             return true;
         }
@@ -1248,6 +1255,8 @@ namespace LDCornici
 
         private Font fontNome = new Font("Arial", 24);
         private Color coloreNome = Color.Black;
+        private float bordoNomeSpessore = 0f;
+        private Color coloreBordoNome = Color.White;
         private PointF posizioneNome = new PointF();
         SizeF dimNome = new SizeF();
 
@@ -1286,6 +1295,28 @@ namespace LDCornici
             }
         }
 
+        private void NUD_BordoNome_ValueChanged(object sender, EventArgs e)
+        {
+            bordoNomeSpessore = (float)NUD_BordoNome.Value;
+            Properties.Settings.Default.BordoNomeSpessore = bordoNomeSpessore;
+            Properties.Settings.Default.Save();
+            PictBox.Invalidate();
+        }
+        private void BTN_ColoreBordoNome_Click(object sender, EventArgs e)
+        {
+            using (ColorDialog cd = new ColorDialog())
+            {
+                cd.Color = coloreBordoNome;
+                if (cd.ShowDialog() == DialogResult.OK)
+                {
+                    coloreBordoNome = cd.Color;
+                    BTN_ColoreBordoNome.BackColor = cd.Color;
+                    PictBox.Invalidate();
+                    Properties.Settings.Default.ColoreBordoNome = coloreBordoNome;
+                    Properties.Settings.Default.Save();
+                }
+            }
+        }
         private void RBN_NomeGiocatoreFile_CheckedChanged(object sender, EventArgs e)
         {
             //selezionato il nome del giocatore in base al nome del file

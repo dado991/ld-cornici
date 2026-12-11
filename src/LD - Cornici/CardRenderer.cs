@@ -39,6 +39,9 @@ namespace LDCornici
         public Font FontAltezza;
 
         public Color ColoreNome;
+        //bordo di tutti i testi: spessore in pixel (0 = nessun bordo)
+        public float BordoNomeSpessore;
+        public Color ColoreBordoNome;
         public Color ColoreStatistiche;
 
         //posizioni riferite al centro del testo (in alto)
@@ -132,15 +135,15 @@ namespace LDCornici
 
             //se devo scrivere il nome del giocatore
             if (s.NomeAttivo)
-                DisegnaTesto(g, s.Nome, s.FontNome, s.ColoreNome, s.PosizioneNome);
+                DisegnaTesto(g, s.Nome, s.FontNome, s.ColoreNome, s.PosizioneNome, s.BordoNomeSpessore, s.ColoreBordoNome);
 
             //se devo scrivere le statistiche del giocatore
             if (s.StatisticheAttive)
             {
-                DisegnaTesto(g, s.DataNascita, s.FontStatistiche, s.ColoreStatistiche, s.PosizioneDataNascita);
-                DisegnaTesto(g, s.Squadra, s.FontSquadra, s.ColoreStatistiche, s.PosizioneSquadra);
-                DisegnaTesto(g, s.Peso, s.FontPeso, s.ColoreStatistiche, s.PosizionePeso);
-                DisegnaTesto(g, s.Altezza, s.FontAltezza, s.ColoreStatistiche, s.PosizioneAltezza);
+                DisegnaTesto(g, s.DataNascita, s.FontStatistiche, s.ColoreStatistiche, s.PosizioneDataNascita, s.BordoNomeSpessore, s.ColoreBordoNome);
+                DisegnaTesto(g, s.Squadra, s.FontSquadra, s.ColoreStatistiche, s.PosizioneSquadra, s.BordoNomeSpessore, s.ColoreBordoNome);
+                DisegnaTesto(g, s.Peso, s.FontPeso, s.ColoreStatistiche, s.PosizionePeso, s.BordoNomeSpessore, s.ColoreBordoNome);
+                DisegnaTesto(g, s.Altezza, s.FontAltezza, s.ColoreStatistiche, s.PosizioneAltezza, s.BordoNomeSpessore, s.ColoreBordoNome);
             }
         }
 
@@ -157,7 +160,8 @@ namespace LDCornici
         }
 
         //la posizione e' il centro del testo, in orizzontale e in verticale; il testo e' allineato al centro
-        private static void DisegnaTesto(Graphics g, string testo, Font font, Color colore, PointF posizione)
+        //se spessoreBordo e' maggiore di zero il testo ha un contorno esterno di quello spessore (in pixel) e del colore indicato
+        private static void DisegnaTesto(Graphics g, string testo, Font font, Color colore, PointF posizione, float spessoreBordo = 0f, Color coloreBordo = default(Color))
         {
             //se il nome del file non ha il formato giusto il testo di errore resta nella casella ma non va sulla foto
             if (testo == FileNameParser.FormatError)
@@ -168,7 +172,29 @@ namespace LDCornici
             {
                 sf.Alignment = StringAlignment.Center;
                 sf.LineAlignment = StringAlignment.Center;
+                if (spessoreBordo > 0f && !string.IsNullOrEmpty(testo))
+                {
+                    DisegnaTestoConBordo(g, testo, fp, br, posizione, sf, spessoreBordo, coloreBordo);
+                    return;
+                }
                 g.DrawString(testo, fp, br, posizione, sf);
             }
-        }    }
+        }
+
+        //il contorno e' una linea centrata sul bordo delle lettere: disegnata con spessore doppio e poi coperta dal riempimento,
+        //resta visibile solo la parte esterna, larga esattamente spessoreBordo
+        private static void DisegnaTestoConBordo(Graphics g, string testo, Font fp, Brush riempimento, PointF posizione, StringFormat sf, float spessoreBordo, Color coloreBordo)
+        {
+            //rettangolo molto grande centrato sulla posizione: con allineamento al centro il testo resta centrato sul punto
+            RectangleF area = new RectangleF(posizione.X - 5000f, posizione.Y - 5000f, 10000f, 10000f);
+            using (GraphicsPath path = new GraphicsPath())
+            using (Pen penna = new Pen(coloreBordo, spessoreBordo * 2f))
+            {
+                path.AddString(testo, fp.FontFamily, (int)fp.Style, fp.Size, area, sf);
+                penna.LineJoin = LineJoin.Round;
+                g.DrawPath(penna, path);
+                g.FillPath(riempimento, path);
+            }
+        }
+    }
 }

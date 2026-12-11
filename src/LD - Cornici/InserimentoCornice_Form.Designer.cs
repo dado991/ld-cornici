@@ -44,6 +44,9 @@ namespace LDCornici
             this.BTN_ColoreNome = new Button();
             this.TBX_NomeGiocatore = new TextBox();
             this.BTN_FontNome = new Button();
+            this.LBL_BordoNome = new Label();
+            this.NUD_BordoNome = new NumericUpDown();
+            this.BTN_ColoreBordoNome = new Button();
             this.GBX_Statistiche = new GroupBox();
             this.CBX_Statistiche = new CheckBox();
             this.RDB_StatisticheFile = new RadioButton();
@@ -196,9 +199,12 @@ namespace LDCornici
             this.GBX_NomeGiocatore.Controls.Add(this.BTN_ColoreNome);
             this.GBX_NomeGiocatore.Controls.Add(this.TBX_NomeGiocatore);
             this.GBX_NomeGiocatore.Controls.Add(this.BTN_FontNome);
+            this.GBX_NomeGiocatore.Controls.Add(this.LBL_BordoNome);
+            this.GBX_NomeGiocatore.Controls.Add(this.NUD_BordoNome);
+            this.GBX_NomeGiocatore.Controls.Add(this.BTN_ColoreBordoNome);
             this.GBX_NomeGiocatore.Location = new Point(4, 4);
             this.GBX_NomeGiocatore.Name = "GBX_NomeGiocatore";
-            this.GBX_NomeGiocatore.Size = new Size(338, 72);
+            this.GBX_NomeGiocatore.Size = new Size(338, 100);
             this.GBX_NomeGiocatore.TabIndex = 0;
             this.GBX_NomeGiocatore.TabStop = false;
             this.GBX_NomeGiocatore.Text = "Nome Giocatore";
@@ -277,6 +283,39 @@ namespace LDCornici
             this.BTN_FontNome.UseVisualStyleBackColor = true;
             this.BTN_FontNome.Click += new System.EventHandler(this.BTN_FontNome_Click);
             // 
+            // LBL_BordoNome
+            // 
+            this.LBL_BordoNome.AutoSize = true;
+            this.LBL_BordoNome.Location = new Point(8, 76);
+            this.LBL_BordoNome.Name = "LBL_BordoNome";
+            this.LBL_BordoNome.Size = new Size(70, 13);
+            this.LBL_BordoNome.TabIndex = 6;
+            this.LBL_BordoNome.Text = "Bordo testi (px):";
+            // 
+            // NUD_BordoNome
+            // 
+            this.NUD_BordoNome.DecimalPlaces = 1;
+            this.NUD_BordoNome.Increment = new decimal(new int[] { 5, 0, 0, 65536 });
+            this.NUD_BordoNome.Location = new Point(106, 72);
+            this.NUD_BordoNome.Maximum = new decimal(new int[] { 30, 0, 0, 0 });
+            this.NUD_BordoNome.Name = "NUD_BordoNome";
+            this.NUD_BordoNome.Size = new Size(60, 20);
+            this.NUD_BordoNome.TabIndex = 7;
+            this.NUD_BordoNome.TabStop = false;
+            this.NUD_BordoNome.ValueChanged += new System.EventHandler(this.NUD_BordoNome_ValueChanged);
+            // 
+            // BTN_ColoreBordoNome
+            // 
+            this.BTN_ColoreBordoNome.BackColor = Color.White;
+            this.BTN_ColoreBordoNome.Cursor = Cursors.Hand;
+            this.BTN_ColoreBordoNome.Location = new Point(174, 70);
+            this.BTN_ColoreBordoNome.Name = "BTN_ColoreBordoNome";
+            this.BTN_ColoreBordoNome.Size = new Size(34, 24);
+            this.BTN_ColoreBordoNome.TabIndex = 8;
+            this.BTN_ColoreBordoNome.TabStop = false;
+            this.BTN_ColoreBordoNome.UseVisualStyleBackColor = false;
+            this.BTN_ColoreBordoNome.Click += new System.EventHandler(this.BTN_ColoreBordoNome_Click);
+            // 
             // GBX_Statistiche
             // 
             this.GBX_Statistiche.Controls.Add(this.CBX_Statistiche);
@@ -295,7 +334,7 @@ namespace LDCornici
             this.GBX_Statistiche.Controls.Add(this.LBL_CampoAltezza);
             this.GBX_Statistiche.Controls.Add(this.TBX_Altezza);
             this.GBX_Statistiche.Controls.Add(this.BTN_Altezza);
-            this.GBX_Statistiche.Location = new Point(4, 78);
+            this.GBX_Statistiche.Location = new Point(4, 108);
             this.GBX_Statistiche.Name = "GBX_Statistiche";
             this.GBX_Statistiche.Size = new Size(338, 148);
             this.GBX_Statistiche.TabIndex = 1;
@@ -475,7 +514,7 @@ namespace LDCornici
             // BTN_PosizioniTesti
             // 
             this.BTN_PosizioniTesti.Cursor = Cursors.Hand;
-            this.BTN_PosizioniTesti.Location = new Point(4, 232);
+            this.BTN_PosizioniTesti.Location = new Point(4, 262);
             this.BTN_PosizioniTesti.Name = "BTN_PosizioniTesti";
             this.BTN_PosizioniTesti.Size = new Size(190, 26);
             this.BTN_PosizioniTesti.TabIndex = 2;
@@ -487,7 +526,7 @@ namespace LDCornici
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new Point(4, 262);
+            this.label3.Location = new Point(4, 292);
             this.label3.Name = "label3";
             this.label3.Size = new Size(279, 13);
             this.label3.TabIndex = 3;
@@ -496,7 +535,7 @@ namespace LDCornici
             // BTN_GuidaNomeFile
             // 
             this.BTN_GuidaNomeFile.Cursor = Cursors.Hand;
-            this.BTN_GuidaNomeFile.Location = new Point(200, 231);
+            this.BTN_GuidaNomeFile.Location = new Point(200, 261);
             this.BTN_GuidaNomeFile.Name = "BTN_GuidaNomeFile";
             this.BTN_GuidaNomeFile.Size = new Size(24, 24);
             this.BTN_GuidaNomeFile.TabIndex = 4;
@@ -1188,6 +1227,9 @@ namespace LDCornici
         private TextBox TBX_NomeGiocatore;
         private Button BTN_ColoreNome;
         private Button BTN_FontNome;
+        private Label LBL_BordoNome;
+        private NumericUpDown NUD_BordoNome;
+        private Button BTN_ColoreBordoNome;
 
         private GroupBox GBX_Statistiche;
         private CheckBox CBX_Statistiche;

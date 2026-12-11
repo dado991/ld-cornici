@@ -1,8 +1,8 @@
 ; Inno Setup script for LD - Cornici (.NET Framework 4.8).
 ; Built by scripts\publish.ps1 -Installer. Direct use:
-;   ISCC.exe /DAppVersion=3.0.0 /DSourceDir=<package folder> /DOutputDir=<folder> LD-Cornici.iss
+;   ISCC.exe /DAppVersion=3.0.1 /DSourceDir=<package folder> /DOutputDir=<folder> LD-Cornici.iss
 #ifndef AppVersion
-  #define AppVersion "3.0.0"
+  #define AppVersion "3.0.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\artifacts\LD-Cornici-" + AppVersion

@@ -97,6 +97,30 @@ namespace LDCornici.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public float BordoNomeSpessore {
+            get {
+                return ((float)(this["BordoNomeSpessore"]));
+            }
+            set {
+                this["BordoNomeSpessore"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("White")]
+        public global::System.Drawing.Color ColoreBordoNome {
+            get {
+                return ((global::System.Drawing.Color)(this["ColoreBordoNome"]));
+            }
+            set {
+                this["ColoreBordoNome"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("Black")]
         public global::System.Drawing.Color ColoreNome {
             get {
