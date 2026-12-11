@@ -36,6 +36,8 @@ Impostazioni
 Le impostazioni (posizioni dei testi, font, colori) sono salvate per utente in
 %LOCALAPPDATA%\LD. Con un aggiornamento da 3.0.0 o successive le impostazioni vengono mantenute. Quelle di 1.9.0 e 2.0.0 non vengono importate: al primo avvio si usano i valori predefiniti.
 
+Guida rapida (PDF): nella pagina della release su GitHub, file LD-Cornici-Guida-Rapida.pdf.
+
 Rimozione
 Se installato: Impostazioni > App. Se da zip: cancella la cartella del programma.
 
@@ -50,3 +52,4 @@ code-signed, so SmartScreen may warn: More info, then Run anyway. The .sha256 fi
 the zip holds its SHA-256 hash. Photo file names must look like
 Name_Team_BirthDate_Weight_Height.jpg (see the "?" button in the program).
 Settings are stored in %LOCALAPPDATA%\LD. Delete that folder to reset them.
+Quick start guide (PDF, Italian): attached to the GitHub release as LD-Cornici-Guida-Rapida.pdf.

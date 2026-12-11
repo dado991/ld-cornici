@@ -15,6 +15,10 @@ Windows desktop tool (WinForms, C#) that places a player's photo inside a transp
 - Export to PNG, JPEG or BMP, scaled as a percentage of the frame size.
 - Text positions, fonts and colours are saved as user settings and restored at the next start.
 
+## User guide
+
+[Quick start guide (PDF, Italian, 2 pages)](docs/guida-rapida.pdf): what each button does, and the single-photo and batch workflows. It is also attached to each GitHub release. The source is [docs/guida-rapida.html](docs/guida-rapida.html); export it to PDF with Edge (print to PDF, A4, no margins).
+
 ## Requirements
 - Windows 10 (1903 or later) or Windows 11, 64-bit or 32-bit. .NET Framework 4.8 is included in these versions, nothing to install.
 - Older Windows 10 builds (before 1903), Windows 8.1 and Windows 7 SP1 work only after installing [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48).
