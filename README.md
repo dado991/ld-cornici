@@ -8,7 +8,7 @@ Windows desktop tool (WinForms, C#) that places a player's photo inside a transp
 
 - Load a frame image (PNG or GIF) and a player photo (JPG, PNG, GIF, TIFF).
 - Move, zoom and rotate the photo behind the frame. Reset restores the default placement.
-- Overlay text fields: name, team, date of birth, weight and height. Each field has its own position, font and colour, set by dragging it on the preview.
+- Overlay text fields: name, team, date of birth, weight and height. Each field has its own position, font and colour, set by dragging it on the preview. The name and the statistics can have a coloured border (0-30 px). The name and the statistics can have a coloured border (0-30 px).
 - Optional background colour behind the photo.
 - Single mode for one photo, or batch mode for a folder of photos. In batch mode you step through the photos with "next" or "save and next".
 - The name can be typed or taken from the photo file name.
@@ -53,7 +53,7 @@ src/
     CardRenderer.cs         Draws the card (preview and export)
     ImageFiles.cs           Reads and writes image files (EXIF orientation, JPEG quality, reduced preview copy)
     PhotoPrefetcher.cs      Prepares the next photo in the background
-    Program.cs              Entry point
+    Program.cs              Entry point, copies the settings of the previous version at first start, copies the settings of the previous version at first start
     InserimentoCornice_Form.*   Main (and only) window: UI, drawing, export
     Properties/             Assembly info, resources, user settings, application manifest
     Resources/              Toolbar button images
@@ -63,7 +63,7 @@ src/
 ## Notes
 - Code, comments and UI text are in Italian.
 - Version 3.0.0 has the interface and features of the 2.0.0 rewrite, built on .NET Framework 4.8. Version 2.0.0 (.NET 10) was withdrawn because it did not run on many PCs with older Windows 10.
-- User settings are stored per user in `%LOCALAPPDATA%\LD`, in a folder named after the program version. At the first start of a new version, Program.Main copies the settings of the previous version (Settings.Upgrade(), flagged by AggiornamentoRichiesto), so an update keeps text positions, fonts and colours. Settings saved by 1.9.0 and 2.0.0 are not imported, so the first start of 3.0.x on a PC without 3.0.0 uses the default values.
+- User settings are stored per user in `%LOCALAPPDATA%\LD`, in a folder named after the program version. At the first start of a new version, `Program.Main` copies the settings of the previous version (`Settings.Upgrade()`, flagged by the `AggiornamentoRichiesto` setting), so an update keeps text positions, fonts and colours. Settings saved by 1.9.0 and 2.0.x are not imported, so a PC without a 3.x version starts with the default values.
 - The export uses the window's DPI while drawing, so the exported image matches the preview at any Windows display scale. The app is DPI-unaware in its manifest, so Windows scales the window as before.
 - The batch folder picker is the classic Windows folder tree, because the newer dialog options are not available in .NET Framework.
 
