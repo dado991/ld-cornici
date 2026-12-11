@@ -1,4 +1,4 @@
-LD - Cornici 3.0.1
+LD - Cornici 3.0.2
 ==================
 
 ITALIANO
@@ -9,7 +9,7 @@ Su Windows 10 precedente alla 1903 va installato prima:
 https://dotnet.microsoft.com/download/dotnet-framework/net48
 
 Installazione (consigliata)
-Doppio clic su "LD-Cornici-3.0.1-Setup.exe" e segui la procedura. Non servono i diritti di
+Doppio clic su "LD-Cornici-3.0.2-Setup.exe" e segui la procedura. Non servono i diritti di
 amministratore. Il programma si trova poi nel menu Start e si disinstalla da
 Impostazioni > App. Se compare SmartScreen: Ulteriori informazioni, "Esegui comunque".
 Il programma di installazione sostituisce anche la versione 2.0.0, se presente.
@@ -23,7 +23,7 @@ Uso senza installazione (zip)
    Se compare "Windows ha protetto il PC" (SmartScreen): Ulteriori informazioni,
    poi "Esegui comunque". Il programma non e' firmato digitalmente.
 4. Per verificare il download: il file .sha256 accanto allo zip contiene l'impronta
-   SHA-256 (in PowerShell: Get-FileHash .\LD-Cornici-3.0.1.zip).
+   SHA-256 (in PowerShell: Get-FileHash .\LD-Cornici-3.0.2.zip).
 
 Nomi dei file delle foto
 Nome, squadra e statistiche si leggono dal nome del file:
@@ -34,7 +34,7 @@ Il pulsante "?" nel programma spiega le regole.
 
 Impostazioni
 Le impostazioni (posizioni dei testi, font, colori) sono salvate per utente in
-%LOCALAPPDATA%\LD. Le impostazioni delle versioni precedenti non vengono importate: al primo avvio si usano i valori predefiniti.
+%LOCALAPPDATA%\LD. Con un aggiornamento da 3.0.0 o successive le impostazioni vengono mantenute. Quelle di 1.9.0 e 2.0.0 non vengono importate: al primo avvio si usano i valori predefiniti.
 
 Rimozione
 Se installato: Impostazioni > App. Se da zip: cancella la cartella del programma.
@@ -44,7 +44,7 @@ ENGLISH
 Requirements: Windows 10 (version 1903 or later) or Windows 11. .NET Framework 4.8 is
 already part of them. On Windows 10 before 1903 install it first:
 https://dotnet.microsoft.com/download/dotnet-framework/net48
-Run "LD-Cornici-3.0.1-Setup.exe" (no administrator rights needed; it also replaces version
+Run "LD-Cornici-3.0.2-Setup.exe" (no administrator rights needed; it also replaces version
 2.0.0), or unzip the whole package and run "LD - Cornici.exe". The program is not
 code-signed, so SmartScreen may warn: More info, then Run anyway. The .sha256 file next to
 the zip holds its SHA-256 hash. Photo file names must look like

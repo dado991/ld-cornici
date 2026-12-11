@@ -180,6 +180,17 @@ namespace LDCornici.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool AggiornamentoRichiesto {
+            get {
+                return ((bool)(this["AggiornamentoRichiesto"]));
+            }
+            set {
+                this["AggiornamentoRichiesto"] = value;
+            }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool PrimaConfigurazione {
             get {
                 return ((bool)(this["PrimaConfigurazione"]));

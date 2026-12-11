@@ -62,6 +62,9 @@
     <Setting Name="FontPeso" Type="System.Drawing.Font" Scope="User">
       <Value Profile="(Default)">Arial Narrow, 12pt</Value>
     </Setting>
+    <Setting Name="AggiornamentoRichiesto" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
     <Setting Name="PosizioneAltezzaX" Type="System.Single" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
